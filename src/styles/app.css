@@ -73,6 +73,42 @@ html[data-tint='magenta'] {
   --tint: var(--p-magenta);
 }
 
+/* Readable text: the background right behind a text block is blurred (and lifted a little), fading out at the edges,
+   while the rest of the background stays sharp. Strength variants for review: ?blur=a|b|c (html[data-blur]). */
+:root {
+  --rb-blur: 24px;
+  --rb-lift: 38%;
+}
+:root[data-blur='a'] {
+  --rb-blur: 12px;
+  --rb-lift: 20%;
+}
+:root[data-blur='c'] {
+  --rb-blur: 40px;
+  --rb-lift: 58%;
+}
+.readable {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: inherit;
+}
+.readable::before {
+  content: '';
+  position: absolute;
+  inset: -28px -16px;
+  z-index: -1;
+  pointer-events: none;
+  background: color-mix(in srgb, white var(--rb-lift), transparent);
+  -webkit-backdrop-filter: blur(var(--rb-blur));
+  backdrop-filter: blur(var(--rb-blur));
+  -webkit-mask-image: radial-gradient(farthest-side, #000 55%, transparent);
+  mask-image: radial-gradient(farthest-side, #000 55%, transparent);
+}
+:root[data-blur='off'] .readable::before {
+  display: none;
+}
+
 /* ---------- Ask ---------- */
 /* Normal document flow, so the browser's own scrolling and pull-to-refresh keep working. */
 .ask {

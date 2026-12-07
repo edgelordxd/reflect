@@ -100,13 +100,15 @@ export function QuestionsScreen({
           </div>
         ) : (
           <div key={q.id + i} className="q-body m-swap">
-            <div className="dots" aria-hidden="true">
-              {qs.map((_, k) => (
-                <i key={k} className={k < i ? 'done' : k === i ? 'cur' : ''} />
-              ))}
+            <div className="readable">
+              <div className="dots" aria-hidden="true">
+                {qs.map((_, k) => (
+                  <i key={k} className={k < i ? 'done' : k === i ? 'cur' : ''} />
+                ))}
+              </div>
+              <h2 id="q-title">{q.text}</h2>
+              <p className="cap">{q.why}</p>
             </div>
-            <h2 id="q-title">{q.text}</h2>
-            <p className="cap">{q.why}</p>
             <div className="opts">
               {q.options.map((o, k) => (
                 <button
