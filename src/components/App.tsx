@@ -24,7 +24,7 @@ export function App() {
   useEffect(() => {
     setSaved(loadGuides());
   }, [stage.name]);
-  // Review switch for the text blur strength: ?blur=a|b|c|off (default b, see .rb in app.css).
+  // Review switch for the glass plates behind text: ?blur=a|b|c|off (default a, see .rb in app.css).
   useEffect(() => {
     const v = new URLSearchParams(location.search).get('blur');
     if (v) document.documentElement.dataset.blur = v;

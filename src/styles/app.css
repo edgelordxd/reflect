@@ -73,21 +73,8 @@ html[data-tint='magenta'] {
   --tint: var(--p-magenta);
 }
 
-/* Readable text: the background right behind each text block is blurred (and lifted a little), fading out at the edges,
-   while the rest of the background stays sharp. Strength variants for review: ?blur=a|b|c (html[data-blur]). */
-:root {
-  --rb-blur: 16px;
-  --rb-lift: 26%;
-}
-:root[data-blur='a'] {
-  --rb-blur: 10px;
-  --rb-lift: 14%;
-}
-:root[data-blur='c'] {
-  --rb-blur: 28px;
-  --rb-lift: 42%;
-}
-/* One blur per text block: each .rb element gets its own halo, sized to its text. */
+/* Readable text: each text block sits on its own Liquid Glass plate, sized to the text (text-halos.ts measures it).
+   Variants for review: ?blur=a (glass, rounded rect, default), b (subtle glass, no shadow), c (glass pill), off. */
 .rb {
   position: relative;
   isolation: isolate;
@@ -97,27 +84,27 @@ html[data-tint='magenta'] {
 .rb::before {
   content: '';
   position: absolute;
-  /* From the first to the last letter of the longest line (--rb-x/--rb-w from text-halos.ts), plus the fade. */
-  top: calc(var(--rb-y, 0px) - 8px);
-  height: calc(var(--rb-h, 100%) + 16px);
-  left: calc(var(--rb-x, 0px) - 18px);
-  width: calc(var(--rb-w, 100%) + 36px);
-  border-radius: 16px;
+  top: calc(var(--rb-y, 0px) - 6px);
+  height: calc(var(--rb-h, 100%) + 12px);
+  left: calc(var(--rb-x, 0px) - 12px);
+  width: calc(var(--rb-w, 100%) + 24px);
   z-index: -1;
   pointer-events: none;
-  background: color-mix(in srgb, white var(--rb-lift), transparent);
-  -webkit-backdrop-filter: blur(var(--rb-blur));
-  backdrop-filter: blur(var(--rb-blur));
-  /* Full strength along the whole line from the first to the last letter; it fades out only beyond the text edges
-     (18px at the sides, 8px above and below). Two linear masks, intersected. */
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent),
-    linear-gradient(transparent, #000 8px, #000 calc(100% - 8px), transparent);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent),
-    linear-gradient(transparent, #000 8px, #000 calc(100% - 8px), transparent);
-  mask-composite: intersect;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-hi), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+:root[data-blur='b'] .rb::before {
+  background: color-mix(in srgb, var(--glass) 60%, transparent);
+  box-shadow: var(--glass-hi);
+}
+:root[data-blur='c'] .rb::before {
+  border-radius: 999px;
+  left: calc(var(--rb-x, 0px) - 16px);
+  width: calc(var(--rb-w, 100%) + 32px);
 }
 :root[data-blur='off'] .rb::before {
   display: none;
