@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import type { BlockOf } from '@/lib/schema';
 import { Icon } from '../Icon';
+import { useT } from '@/lib/i18n';
 
 /** Standard annuity schedule, summed per year. The model only picks the inputs; the numbers are computed here. */
 export function schedule(principal: number, ratePct: number, years: number) {
@@ -43,12 +44,13 @@ function Stepper({
   unit: string;
   onChange: (v: number) => void;
 }) {
+  const tr = useT();
   return (
     <div className="loan-ctl">
       <span className="cap">{label}</span>
       <div className="stepper">
         <button
-          aria-label={`Less ${label}`}
+          aria-label={tr.less(label)}
           disabled={value <= min}
           onClick={() => onChange(Math.max(min, +(value - step).toFixed(2)))}
         >
@@ -59,7 +61,7 @@ function Stepper({
           {unit}
         </output>
         <button
-          aria-label={`More ${label}`}
+          aria-label={tr.more(label)}
           disabled={value >= max}
           onClick={() => onChange(Math.min(max, +(value + step).toFixed(2)))}
         >
@@ -71,6 +73,7 @@ function Stepper({
 }
 
 export function Loan({ b }: { b: BlockOf<'loan'> }) {
+  const tr = useT();
   const [rate, setRate] = useState(b.ratePct);
   const [years, setYears] = useState(b.years);
   const s = schedule(b.principal, rate, years);
@@ -85,19 +88,15 @@ export function Loan({ b }: { b: BlockOf<'loan'> }) {
       </figcaption>
       <div className="kpis">
         <div>
-          <span className="cap">Monthly</span>
+          <span className="cap">{tr.monthly}</span>
           <b className="kpi">{money(s.monthly, b.currency)}</b>
         </div>
         <div>
-          <span className="cap">Interest in total</span>
+          <span className="cap">{tr.interestTotal}</span>
           <b className="kpi">{money(s.interest, b.currency)}</b>
         </div>
       </div>
-      <div
-        className="loan-chart"
-        role="img"
-        aria-label={`Each year's payments split into interest and principal over ${years} years`}
-      >
+      <div className="loan-chart" role="img" aria-label={tr.loanAria(years)}>
         {s.perYear.map((y, i) => (
           <span key={i} className="loan-col" style={{ height: `${((y.interest + y.principal) / maxYear) * 100}%` }}>
             <i className="loan-int" style={{ flexGrow: y.interest }} />
@@ -107,19 +106,19 @@ export function Loan({ b }: { b: BlockOf<'loan'> }) {
       </div>
       <div className="loan-legend">
         <span>
-          <i className="loan-int" /> Interest
+          <i className="loan-int" /> {tr.interest}
         </span>
         <span>
-          <i className="loan-pr" /> Pays off the loan
+          <i className="loan-pr" /> {tr.paysOff}
         </span>
-        <span className="cap">Years 1–{years}</span>
+        <span className="cap">{tr.years(years)}</span>
       </div>
       <div className="loan-ctls">
-        <Stepper label="Rate" value={rate} step={0.25} min={0} max={20} unit="%" onChange={setRate} />
-        <Stepper label="Years" value={years} step={5} min={5} max={40} unit="" onChange={setYears} />
+        <Stepper label={tr.rate} value={rate} step={0.25} min={0} max={20} unit="%" onChange={setRate} />
+        <Stepper label={tr.yearsLabel} value={years} step={5} min={5} max={40} unit="" onChange={setYears} />
       </div>
       <p className="vis-cap">
-        {flip > 0 ? `From year ${flip + 1} most of each payment lowers the debt. ` : ''}
+        {flip > 0 ? tr.flip(flip + 1) : ''}
         {b.caption}
       </p>
     </figure>

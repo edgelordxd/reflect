@@ -1,6 +1,7 @@
 'use client';
 import { removeGuide, type SavedGuide } from '@/lib/store';
 import { Icon } from './Icon';
+import { useLang, useT } from '@/lib/i18n';
 
 /** The archive of saved guides, opened from "Your guides" on the home screen. */
 export function LibraryScreen({
@@ -14,16 +15,18 @@ export function LibraryScreen({
   onChange: () => void;
   onBack: () => void;
 }) {
+  const s = useT();
+  const lang = useLang();
   return (
     <main className="wrap ask lib">
       <div className="topbar m-enter">
-        <button className="navbtn" aria-label="Back" onClick={onBack}>
+        <button className="navbtn" aria-label={s.back} onClick={onBack}>
           <Icon name="arrow-left-bold" size={22} />
         </button>
-        <h1 className="lib-title">Your guides</h1>
+        <h1 className="lib-title">{s.yourGuides}</h1>
       </div>
       {saved.length === 0 ? (
-        <p className="cap lib-empty m-enter">No guides yet. The ones you get are kept here, on this device.</p>
+        <p className="cap lib-empty m-enter">{s.libEmpty}</p>
       ) : (
         <section className="m-enter" style={{ '--i': 1 } as React.CSSProperties}>
           <div className="glist">
@@ -36,13 +39,17 @@ export function LibraryScreen({
                     <span className="txt">
                       <b>{meta?.type === 'meta' ? meta.title : g.request}</b>
                       <small>
-                        {new Date(g.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · {g.request}
+                        {new Date(g.at).toLocaleDateString(lang === 'uk' ? 'uk' : 'en', {
+                          day: 'numeric',
+                          month: 'short',
+                        })}{' '}
+                        · {g.request}
                       </small>
                     </span>
                   </button>
                   <button
                     className="ibtn sm"
-                    aria-label="Delete guide"
+                    aria-label={s.deleteGuide}
                     onClick={() => {
                       removeGuide(g.id);
                       onChange();

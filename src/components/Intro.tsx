@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { APP_NAME, TAGLINE } from '@/lib/brand';
+import { APP_NAME } from '@/lib/brand';
+import { useT } from '@/lib/i18n';
 import { Logo } from './Logo';
 
 /**
@@ -9,6 +10,7 @@ import { Logo } from './Logo';
  * The layout script sets html[data-intro] before paint, so the home screen starts hidden; reduced motion skips it.
  */
 export function Intro({ onDone }: { onDone: () => void }) {
+  const { tagline } = useT();
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
       <div ref={box} className="intro-box">
         <Logo size={112} />
         <h1>{APP_NAME}</h1>
-        <p className="sub">{TAGLINE}</p>
+        <p className="sub">{tagline}</p>
       </div>
     </div>
   );

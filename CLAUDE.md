@@ -19,6 +19,9 @@ reflect: the user types what they want to learn, answers up to 3 clarifying ques
 - Provider: `ANTHROPIC_API_KEY` if set, else `OPENROUTER_API_KEY` (same Claude models via `@openrouter/ai-sdk-provider`).
 - Mock mode (`MOCK=1` or neither key) serves fixtures from `src/lib/mock.ts`: the app works from a fresh clone and in CI.
 - Guides are kept in localStorage only; there is no database or auth.
+- Design source of truth: the design system page (https://claude.ai/artifact/LdE2NqecN2wxPJL6s6hKdJ). Change it first, then the app.
+- Interface text lives in `src/lib/i18n.ts` (English and Ukrainian, gender-neutral); use `useT()`, never hard-code UI strings. Guides follow the request's language.
+- Calm mode: `html[data-bg='still']` (`src/lib/prefs.ts`) freezes the liquid background and the logo waves.
 
 ## Rules
 

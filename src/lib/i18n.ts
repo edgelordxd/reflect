@@ -1,0 +1,214 @@
+import { useSyncExternalStore } from 'react';
+
+/* Interface language: English or Ukrainian (user, 2026-12-07; strings from the design system README).
+   The guide and the questions follow the language of the request, not this setting.
+   Ukrainian texts are gender-neutral (informal "ти", no past-tense forms that show gender). */
+
+export type Lang = 'en' | 'uk';
+export const LANGS: Lang[] = ['en', 'uk'];
+const KEY = 'lang:v1';
+
+const en = {
+  langName: 'English',
+  tagline: 'Learn it your way.',
+  menu: 'Menu',
+  yourGuides: 'Your guides',
+  animatedBg: 'Animated background',
+  language: 'Language',
+  stillBgOffer: 'Still background?',
+  turnOff: 'Turn off',
+  keepMoving: 'Keep it moving',
+  askTitle: 'What do you want to learn?',
+  askCaption: 'In your own words. A few quick questions, then a guide written for you.',
+  askPlaceholder: 'e.g. change a flat tire',
+  continue: 'Continue',
+  preparing: 'Preparing questions',
+  preparingStatus: 'Preparing your questions',
+  back: 'Back',
+  ofTotal: (i: number, n: number) => `${i} of ${n}`,
+  staySafe: 'First, stay safe',
+  tryAgain: 'Try again',
+  thinking: 'Thinking what matters for your situation…',
+  questions: 'Questions',
+  skipDeeper: 'Skip, write the detailed guide now',
+  skipFirst: 'Skip questions, write a general guide',
+  skipEnough: 'Enough questions, write my guide',
+  ownAnswer: 'Your own answer',
+  ownPlaceholder: 'Or in your own words',
+  sendAnswer: 'Send answer',
+  unclearTitle: 'What did you mean?',
+  unclearText: (req: string, any: boolean) =>
+    `We could not make sense of “${req}”. ${any ? 'Pick one, or write it again.' : 'Write it again in a few words.'}`,
+  rewritePlaceholder: 'Write it again in a few words',
+  newGuide: 'New guide',
+  status: ['Reading your answers', 'Choosing what to explain with pictures', 'Planning the sections', 'Writing'],
+  writingGuide: 'Writing your guide…',
+  keptAbove: 'What arrived is kept above.',
+  keptAnswers: 'Your answers are kept, so retrying takes one tap.',
+  deeperTitle: 'Want a more detailed guide?',
+  deeperText: (n: number) =>
+    `Answer ${n} more ${n === 1 ? 'question' : 'questions'} about what is still open, and get a deeper version written for you.`,
+  deeperTextLoading: 'A few more questions about what is still open, and a deeper version written for you.',
+  answerMore: (n: number) => `Answer ${n} more`,
+  askMore: 'Ask me more',
+  fitTitle: 'Did this fit your situation?',
+  fitText: 'Ask for a different take. Your answers stay the same.',
+  simpler: 'Simpler',
+  disclaimer: 'Written by AI from your answers. For anything risky, double-check with a professional.',
+  overview: 'Overview',
+  guideSections: 'Guide sections',
+  next: (tab: string) => `Next: ${tab}`,
+  min: (n: number) => `${n} min`,
+  monthly: 'Monthly',
+  interestTotal: 'Interest in total',
+  interest: 'Interest',
+  paysOff: 'Pays off the loan',
+  years: (n: number) => `Years 1–${n}`,
+  rate: 'Rate',
+  yearsLabel: 'Years',
+  less: (l: string) => `Less ${l}`,
+  more: (l: string) => `More ${l}`,
+  loanAria: (n: number) => `Each year's payments split into interest and principal over ${n} years`,
+  flip: (y: number) => `From year ${y} most of each payment lowers the debt. `,
+  libEmpty: 'No guides yet. The ones you get are kept here, on this device.',
+  deleteGuide: 'Delete guide',
+  offlineTitle: 'No connection',
+  offlineText:
+    'Check Wi-Fi or mobile data. Everything you typed is kept, and you carry on where you were as soon as you are back online.',
+  errGeneric: 'Something went wrong. Try again.',
+  errDropped: 'The connection dropped. Try again.',
+  errGuideStart: 'Could not start the guide. Try again.',
+  errDroppedShort: 'The connection dropped.',
+  errOffline: 'No internet connection.',
+};
+export type Dict = typeof en;
+
+const uk: Dict = {
+  langName: 'Українська',
+  tagline: 'Вчися по-своєму.',
+  menu: 'Меню',
+  yourGuides: 'Твої гайди',
+  animatedBg: 'Анімований фон',
+  language: 'Мова',
+  stillBgOffer: 'Нерухомий фон?',
+  turnOff: 'Вимкнути',
+  keepMoving: 'Залишити рух',
+  askTitle: 'Чого хочеш навчитися?',
+  askCaption: 'Своїми словами. Кілька коротких запитань, потім гайд саме для тебе.',
+  askPlaceholder: 'напр. замінити пробите колесо',
+  continue: 'Далі',
+  preparing: 'Готую запитання',
+  preparingStatus: 'Готую твої запитання',
+  back: 'Назад',
+  ofTotal: (i, n) => `${i} з ${n}`,
+  staySafe: 'Спершу безпека',
+  tryAgain: 'Спробувати ще',
+  thinking: 'Думаю, що важливо у твоїй ситуації…',
+  questions: 'Запитання',
+  skipDeeper: 'Пропустити, написати детальний гайд',
+  skipFirst: 'Пропустити запитання, написати загальний гайд',
+  skipEnough: 'Досить запитань, написати гайд',
+  ownAnswer: 'Твоя відповідь',
+  ownPlaceholder: 'Або своїми словами',
+  sendAnswer: 'Надіслати відповідь',
+  unclearTitle: 'Що саме ти маєш на увазі?',
+  unclearText: (req, any) =>
+    `Не вдалося зрозуміти «${req}». ${any ? 'Обери варіант або напиши ще раз.' : 'Напиши ще раз кількома словами.'}`,
+  rewritePlaceholder: 'Напиши ще раз кількома словами',
+  newGuide: 'Новий гайд',
+  status: ['Читаю твої відповіді', 'Обираю, що пояснити наочно', 'Планую розділи', 'Пишу'],
+  writingGuide: 'Пишу твій гайд…',
+  keptAbove: 'Те, що встигло прийти, лишилося вище.',
+  keptAnswers: 'Твої відповіді збережено, повтор в один дотик.',
+  deeperTitle: 'Хочеш детальніший гайд?',
+  deeperText: (n) =>
+    `Ще ${n} ${n === 1 ? 'відповідь' : n < 5 ? 'відповіді' : 'відповідей'} про те, що лишилося відкритим, і отримаєш глибшу версію саме для тебе.`,
+  deeperTextLoading: 'Ще кілька запитань про те, що лишилося відкритим, і глибша версія саме для тебе.',
+  answerMore: (n) => `Ще ${n} ${n === 1 ? 'відповідь' : n < 5 ? 'відповіді' : 'відповідей'}`,
+  askMore: 'Запитай ще',
+  fitTitle: 'Чи підійшло це до твоєї ситуації?',
+  fitText: 'Попроси інший варіант. Відповіді лишаються ті самі.',
+  simpler: 'Простіше',
+  disclaimer: 'Написано ШІ за твоїми відповідями. Якщо є ризик, перевір у фахівця.',
+  overview: 'Огляд',
+  guideSections: 'Розділи гайду',
+  next: (tab) => `Далі: ${tab}`,
+  min: (n) => `${n} хв`,
+  monthly: 'Щомісяця',
+  interestTotal: 'Відсотки загалом',
+  interest: 'Відсотки',
+  paysOff: 'Гасить борг',
+  years: (n) => `Роки 1–${n}`,
+  rate: 'Ставка',
+  yearsLabel: 'Роки',
+  less: (l) => `Менше: ${l}`,
+  more: (l) => `Більше: ${l}`,
+  loanAria: (n) => `Платежі кожного року, поділені на відсотки й тіло боргу, за ${n} років`,
+  flip: (y) => `З ${y}-го року більша частина платежу гасить борг. `,
+  libEmpty: 'Гайдів ще немає. Ті, що отримаєш, зберігаються тут, на цьому пристрої.',
+  deleteGuide: 'Видалити гайд',
+  offlineTitle: "Немає з'єднання",
+  offlineText:
+    "Перевір Wi-Fi або мобільний інтернет. Усе введене збережено, і ти продовжиш з того ж місця, щойно з'єднання повернеться.",
+  errGeneric: 'Щось пішло не так. Спробуй ще.',
+  errDropped: "З'єднання обірвалося. Спробуй ще.",
+  errGuideStart: 'Не вдалося почати гайд. Спробуй ще.',
+  errDroppedShort: "З'єднання обірвалося.",
+  errOffline: 'Немає інтернету.',
+};
+
+export const DICT: Record<Lang, Dict> = { en, uk };
+
+let current: Lang | null = null;
+const listeners = new Set<() => void>();
+
+function initial(): Lang {
+  try {
+    const v = localStorage.getItem(KEY);
+    if (v === 'en' || v === 'uk') return v;
+  } catch (err) {
+    console.error('[lang] could not read the saved language', err);
+  }
+  return navigator.language?.toLowerCase().startsWith('uk') ? 'uk' : 'en';
+}
+
+export function getLang(): Lang {
+  if (typeof window === 'undefined') return 'en';
+  if (!current) {
+    current = initial();
+    document.documentElement.lang = current;
+  }
+  return current;
+}
+
+export function setLang(l: Lang) {
+  current = l;
+  document.documentElement.lang = l;
+  try {
+    localStorage.setItem(KEY, l);
+  } catch (err) {
+    console.error('[lang] could not save the language', err);
+  }
+  listeners.forEach((f) => f());
+}
+
+function subscribe(f: () => void) {
+  listeners.add(f);
+  return () => listeners.delete(f);
+}
+
+/** Interface strings for the current language; the server render and hydration use English. */
+export function useT(): Dict {
+  return useSyncExternalStore(
+    subscribe,
+    () => DICT[getLang()],
+    () => en,
+  );
+}
+export function useLang(): Lang {
+  return useSyncExternalStore(subscribe, getLang, () => 'en' as Lang);
+}
+/** For non-React code (client.ts errors). */
+export function t(): Dict {
+  return DICT[getLang()];
+}

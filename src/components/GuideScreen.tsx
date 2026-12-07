@@ -7,9 +7,7 @@ import { GuideSections, SkelCard } from './GuideSections';
 import { GuideIdContext } from './guide-context';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
-
-/* What the person reads while the first words are on their way: proof that their answers are being used. */
-const STATUS = ['Reading your answers', 'Choosing what to explain with pictures', 'Planning the sections', 'Writing'];
+import { useT } from '@/lib/i18n';
 
 type Phase = 'loading' | 'streaming' | 'done' | 'error';
 
@@ -32,6 +30,7 @@ export function GuideScreen({
   /** Opens the follow-up round with its questions and this guide to come back to. */
   onDeeper: (data: Questions, from: SavedGuide) => void;
 }) {
+  const s = useT();
   const [blocks, setBlocks] = useState<Block[]>(saved?.blocks ?? []);
   const [phase, setPhase] = useState<Phase>(saved ? 'done' : 'loading');
   const [error, setError] = useState('');
@@ -80,7 +79,8 @@ export function GuideScreen({
 
   useEffect(() => {
     if (phase !== 'loading') return;
-    const t = setInterval(() => setStatus((s) => Math.min(s + 1, STATUS.length - 1)), 1800);
+    // four status lines (s.status), then it holds on the last
+    const t = setInterval(() => setStatus((n) => Math.min(n + 1, 3)), 1800);
     return () => clearInterval(t);
   }, [phase]);
 
@@ -115,11 +115,9 @@ export function GuideScreen({
       {phase === 'done' && !detailed && more !== 'error' && (
         <section className="panel deeper m-enter" aria-live="polite">
           <div>
-            <b>Want a more detailed guide?</b>
+            <b>{s.deeperTitle}</b>
             <p className="cap">
-              {more && typeof more === 'object'
-                ? `Answer ${more.questions.length} more ${more.questions.length === 1 ? 'question' : 'questions'} about what is still open, and get a deeper version written for you.`
-                : 'A few more questions about what is still open, and a deeper version written for you.'}
+              {more && typeof more === 'object' ? s.deeperText(more.questions.length) : s.deeperTextLoading}
             </p>
           </div>
           <button
@@ -129,7 +127,7 @@ export function GuideScreen({
             onClick={() => (more && typeof more === 'object' ? onDeeper(more, snapshot()) : setWantMore(true))}
           >
             {wantMore ? <span className="spin" aria-hidden="true" /> : <Icon name="sparkle" />}
-            {more && typeof more === 'object' ? `Answer ${more.questions.length} more` : 'Ask me more'}
+            {more && typeof more === 'object' ? s.answerMore(more.questions.length) : s.askMore}
           </button>
         </section>
       )}
@@ -139,21 +137,19 @@ export function GuideScreen({
           <div className="fit-head">
             <Logo size={48} />
             <div>
-              <b>Did this fit your situation?</b>
-              <p className="cap">Ask for a different take. Your answers stay the same.</p>
+              <b>{s.fitTitle}</b>
+              <p className="cap">{s.fitText}</p>
             </div>
           </div>
           <div className="row">
             <button className="btn sec" onClick={() => onRefine('Make it simpler and shorter, fewer terms')}>
-              Simpler
+              {s.simpler}
             </button>
             <button className="btn sec has-ic" onClick={onHome}>
-              <Icon name="pencil-simple" /> New guide
+              <Icon name="pencil-simple" /> {s.newGuide}
             </button>
           </div>
-          <p className="cap disclaimer">
-            Written by AI from your answers. For anything risky, double-check with a professional.
-          </p>
+          <p className="cap disclaimer">{s.disclaimer}</p>
         </section>
       )}
     </>
@@ -164,7 +160,7 @@ export function GuideScreen({
       <main className="wrap guide">
         <ReadProgress />
         <div className="topbar">
-          <button className="navbtn" aria-label="New guide" onClick={onHome}>
+          <button className="navbtn" aria-label={s.newGuide} onClick={onHome}>
             <Icon name="arrow-left-bold" size={22} />
           </button>
           <p className="topbar-req" title={request}>
@@ -191,7 +187,7 @@ export function GuideScreen({
           <div className="writing-pill m-fade" role="status">
             <Logo size={22} busy />
             <span key={meta ? 'meta' : status} className="m-fade">
-              {meta ? 'Writing your guide…' : `${STATUS[status]}…`}
+              {meta ? s.writingGuide : `${s.status[status]}…`}
             </span>
           </div>
         )}
@@ -207,9 +203,7 @@ export function GuideScreen({
             <Icon name="warning" size={22} />
             <div>
               <b>{error}</b>
-              <p className="cap">
-                {blocks.length ? 'What arrived is kept above.' : 'Your answers are kept, so retrying takes one tap.'}
-              </p>
+              <p className="cap">{blocks.length ? s.keptAbove : s.keptAnswers}</p>
             </div>
             <button className="btn" onClick={retry}>
               <Icon name="arrow-clockwise" /> Try again

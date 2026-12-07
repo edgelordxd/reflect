@@ -30,6 +30,11 @@ const names = [
   'footprints',
   'path',
   'needle',
+  'list:bold', // menu button (design system: HomeHeader)
+  'x:bold', // dismiss the still-background offer
+  'books', // menu: your guides
+  'waves', // menu: animated background
+  'globe', // menu: language
 ];
 // 'name' is the duotone icon; 'name:weight' takes another weight and is keyed 'name-weight'.
 const out = names.map((entry) => {

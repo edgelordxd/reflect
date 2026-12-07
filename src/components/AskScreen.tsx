@@ -3,6 +3,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SavedGuide } from '@/lib/store';
 import { APP_NAME } from '@/lib/brand';
 import { Icon } from './Icon';
+import { Menu } from './Menu';
+import { useT } from '@/lib/i18n';
+import { dismissOffer, offerSeen, setBgAnimated, useBgAnimated } from '@/lib/prefs';
 import { Logo } from './Logo';
 import { Intro } from './Intro';
 import { Composer } from './Composer';
@@ -17,10 +20,22 @@ export function AskScreen({
   /** Questions are being prepared: the send button shows a spinner and the input waits. */
   busy?: boolean;
   saved: SavedGuide[];
-  /** Opens the archive of saved guides; the button shows only after the first guide is saved. */
+  /** Opens the archive of saved guides; its menu row shows only after the first guide is saved. */
   onLibrary: () => void;
 }) {
+  const s = useT();
   const [text, setText] = useState('');
+  // First visit: offer a still background above the input, once (design system: MotionOffer).
+  const [offer, setOffer] = useState(false);
+  useEffect(() => {
+    if (!offerSeen()) setOffer(true); // eslint-disable-line react-hooks/set-state-in-effect -- reads localStorage, browser only
+  }, []);
+  useBgAnimated(); // a choice in the menu re-renders here, and the offer below steps aside
+  const closeOffer = (still: boolean) => {
+    if (still) setBgAnimated(false);
+    else dismissOffer();
+    setOffer(false);
+  };
   const hdr = useRef<HTMLElement>(null);
   // html[data-intro] is set before paint by the layout script on the first visit.
   const [intro, setIntro] = useState(false);
@@ -44,21 +59,29 @@ export function AskScreen({
       <header ref={hdr} className="hdr m-enter">
         <Logo size={36} />
         <h1>{APP_NAME}</h1>
-        {saved.length > 0 && (
-          <button className="lib-btn" onClick={onLibrary}>
-            <Icon name="book-open-text" size={20} />
-            Your guides
-          </button>
-        )}
+        <Menu guides={saved.length} onLibrary={onLibrary} />
       </header>
       {intro && <Intro onDone={introDone} />}
 
       <section className="ask-hero m-enter" style={{ '--i': 1 } as React.CSSProperties}>
         <h2 id="ask-title" className="rb">
-          What do you want to learn?
+          {s.askTitle}
         </h2>
-        <p className="cap rb">In your own words. Up to 3 quick questions, then a guide written for you.</p>
+        <p className="cap rb">{s.askCaption}</p>
       </section>
+
+      {offer && !intro && !offerSeen() && (
+        <div className="bg-offer m-enter" role="region" aria-label={s.animatedBg}>
+          <Icon name="waves" size={20} />
+          <span className="grow">{s.stillBgOffer}</span>
+          <button className="btn sec" onClick={() => closeOffer(true)}>
+            {s.turnOff}
+          </button>
+          <button className="close" aria-label={s.keepMoving} onClick={() => closeOffer(false)}>
+            <Icon name="x-bold" size={18} />
+          </button>
+        </div>
+      )}
 
       {/* Only the input and the button sit at the bottom, where the thumb reaches them. */}
       <Composer
@@ -66,8 +89,8 @@ export function AskScreen({
         onChange={setText}
         onSubmit={go}
         labelledBy="ask-title"
-        placeholder="e.g. change a flat tire"
-        sendLabel="Continue"
+        placeholder={s.askPlaceholder}
+        sendLabel={s.continue}
         busy={busy}
       />
     </main>

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { Icon } from './Icon';
+import { useT } from '@/lib/i18n';
 
 /**
  * The bottom bar shared by the home screen and the questions: only a Liquid Glass input and a round send button,
@@ -76,6 +77,7 @@ export function Composer({
     };
   }, []);
 
+  const s = useT();
   const send = () => !busy && value.trim() && onSubmit();
   return (
     <form
@@ -110,7 +112,7 @@ export function Composer({
         />
         <button
           className={`ask-send${busy ? ' busy' : ''}`}
-          aria-label={busy ? 'Preparing questions' : sendLabel}
+          aria-label={busy ? s.preparing : sendLabel}
           aria-busy={busy}
           disabled={busy || !value.trim()}
         >
@@ -118,7 +120,7 @@ export function Composer({
         </button>
         {busy && (
           <span className="sr-only" role="status">
-            Preparing your questions
+            {s.preparingStatus}
           </span>
         )}
       </div>

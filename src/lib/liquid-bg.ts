@@ -102,7 +102,11 @@ void main(){
   const cur = read();
 
   const SPEED = 6; // выбор пользователя: ×6 к спокойной скорости демо
-  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion === 'reduce';
+  // Calm mode (html[data-bg='still'], menu switch) freezes the frame like reduced motion does.
+  const still = () =>
+    matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    root.dataset.motion === 'reduce' ||
+    root.dataset.bg === 'still';
   let t = 40,
     last = 0,
     raf = 0;
@@ -176,7 +180,7 @@ void main(){
   const mo = new MutationObserver(refresh);
   mo.observe(root, {
     attributes: true,
-    attributeFilter: ['data-group', 'data-tint', 'data-motion', 'data-glass', 'style', 'class'],
+    attributeFilter: ['data-bg', 'data-group', 'data-tint', 'data-motion', 'data-glass', 'style', 'class'],
   });
   addEventListener('resize', () => {
     size();

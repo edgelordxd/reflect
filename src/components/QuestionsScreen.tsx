@@ -5,6 +5,7 @@ import { Icon } from './Icon';
 import { Logo } from './Logo';
 import { Composer } from './Composer';
 import { setTint, type Tint } from '@/lib/tint';
+import { useT } from '@/lib/i18n';
 
 /* One question per screen: a tap answers and moves on, typing is always possible, skipping is always possible. */
 export function QuestionsScreen({
@@ -31,6 +32,7 @@ export function QuestionsScreen({
   onBack: () => void;
   onDone: (answers: Answer[]) => void;
 }) {
+  const s = useT();
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [own, setOwn] = useState('');
@@ -69,17 +71,13 @@ export function QuestionsScreen({
     <main className="wrap ask qs">
       {/* Same model as the home screen: a slim top row, the question in the main area, the input at the bottom. */}
       <div className="topbar m-enter">
-        <button className="navbtn" aria-label="Back" onClick={() => (i > 0 ? setI(i - 1) : onBack())}>
+        <button className="navbtn" aria-label={s.back} onClick={() => (i > 0 ? setI(i - 1) : onBack())}>
           <Icon name="arrow-left-bold" size={22} />
         </button>
         <p className="topbar-req" title={request}>
           {request}
         </p>
-        {total > 0 && (
-          <span className="cap">
-            {Math.min(i + 1, total)} of {total}
-          </span>
-        )}
+        {total > 0 && <span className="cap">{s.ofTotal(Math.min(i + 1, total), total)}</span>}
       </div>
 
       <section className="ask-hero q-main" aria-live="polite">
@@ -87,7 +85,7 @@ export function QuestionsScreen({
           <aside className="callout safety m-enter" role="alert">
             <Icon name="shield-warning" size={22} />
             <div className="prose">
-              <b className="callout-title">First, stay safe</b>
+              <b className="callout-title">{s.staySafe}</b>
               <p>{data.safety}</p>
             </div>
           </aside>
@@ -98,14 +96,14 @@ export function QuestionsScreen({
             <Logo size={64} />
             <p>{error}</p>
             <button className="btn" onClick={onRetry}>
-              Try again
+              {s.tryAgain}
             </button>
           </div>
         ) : !q ? (
           <div className="q-load" aria-busy="true">
             <div className="q-think">
               <Logo size={48} busy />
-              <span className="cap">Thinking what matters for your situation…</span>
+              <span className="cap">{s.thinking}</span>
             </div>
             <div className="m-skel" style={{ height: 34, width: '85%' }} />
             <div className="m-skel" style={{ height: 16, width: '60%' }} />
@@ -119,7 +117,7 @@ export function QuestionsScreen({
             <div
               className="prog m-bar q-prog"
               role="progressbar"
-              aria-label="Questions"
+              aria-label={s.questions}
               aria-valuemin={0}
               aria-valuemax={total}
               aria-valuenow={i + 1}
@@ -146,11 +144,7 @@ export function QuestionsScreen({
                 ))}
               </div>
               <button className="skip rb" onClick={() => onDone(answers)}>
-                {deeper
-                  ? 'Skip, write the detailed guide now'
-                  : i === 0
-                    ? 'Skip questions, write a general guide'
-                    : 'Enough questions, write my guide'}
+                {deeper ? s.skipDeeper : i === 0 ? s.skipFirst : s.skipEnough}
               </button>
             </div>
           </>
@@ -162,9 +156,9 @@ export function QuestionsScreen({
           value={own}
           onChange={setOwn}
           onSubmit={() => answer(own)}
-          label="Your own answer"
-          placeholder="Or in your own words"
-          sendLabel="Send answer"
+          label={s.ownAnswer}
+          placeholder={s.ownPlaceholder}
+          sendLabel={s.sendAnswer}
           maxLength={200}
         />
       )}

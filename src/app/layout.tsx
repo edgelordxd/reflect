@@ -25,14 +25,16 @@ export const viewport: Viewport = {
   themeColor: '#eef0fb',
 };
 
+// Same key as src/lib/prefs.ts (calm mode).
+const BG_FLAG = `try{if(localStorage.getItem('bg:v1')==='still')document.documentElement.dataset.bg='still'}catch(e){}`;
 const INTRO_FLAG = `try{if(!localStorage.getItem('intro:v1')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.dataset.intro='1'}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" data-accent="black" className={onest.variable} suppressHydrationWarning>
       <head>
-        {/* First visit: mark the page before it paints, so the home screen starts hidden and AskScreen plays the intro. */}
-        <script dangerouslySetInnerHTML={{ __html: INTRO_FLAG }} />
+        {/* Before paint: first visit (home starts hidden, AskScreen plays the intro) and calm mode (still background). */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_FLAG + BG_FLAG }} />
       </head>
       <body>{children}</body>
     </html>

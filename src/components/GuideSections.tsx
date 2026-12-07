@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import type { Block } from '@/lib/schema';
 import { BlockView } from './blocks';
 import { Icon } from './Icon';
+import { t, useT } from '@/lib/i18n';
 
 /** title: the full section name, shown above its text; tab: one or two words for the tab row. */
 type Section = { title: string; tab: string; blocks: { b: Block; index: number }[] };
@@ -16,7 +17,7 @@ export function splitSections(body: Block[]): Section[] {
   body.forEach((b, index) => {
     if (b.type === 'heading') out.push({ title: b.text, tab: b.tab?.trim() || shortLabel(b.text), blocks: [] });
     else if (out.length) out[out.length - 1]!.blocks.push({ b, index });
-    else out.push({ title: 'Overview', tab: 'Overview', blocks: [{ b, index }] });
+    else out.push({ title: t().overview, tab: t().overview, blocks: [{ b, index }] });
   });
   return out;
 }
@@ -74,6 +75,7 @@ export function GuideSections({
   /** Panels after the guide (follow-up offer, fit check). */
   end: ReactNode;
 }) {
+  useT(); // re-render on a language change: splitSections names the first section
   const sections = splitSections(body);
   const skel = writing && <SkelCard />;
   if (!sections.length) return null;
@@ -82,6 +84,7 @@ export function GuideSections({
 
 /* One section at a time (user's pick 2026-12-07): sticky tab row, "Next" at the bottom, end panels on the last tab. */
 function Tabs({ sections, skel, end, live }: { sections: Section[]; skel: ReactNode; end: ReactNode; live: boolean }) {
+  const tr = useT();
   const [cur, setCur] = useState(0);
   const [arrived] = useState(() => new Map<number, 'reveal' | 'shown'>());
   const i = Math.min(cur, Math.max(sections.length - 1, 0));
@@ -98,7 +101,7 @@ function Tabs({ sections, skel, end, live }: { sections: Section[]; skel: ReactN
   const last = i === sections.length - 1;
   return (
     <>
-      <nav className="g-tabs" role="tablist" aria-label="Guide sections">
+      <nav className="g-tabs" role="tablist" aria-label={tr.guideSections}>
         {sections.map((x, n) => (
           <button key={n} role="tab" aria-selected={n === i} className="g-tab" onClick={() => go(n)}>
             <span className="g-num">{n + 1}</span>
@@ -112,7 +115,7 @@ function Tabs({ sections, skel, end, live }: { sections: Section[]; skel: ReactN
         {last && skel}
         {!last && sections[i + 1] && (
           <button className="btn sec has-ic next-sec" onClick={() => go(i + 1)}>
-            Next: {sections[i + 1]!.tab} <Icon name="arrow-right-bold" />
+            {tr.next(sections[i + 1]!.tab)} <Icon name="arrow-right-bold" />
           </button>
         )}
       </article>

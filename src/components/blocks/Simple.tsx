@@ -5,6 +5,7 @@ import { Icon, type IconName } from '../Icon';
 import { Md } from '../Md';
 import { GuideIdContext } from '../guide-context';
 import { loadChecks, saveChecks } from '@/lib/store';
+import { useT } from '@/lib/i18n';
 
 const CHECK = (
   <svg
@@ -80,6 +81,7 @@ export function Checklist({ b, index }: { b: BlockOf<'checklist'>; index?: numbe
 }
 
 export function Steps({ b }: { b: BlockOf<'steps'> }) {
+  const s = useT();
   const total = b.items.reduce((s, it) => s + (it.minutes ?? 0), 0);
   return (
     <figure className="panel vis">
@@ -88,7 +90,7 @@ export function Steps({ b }: { b: BlockOf<'steps'> }) {
         {b.title}
         {total > 0 && (
           <span className="vis-meta">
-            <Icon name="clock" size={16} />~{Math.round(total)} min
+            <Icon name="clock" size={16} />~{s.min(Math.round(total))}
           </span>
         )}
       </figcaption>
@@ -99,7 +101,7 @@ export function Steps({ b }: { b: BlockOf<'steps'> }) {
             <div className="step-body prose">
               <b className="step-title">
                 {it.title}
-                {it.minutes ? <span className="xp">{it.minutes} min</span> : null}
+                {it.minutes ? <span className="xp">{s.min(it.minutes)}</span> : null}
               </b>
               <Md text={it.md} />
               {it.warning && (

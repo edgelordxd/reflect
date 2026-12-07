@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Composer } from './Composer';
 import { Icon } from './Icon';
+import { useT } from '@/lib/i18n';
 
 /** The model could not understand the request (e.g. "Bb"): offer its guesses and a way to write it again. */
 export function UnclearScreen({
@@ -17,11 +18,12 @@ export function UnclearScreen({
   onAsk: (request: string) => void;
   onBack: () => void;
 }) {
+  const s = useT();
   const [text, setText] = useState('');
   return (
     <main className="wrap ask qs">
       <div className="topbar m-enter">
-        <button className="navbtn" aria-label="Back" onClick={onBack}>
+        <button className="navbtn" aria-label={s.back} onClick={onBack}>
           <Icon name="arrow-left-bold" size={22} />
         </button>
         <p className="topbar-req" title={request}>
@@ -32,12 +34,9 @@ export function UnclearScreen({
       <section className="ask-hero q-main" aria-live="polite">
         <div className="q-body m-swap">
           <h2 id="unclear-title" className="rb">
-            What did you mean?
+            {s.unclearTitle}
           </h2>
-          <p className="cap rb">
-            We could not make sense of “{request}”.{' '}
-            {suggestions.length ? 'Pick one, or write it again.' : 'Write it again in a few words.'}
-          </p>
+          <p className="cap rb">{s.unclearText(request, suggestions.length > 0)}</p>
           {suggestions.length > 0 && (
             <div className="opts">
               {suggestions.map((s, k) => (
@@ -61,8 +60,8 @@ export function UnclearScreen({
         onChange={setText}
         onSubmit={() => onAsk(text.trim())}
         labelledBy="unclear-title"
-        placeholder="Write it again in a few words"
-        sendLabel="Continue"
+        placeholder={s.rewritePlaceholder}
+        sendLabel={s.continue}
         busy={busy}
       />
     </main>

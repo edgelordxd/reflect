@@ -1,7 +1,9 @@
 import type { Answer, GuideEvent, Questions, QuestionsEvent } from './schema';
+import { t } from '@/lib/i18n';
 
 /** Fired on window when a request fails because the device is offline; App shows the "connection lost" screen. */
 export const OFFLINE_EVENT = 'app:offline';
+/** A marker, never shown: App sees it and opens the offline screen instead. */
 export const OFFLINE_MESSAGE = 'No internet connection.';
 
 /** fetch that tells the app when the network, not the server, failed. Aborts are passed through untouched. */
@@ -62,7 +64,7 @@ export async function fetchQuestions(
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw new Error(data.error ?? 'Something went wrong. Try again.');
+    throw new Error(data.error ?? t().errGeneric);
   }
   let last: Questions | null = null;
   let finished = false;
@@ -74,7 +76,7 @@ export async function fetchQuestions(
     else onUpdate?.(e.data);
   });
   if (last && (finished || (last as Questions).questions.length)) return last;
-  throw new Error('The connection dropped. Try again.');
+  throw new Error(t().errDropped);
 }
 
 /** Reads the guide as NDJSON events and hands each one over as soon as its line is complete. */
@@ -93,7 +95,7 @@ export async function streamGuide(
   });
   if (!res.ok || !res.body) {
     const data = await res.json().catch(() => ({}));
-    throw new Error(data.error ?? 'Could not start the guide. Try again.');
+    throw new Error(data.error ?? t().errGuideStart);
   }
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let buf = '';
@@ -125,5 +127,5 @@ export async function streamGuide(
     }
   }
   // The connection dropped without a final event (timeout, phone went to sleep).
-  if (!finished) onEvent({ kind: 'error', message: 'The connection dropped.' });
+  if (!finished) onEvent({ kind: 'error', message: t().errDroppedShort });
 }
