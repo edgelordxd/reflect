@@ -32,6 +32,10 @@ reflect: the user types what they want to learn, answers up to 3 clarifying ques
 - No silent `catch`: log a short redacted summary before returning a fallback.
 - Must work on a phone first (390px): touch targets from 44px, no horizontal scroll.
 
+## Workflow
+
+- No direct commits to `main`: branch, PR, and the CI `automerge` job squash-merges it once the check passes (skip with the `no-automerge` label or a draft).
+
 ## Commands
 
 ```bash
