@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Answer, Block, BlockOf, Questions } from '@/lib/schema';
 import { fetchQuestions, streamGuide } from '@/lib/client';
 import { saveGuide, type SavedGuide } from '@/lib/store';
-import { GuideSections, type GuideLayout } from './GuideSections';
+import { GuideSections } from './GuideSections';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
 
@@ -113,12 +113,6 @@ export function GuideScreen({
     ? meta.forYou
     : answers.filter((a) => a.question !== 'Change to the previous version').map((a) => a.answer);
   const writing = phase === 'loading' || phase === 'streaming';
-  // Layout review switch (?gl=tabs|cards|toc) while the person picks one.
-  const [layout, setLayout] = useState<GuideLayout>('tabs');
-  useEffect(() => {
-    const v = new URLSearchParams(location.search).get('gl');
-    if (v === 'tabs' || v === 'cards' || v === 'toc') setLayout(v); // eslint-disable-line react-hooks/set-state-in-effect -- reads the URL once
-  }, []);
   const end = (
     <>
       {phase === 'done' && !detailed && more !== 'error' && (
@@ -258,7 +252,7 @@ export function GuideScreen({
         </div>
       )}
 
-      <GuideSections body={body} layout={layout} writing={phase === 'streaming'} end={end} />
+      <GuideSections body={body} writing={phase === 'streaming'} end={end} />
     </main>
   );
 }
