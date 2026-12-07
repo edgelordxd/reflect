@@ -42,6 +42,16 @@ export function AskScreen({
   useEffect(() => {
     if (document.documentElement.dataset.intro === '1') setIntro(true); // eslint-disable-line react-hooks/set-state-in-effect -- reads a flag only the browser has
   }, []);
+  // The offer leaves by itself after 5 s, as if kept: the ring in its corner shows the time left.
+  const showOffer = offer && !intro;
+  useEffect(() => {
+    if (!showOffer) return;
+    const t = setTimeout(() => {
+      dismissOffer();
+      setOffer(false);
+    }, 5000);
+    return () => clearTimeout(t);
+  }, [showOffer]);
   const introDone = useCallback(() => {
     hdr.current?.classList.add('dissolve-in'); // the header appears with the same dissolve the intro ended with
     delete document.documentElement.dataset.intro;
@@ -70,15 +80,19 @@ export function AskScreen({
         <p className="cap rb">{s.askCaption}</p>
       </section>
 
-      {offer && !intro && !offerSeen() && (
+      {showOffer && !offerSeen() && (
         <div className="bg-offer m-enter" role="region" aria-label={s.animatedBg}>
           <Icon name="waves" size={20} />
           <span className="grow">{s.stillBgOffer}</span>
           <button className="btn sec" onClick={() => closeOffer(true)}>
             {s.turnOff}
           </button>
-          <button className="close" aria-label={s.keepMoving} onClick={() => closeOffer(false)}>
-            <Icon name="x-bold" size={18} />
+          {/* 5 s countdown ring instead of a cross (user 2026-12-07); a tap on it also keeps the motion. */}
+          <button className="close timer" aria-label={s.keepMoving} onClick={() => closeOffer(false)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle className="track" cx="12" cy="12" r="10" />
+              <circle className="run" cx="12" cy="12" r="10" pathLength="1" />
+            </svg>
           </button>
         </div>
       )}

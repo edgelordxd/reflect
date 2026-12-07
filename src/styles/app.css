@@ -1422,3 +1422,45 @@ button.menu-row:hover {
   top: calc(100% + 8px);
   right: 0;
 }
+/* The open menu must sit above the hero text: the header's enter animation makes it its own layer. */
+.ask .hdr {
+  position: relative;
+  z-index: 10;
+}
+
+/* Calm mode (menu switch off): a plain white page, no blobs, no liquid canvas; the logo stands still (Logo.tsx).
+   Glass on white loses its edge, so edges get a faint ink line. */
+:root[data-bg='still'] {
+  --page: #fff;
+  --glass-edge: rgba(20, 20, 42, 0.1);
+  --material-edge: rgba(20, 20, 42, 0.1);
+}
+:root[data-bg='still'] body::before,
+:root[data-bg='still'] .liquid-bg {
+  display: none;
+}
+
+/* First-visit offer: a 5 s ring in place of the close cross; when it runs out the offer leaves by itself. */
+.bg-offer .timer svg {
+  width: 24px;
+  height: 24px;
+  transform: rotate(-90deg);
+}
+.bg-offer .timer circle {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.bg-offer .timer .track {
+  stroke: rgba(20, 20, 42, 0.12);
+}
+.bg-offer .timer .run {
+  stroke: var(--ink);
+  stroke-dasharray: 1;
+  animation: offer-timer 5s linear forwards;
+}
+@keyframes offer-timer {
+  to {
+    stroke-dashoffset: 1;
+  }
+}

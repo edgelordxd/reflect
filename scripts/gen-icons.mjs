@@ -31,7 +31,6 @@ const names = [
   'path',
   'needle',
   'list:bold', // menu button (design system: HomeHeader)
-  'x:bold', // dismiss the still-background offer
   'books', // menu: your guides
   'waves', // menu: animated background
   'globe', // menu: language
