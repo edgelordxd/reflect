@@ -78,8 +78,19 @@ export function GuideSections({
   useT(); // re-render on a language change: splitSections names the first section
   const sections = splitSections(body);
   const skel = writing && <SkelCard />;
-  if (!sections.length) return null;
+  if (!sections.length) return writing ? <TabsLoading /> : null;
   return <Tabs sections={sections} skel={skel} end={end} live={writing} />;
+}
+
+/** The tab row before any tab has arrived: three soft pills with a running sheen (design system: GuideTabs). */
+function TabsLoading() {
+  return (
+    <nav className="g-tabs" aria-hidden="true">
+      <i className="g-tab-skel" />
+      <i className="g-tab-skel" />
+      <i className="g-tab-skel" />
+    </nav>
+  );
 }
 
 /* One section at a time (user's pick 2026-12-07): sticky tab row, "Next" at the bottom, end panels on the last tab. */
@@ -94,9 +105,9 @@ function Tabs({ sections, skel, end, live }: { sections: Section[]; skel: ReactN
     document
       .querySelector('.g-tabs')
       ?.children[n]?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-    // The new section starts at its heading: scroll back up only if the reader has moved past it.
-    const panel = document.querySelector('.g-body[role="tabpanel"]');
-    if (panel && panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    // Every tab change starts the new section from the very top of the screen.
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
   };
   const last = i === sections.length - 1;
   return (
@@ -108,6 +119,8 @@ function Tabs({ sections, skel, end, live }: { sections: Section[]; skel: ReactN
             {x.tab}
           </button>
         ))}
+        {/* more sections are still being written */}
+        {live && <i className="g-tab-skel" aria-hidden="true" />}
       </nav>
       <article className="g-body" role="tabpanel" key={i}>
         {s && <h2 className="sec-h rb">{s.title}</h2>}
