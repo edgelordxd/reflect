@@ -39,25 +39,14 @@ p {
 }
 
 /* ---------- Ask ---------- */
-/* The home screen is a fixed shell: the page never scrolls when the keyboard opens (no background jump).
-   Only the bottom bar moves for the keyboard, see AskScreen. */
-html.ask-lock,
-html.ask-lock body {
-  overflow: hidden;
-  overscroll-behavior: none;
-}
+/* Normal document flow, so the browser's own scrolling and pull-to-refresh keep working. */
 .ask {
-  position: fixed;
-  inset: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 20px;
+  min-height: 100dvh;
   padding-top: calc(12px + env(safe-area-inset-top, 0px)); /* header sits in the top-left corner */
   padding-bottom: 0;
-  transform: translateY(calc(-1 * var(--lift, 0px))); /* keyboard lift, set by AskScreen */
-  transition: transform var(--dur-screen) var(--ease-out);
 }
 /* The background keeps its height when the keyboard shrinks the page (no colour jump). */
 .liquid-bg {
@@ -87,13 +76,19 @@ html.ask-lock body {
 }
 /* Bottom bar: only a Liquid Glass input and a round button, pinned in thumb reach. */
 .ask-bar {
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
   position: sticky;
   bottom: 0;
   z-index: 2;
   padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+/* The keyboard lift (--lift, set by AskScreen) moves only the input row. It lives on an inner box because the bar's
+   enter animation holds transform and would block the transition. */
+.ask-lift {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  transform: translateY(calc(-1 * var(--lift, 0px)));
+  transition: transform var(--dur-screen) var(--ease-out);
 }
 .ask-bar[data-debug]::before {
   content: attr(data-debug);

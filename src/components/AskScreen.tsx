@@ -30,21 +30,16 @@ export function AskScreen({
   useEffect(() => {
     if (document.documentElement.dataset.intro === '1') setIntro(true); // eslint-disable-line react-hooks/set-state-in-effect -- reads a flag only the browser has
   }, []);
-  const shell = useRef<HTMLElement>(null);
-  // Keyboard: the page itself never scrolls (html.ask-lock). The screen slides up with a GPU transform, so that
-  // the input ends 12px above the keyboard; the lift eases back down on close.
+  // Keyboard: only the input row moves, with a GPU transform, so the input ends 12px above the keyboard; the lift eases
+  // back down on close.
   useEffect(() => {
     const vv = window.visualViewport;
-    const screen = shell.current;
-    if (!vv || !screen) return;
-    document.documentElement.classList.add('ask-lock');
+    if (!vv) return;
     const debug = new URLSearchParams(location.search).get('kb') === 'debug';
     let raf = 0;
     const measure = () => {
       const form = field.current?.form;
       if (!form) return;
-      // iOS may scroll the locked page to reveal the input; undo it so only our lift moves things.
-      if (scrollY !== 0) scrollTo(0, 0);
       // An overlay keyboard (iOS) is detected when the visible height is smaller than the page. iOS itself already
       // shifts the whole page so the focused input sits right on the keyboard, and that shift is invisible to JS
       // (seen on a real iPhone: ih 658, vvh 376, vvt 0, sy 0). So we only add the 12px gap on top of it.
@@ -52,7 +47,7 @@ export function AskScreen({
       const pad = parseFloat(getComputedStyle(form).paddingBottom) || 0;
       const hidden = innerHeight - (vv.offsetTop + vv.height);
       const lift = hidden > 80 ? 12 : 0;
-      screen.style.setProperty('--lift', `${lift}px`);
+      form.style.setProperty('--lift', `${lift}px`);
       if (debug)
         form.setAttribute(
           'data-debug',
@@ -70,7 +65,6 @@ export function AskScreen({
       cancelAnimationFrame(raf);
       vv.removeEventListener('resize', update);
       vv.removeEventListener('scroll', update);
-      document.documentElement.classList.remove('ask-lock');
     };
   }, []);
   const introDone = useCallback(() => {
@@ -86,7 +80,7 @@ export function AskScreen({
   const go = () => text.trim() && onAsk(text.trim());
 
   return (
-    <main ref={shell} className="wrap ask">
+    <main className="wrap ask">
       <header ref={hdr} className="hdr m-enter">
         <Logo size={36} />
         <h1>{APP_NAME}</h1>
@@ -140,28 +134,30 @@ export function AskScreen({
           go();
         }}
       >
-        <textarea
-          ref={field}
-          className="glass-strong"
-          aria-labelledby="ask-title"
-          value={text}
-          maxLength={300}
-          rows={1}
-          placeholder="e.g. change a flat tire"
-          onChange={(e) => {
-            setText(e.target.value);
-            grow(e.target);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-              e.preventDefault();
-              go();
-            }
-          }}
-        />
-        <button className="ask-send" aria-label="Continue" disabled={!text.trim()}>
-          <Icon name="arrow-right-bold" size={24} />
-        </button>
+        <div className="ask-lift">
+          <textarea
+            ref={field}
+            className="glass-strong"
+            aria-labelledby="ask-title"
+            value={text}
+            maxLength={300}
+            rows={1}
+            placeholder="e.g. change a flat tire"
+            onChange={(e) => {
+              setText(e.target.value);
+              grow(e.target);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                go();
+              }
+            }}
+          />
+          <button className="ask-send" aria-label="Continue" disabled={!text.trim()}>
+            <Icon name="arrow-right-bold" size={24} />
+          </button>
+        </div>
       </form>
     </main>
   );
