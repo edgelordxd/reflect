@@ -11,7 +11,8 @@ Rules:
 - "why" says in plain words what the answer changes ("Tools decide whether you need a jack and which steps you skip").
 - Write the questions, options and "why" in the same language as the request.
 - "safety": if the request suggests the person may be in danger right now (a road, a motorway, gas, electricity, a medical situation), write what to do first in one or two sentences. Otherwise null.
-- Requests that are harmful or not about learning: ask no questions and set topic to the request.`;
+- Requests that are harmful or not about learning: ask no questions and set topic to the request.
+- "unclear": if the request cannot be understood (random letters like "Bb" or "asdf", gibberish, a lone word with no clear topic), set unclear to true, ask no questions, and give up to 3 "suggestions": short guesses of what they may want to learn (from similar-looking words, typos or keyboard slips), in their language. Otherwise unclear is false and suggestions is [].`;
 
 export function questionsPrompt(request: string) {
   return `Request: ${JSON.stringify(request)}`;

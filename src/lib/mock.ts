@@ -6,6 +6,8 @@ import type { Block, Questions } from './schema';
 /** Follow-up round in mock mode: two questions. */
 export function mockFollowUps(): Questions {
   return {
+    unclear: false,
+    suggestions: [],
     topic: 'Go deeper',
     safety: null,
     questions: [
@@ -60,9 +62,21 @@ const MORTGAGE_QS: Questions['questions'] = [
 ];
 
 export function mockQuestions(request: string): Questions {
+  // Mock stand-in for the model's "unclear" judgement: very short or vowel-less input.
+  const t = request.trim();
+  if (t.length < 4 || !/[aeiouyаеёиоуыэюяії]/i.test(t))
+    return {
+      unclear: true,
+      suggestions: ['Change a flat tyre', 'Understand a mortgage', 'Bake my first sourdough'],
+      topic: t,
+      safety: null,
+      questions: [],
+    };
   if (/mortgage|ипотек|іпотек|loan/i.test(request))
-    return { topic: 'Understand a mortgage', safety: null, questions: MORTGAGE_QS };
+    return { unclear: false, suggestions: [], topic: 'Understand a mortgage', safety: null, questions: MORTGAGE_QS };
   return {
+    unclear: false,
+    suggestions: [],
     topic: 'Replace a tyre',
     safety: /motorway|highway|road|трас|дорог/i.test(request)
       ? 'If you are on a motorway now: hazard lights on, everyone out on the side away from traffic and behind the barrier, then call roadside assistance.'

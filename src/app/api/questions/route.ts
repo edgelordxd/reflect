@@ -9,6 +9,8 @@ import { mockFollowUps, mockQuestions } from '@/lib/mock';
    questions instead of an error: the guide matters more than perfect questions. */
 function fallback(request: string): Questions {
   return {
+    unclear: false,
+    suggestions: [],
     topic: request.slice(0, 60),
     safety: null,
     questions: [
@@ -37,6 +39,8 @@ function fallback(request: string): Questions {
 /* Follow-up fallback: one open question still lets the person steer the detailed guide. */
 function followUpsFallback(request: string): Questions {
   return {
+    unclear: false,
+    suggestions: [],
     topic: request.slice(0, 60),
     safety: null,
     questions: [

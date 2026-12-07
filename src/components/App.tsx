@@ -1,18 +1,21 @@
 'use client';
 import { useEffect, useState } from 'react';
 import type { Answer, Questions } from '@/lib/schema';
-import { fetchQuestions } from '@/lib/client';
+import { fetchQuestions, OFFLINE_EVENT, OFFLINE_MESSAGE } from '@/lib/client';
 import { loadGuides, type SavedGuide } from '@/lib/store';
 import { AskScreen } from './AskScreen';
 import { QuestionsScreen } from './QuestionsScreen';
 import { GuideScreen } from './GuideScreen';
 import { LibraryScreen } from './LibraryScreen';
+import { UnclearScreen } from './UnclearScreen';
+import { OfflineScreen } from './OfflineScreen';
 import { setTint, shuffleTints, type Tint } from '@/lib/tint';
 import { watchTextHalos } from '@/lib/text-halos';
 
 type Stage =
   | { name: 'ask' }
   | { name: 'library' }
+  | { name: 'unclear'; request: string; suggestions: string[] }
   | {
       name: 'questions';
       request: string;
@@ -53,17 +56,37 @@ export function App() {
   // The home screen stays while the questions are being prepared (spinner in the send button); the questions screen
   // opens only once they are ready. A failure opens it with the error and a retry.
   const [pending, setPending] = useState(false);
+
+  // Connection lost: the browser's offline event, or a request that failed on the network (client.ts).
+  const [offline, setOffline] = useState(false);
+  useEffect(() => {
+    const off = () => setOffline(true);
+    const on = () => setOffline(false);
+    if (!navigator.onLine) off();
+    addEventListener('offline', off);
+    addEventListener('online', on);
+    addEventListener(OFFLINE_EVENT, off);
+    return () => {
+      removeEventListener('offline', off);
+      removeEventListener('online', on);
+      removeEventListener(OFFLINE_EVENT, off);
+    };
+  }, []);
   async function ask(request: string) {
-    if (stage.name === 'ask') {
+    if (stage.name === 'ask' || stage.name === 'unclear') {
       setTints(shuffleTints());
       setPending(true);
     } else setStage({ name: 'questions', request, data: null }); // retry from the questions screen
     try {
       const data = await fetchQuestions(request);
+      // Not understood (e.g. "Bb"): ask what they meant instead of guessing a guide.
+      if (data.unclear) setStage({ name: 'unclear', request, suggestions: data.suggestions });
       // Nothing to clarify: go straight to writing.
-      if (!data.questions.length) setStage({ name: 'guide', request, answers: [], key: Date.now() });
+      else if (!data.questions.length) setStage({ name: 'guide', request, answers: [], key: Date.now() });
       else setStage({ name: 'questions', request, data });
     } catch (e) {
+      // Offline: the connection screen covers it, so stay where the person was and keep what they typed.
+      if ((e as Error).message === OFFLINE_MESSAGE) return;
       setStage({ name: 'questions', request, data: null, error: (e as Error).message });
     } finally {
       setPending(false);
@@ -72,74 +95,93 @@ export function App() {
 
   const home = () => setStage({ name: 'ask' });
 
-  switch (stage.name) {
-    case 'ask':
-      return <AskScreen onAsk={ask} busy={pending} saved={saved} onLibrary={() => setStage({ name: 'library' })} />;
-    case 'library':
-      return (
-        <LibraryScreen
-          saved={saved}
-          onBack={home}
-          onChange={() => setSaved(loadGuides())}
-          onOpen={(g) => {
-            setTints(shuffleTints()); // a fresh colour order for a follow-up round from this guide
-            setStage({ name: 'guide', request: g.request, answers: g.answers, saved: g, key: g.at });
-          }}
-        />
-      );
-    case 'questions':
-      return (
-        <QuestionsScreen
-          request={stage.request}
-          tints={stage.deeper ? tints.slice(5) : tints}
-          deeper={!!stage.deeper}
-          data={stage.data}
-          error={stage.error}
-          onRetry={() => ask(stage.request)}
-          onBack={() => {
-            const from = stage.deeper?.from;
-            if (from)
-              setStage({ name: 'guide', request: from.request, answers: from.answers, saved: from, key: from.at });
-            else home();
-          }}
-          onDone={(answers) =>
-            setStage({
-              name: 'guide',
-              request: stage.request,
-              answers: stage.deeper ? [...stage.deeper.prior, ...answers] : answers,
-              detailed: !!stage.deeper,
-              key: Date.now(),
-            })
-          }
-        />
-      );
-    case 'guide':
-      return (
-        <GuideScreen
-          key={stage.key}
-          request={stage.request}
-          answers={stage.answers}
-          saved={stage.saved}
-          detailed={stage.detailed ?? stage.saved?.detailed ?? false}
-          onHome={home}
-          onDeeper={(data, from) =>
-            setStage({
-              name: 'questions',
-              request: from.request,
-              data,
-              deeper: { prior: from.answers.filter((a) => a.question !== REFINE), from },
-            })
-          }
-          onRefine={(note) =>
-            setStage({
-              name: 'guide',
-              request: stage.request,
-              answers: [...stage.answers.filter((a) => a.question !== REFINE), { question: REFINE, answer: note }],
-              detailed: stage.detailed ?? stage.saved?.detailed,
-              key: Date.now(),
-            })
-          }
-        />
-      );
+  return (
+    <>
+      {screen()}
+      {offline && <OfflineScreen onBack={() => setOffline(false)} />}
+    </>
+  );
+
+  function screen() {
+    switch (stage.name) {
+      case 'ask':
+        return <AskScreen onAsk={ask} busy={pending} saved={saved} onLibrary={() => setStage({ name: 'library' })} />;
+      case 'unclear':
+        return (
+          <UnclearScreen
+            request={stage.request}
+            suggestions={stage.suggestions}
+            busy={pending}
+            onAsk={ask}
+            onBack={home}
+          />
+        );
+      case 'library':
+        return (
+          <LibraryScreen
+            saved={saved}
+            onBack={home}
+            onChange={() => setSaved(loadGuides())}
+            onOpen={(g) => {
+              setTints(shuffleTints()); // a fresh colour order for a follow-up round from this guide
+              setStage({ name: 'guide', request: g.request, answers: g.answers, saved: g, key: g.at });
+            }}
+          />
+        );
+      case 'questions':
+        return (
+          <QuestionsScreen
+            request={stage.request}
+            tints={stage.deeper ? tints.slice(5) : tints}
+            deeper={!!stage.deeper}
+            data={stage.data}
+            error={stage.error}
+            onRetry={() => ask(stage.request)}
+            onBack={() => {
+              const from = stage.deeper?.from;
+              if (from)
+                setStage({ name: 'guide', request: from.request, answers: from.answers, saved: from, key: from.at });
+              else home();
+            }}
+            onDone={(answers) =>
+              setStage({
+                name: 'guide',
+                request: stage.request,
+                answers: stage.deeper ? [...stage.deeper.prior, ...answers] : answers,
+                detailed: !!stage.deeper,
+                key: Date.now(),
+              })
+            }
+          />
+        );
+      case 'guide':
+        return (
+          <GuideScreen
+            key={stage.key}
+            request={stage.request}
+            answers={stage.answers}
+            saved={stage.saved}
+            detailed={stage.detailed ?? stage.saved?.detailed ?? false}
+            onHome={home}
+            onDeeper={(data, from) =>
+              setStage({
+                name: 'questions',
+                request: from.request,
+                data,
+                deeper: { prior: from.answers.filter((a) => a.question !== REFINE), from },
+              })
+            }
+            onRefine={(note) =>
+              setStage({
+                name: 'guide',
+                request: stage.request,
+                answers: [...stage.answers.filter((a) => a.question !== REFINE), { question: REFINE, answer: note }],
+                detailed: stage.detailed ?? stage.saved?.detailed,
+                key: Date.now(),
+              })
+            }
+          />
+        );
+    }
   }
 }

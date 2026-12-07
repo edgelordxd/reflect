@@ -10,6 +10,15 @@ export const QuestionSchema = z.object({
 });
 
 export const QuestionsSchema = z.object({
+  unclear: z
+    .boolean()
+    .describe(
+      'true only if the request cannot be understood: random letters, gibberish, a lone word with no clear topic',
+    ),
+  suggestions: z
+    .array(z.string())
+    .max(3)
+    .describe('only when unclear: up to 3 short guesses of what they might want to learn, in their language; else []'),
   topic: z.string().describe('the request restated as a 2-5 word topic, in the user language'),
   safety: z
     .string()
