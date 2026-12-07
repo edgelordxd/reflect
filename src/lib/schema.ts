@@ -129,4 +129,7 @@ export type Block = z.infer<typeof BlockSchema>;
 export type BlockOf<T extends Block['type']> = Extract<Block, { type: T }>;
 
 /** What the guide endpoint streams to the browser, one JSON object per line. */
-export type GuideEvent = { kind: 'block'; block: Block } | { kind: 'error'; message: string } | { kind: 'done' };
+export type GuideEvent =
+  | { kind: 'block'; block: Block }
+  | { kind: 'error'; message: string }
+  | { kind: 'done'; stats?: Record<string, number | undefined> };

@@ -24,8 +24,9 @@ export async function POST(req: Request) {
   if (limited(req, 12)) return Response.json({ error: 'Too many guides. Try again in an hour.' }, { status: 429 });
   const answers = readAnswers(body?.answers);
 
-  const textStream: AsyncIterable<string> = isMock()
-    ? mockStream(request)
+  const started = Date.now();
+  const result = isMock()
+    ? null
     : streamText({
         model: guideModel(),
         system: GUIDE_SYSTEM,
@@ -35,7 +36,8 @@ export async function POST(req: Request) {
         maxRetries: 1,
         maxOutputTokens: GUIDE_MAX_TOKENS,
         onError: ({ error }) => console.error('guide stream error', error),
-      }).textStream;
+      });
+  const textStream: AsyncIterable<string> = result ? result.textStream : mockStream(request);
 
   const enc = new TextEncoder();
   const stream = new ReadableStream({
@@ -50,9 +52,21 @@ export async function POST(req: Request) {
         (line, why) => console.warn('skipped block:', why, line.slice(0, 120)),
       );
       try {
-        for await (const chunk of textStream) parser.push(chunk);
+        let firstMs = 0;
+        for await (const chunk of textStream) {
+          firstMs ||= Date.now() - started;
+          parser.push(chunk);
+        }
         parser.end();
-        send(blocks ? { kind: 'done' } : { kind: 'error', message: 'The guide came back empty. Try again.' });
+        // Timing and token use ride along with 'done' (no content), to watch speed and the prepaid budget.
+        const usage = await result?.usage;
+        const stats = {
+          firstMs,
+          totalMs: Date.now() - started,
+          outputTokens: usage?.outputTokens,
+          reasoningTokens: usage?.outputTokenDetails?.reasoningTokens,
+        };
+        send(blocks ? { kind: 'done', stats } : { kind: 'error', message: 'The guide came back empty. Try again.' });
       } catch (err) {
         console.error('guide failed', err);
         // Keep what already arrived: a guide cut off at section 4 is still useful.
