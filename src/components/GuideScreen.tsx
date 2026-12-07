@@ -5,7 +5,7 @@ import { streamGuide } from '@/lib/client';
 import { saveGuide, type SavedGuide } from '@/lib/store';
 import { BlockView } from './blocks';
 import { Icon } from './Icon';
-import { Mascot } from './Mascot';
+import { Logo } from './Logo';
 
 /* What the person reads while the first words are on their way: proof that their answers are being used. */
 const STATUS = ['Reading your answers', 'Choosing what to explain with pictures', 'Planning the sections', 'Writing'];
@@ -106,7 +106,7 @@ export function GuideScreen({ request, answers, saved, onHome, onRefine }: { req
 
       {writing && (
         <section className="panel writing m-fade" aria-live="polite">
-          <Mascot mood={phase === 'loading' ? 'think' : 'write'} size={52} />
+          <Logo size={52} busy />
           <div className="writing-body">
             {meta?.sections.length ? (
               <>
@@ -159,7 +159,7 @@ export function GuideScreen({ request, answers, saved, onHome, onRefine }: { req
       {phase === 'done' && (
         <section className="panel fit m-enter">
           <div className="fit-head">
-            <Mascot mood="happy" size={48} />
+            <Logo size={48} />
             <div>
               <b>Did this fit your situation?</b>
               <p className="cap">Ask for a different take. Your answers stay the same.</p>

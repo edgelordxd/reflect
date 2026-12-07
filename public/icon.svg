@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><radialGradient id="b0" cx="18%" cy="12%" r="52%"><stop offset="0" stop-color="#a396ff"/><stop offset="1" stop-color="#a396ff" stop-opacity="0"/></radialGradient><radialGradient id="b1" cx="88%" cy="30%" r="48%"><stop offset="0" stop-color="#77c8ff"/><stop offset="1" stop-color="#77c8ff" stop-opacity="0"/></radialGradient><radialGradient id="b2" cx="30%" cy="82%" r="52%"><stop offset="0" stop-color="#ffa8d3"/><stop offset="1" stop-color="#ffa8d3" stop-opacity="0"/></radialGradient><radialGradient id="b3" cx="88%" cy="90%" r="44%"><stop offset="0" stop-color="#9be6bc"/><stop offset="1" stop-color="#9be6bc" stop-opacity="0"/></radialGradient><radialGradient id="b4" cx="60%" cy="50%" r="32%"><stop offset="0" stop-color="#ffdc78"/><stop offset="1" stop-color="#ffdc78" stop-opacity="0"/></radialGradient><radialGradient id="b5" cx="6%" cy="55%" r="36%"><stop offset="0" stop-color="#ffb27e"/><stop offset="1" stop-color="#ffb27e" stop-opacity="0"/></radialGradient>
+    <clipPath id="t"><rect width="1024" height="1024" rx="230"/></clipPath>
+    <g id="bg"><rect width="1024" height="1024" fill="#e9e8fb"/><rect width="1024" height="1024" fill="url(#b0)"/><rect width="1024" height="1024" fill="url(#b1)"/><rect width="1024" height="1024" fill="url(#b2)"/><rect width="1024" height="1024" fill="url(#b3)"/><rect width="1024" height="1024" fill="url(#b4)"/><rect width="1024" height="1024" fill="url(#b5)"/></g>
+    <mask id="glass"><g transform="translate(72 48) scale(4) translate(220 0) scale(-1 1)" fill="#fff" stroke="#fff"><path d="M99.50 49.83 A30 30 0 0 0 99.50 108.17 Z M99.50 183.00 L99.50 135.88 A59 55 0 0 0 51.48 183.00 Z" stroke-width="14" stroke-linejoin="round"/></g></mask>
+    <mask id="edge"><g transform="translate(72 48) scale(4) translate(220 0) scale(-1 1)"><g fill="#fff" stroke="#fff"><path d="M99.50 49.83 A30 30 0 0 0 99.50 108.17 Z M99.50 183.00 L99.50 135.88 A59 55 0 0 0 51.48 183.00 Z" stroke-width="14" stroke-linejoin="round"/></g><g fill="#000" stroke="#000"><path d="M99.50 49.83 A30 30 0 0 0 99.50 108.17 Z M99.50 183.00 L99.50 135.88 A59 55 0 0 0 51.48 183.00 Z" stroke-width="9" stroke-linejoin="round"/></g></g></mask>
+    <filter id="blur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="28"/></filter>
+    <filter id="shadow" filterUnits="userSpaceOnUse" x="-100" y="-100" width="420" height="420"><feGaussianBlur stdDeviation="18"/></filter>
+    <linearGradient id="hl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity=".8"/></linearGradient>
+  </defs>
+  <g clip-path="url(#t)">
+    <use href="#bg"/>
+    <g transform="translate(72 48) scale(4) translate(220 0) scale(-1 1)" opacity=".18" filter="url(#shadow)"><g transform="translate(0 6)" fill="#28285a" stroke="#28285a"><path d="M99.50 49.83 A30 30 0 0 0 99.50 108.17 Z M99.50 183.00 L99.50 135.88 A59 55 0 0 0 51.48 183.00 Z" stroke-width="14" stroke-linejoin="round"/></g></g>
+    <g mask="url(#glass)"><use href="#bg" filter="url(#blur)"/><rect width="1024" height="1024" fill="#fff" opacity=".42"/></g>
+    <rect width="1024" height="1024" fill="url(#hl)" mask="url(#edge)" opacity=".95"/>
+    <g transform="translate(72 48) scale(4)" fill="#141414" stroke="#141414"><path d="M99.50 49.83 A30 30 0 0 0 99.50 108.17 Z M99.50 183.00 L99.50 135.88 A59 55 0 0 0 51.48 183.00 Z" stroke-width="14" stroke-linejoin="round"/></g>
+  </g>
+</svg>

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Answer, Questions } from '@/lib/schema';
 import { Icon } from './Icon';
-import { Mascot } from './Mascot';
+import { Logo } from './Logo';
 
 /* One question per screen: a tap answers and moves on, typing is always possible, skipping is always possible. */
 export function QuestionsScreen({
@@ -66,14 +66,14 @@ export function QuestionsScreen({
 
       {error ? (
         <div className="panel empty m-enter">
-          <Mascot mood="think" size={72} />
+          <Logo size={64} />
           <p>{error}</p>
           <button className="btn" onClick={onRetry}>Try again</button>
         </div>
       ) : !q ? (
         <div className="panel q-card" aria-busy="true">
           <div className="q-think">
-            <Mascot mood="think" size={56} />
+            <Logo size={48} busy />
             <span className="cap">Thinking what matters for your situation…</span>
           </div>
           <div className="m-skel" style={{ height: 28, width: '80%' }} />

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { removeGuide, type SavedGuide } from '@/lib/store';
 import { APP_NAME } from '@/lib/brand';
 import { Icon } from './Icon';
-import { Mascot } from './Mascot';
+import { Logo } from './Logo';
 
 const EXAMPLES = ['Replace a tire', 'Understand how a mortgage works', 'Bake my first sourdough', 'Start running at 35'];
 
@@ -14,9 +14,7 @@ export function AskScreen({ onAsk, saved, onOpen, onChange }: { onAsk: (r: strin
   return (
     <main className="wrap ask">
       <header className="hdr m-enter">
-        <div className="hdr-tile mascot-tile">
-          <Mascot mood="idle" />
-        </div>
+        <Logo size={56} />
         <div className="hdr-text">
           <h1>{APP_NAME}</h1>
           <p className="sub">Guides written for your situation</p>

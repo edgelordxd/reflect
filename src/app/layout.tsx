@@ -10,8 +10,10 @@ import '@/styles/app.css';
 const inter = Inter({ subsets: ['latin', 'cyrillic'], weight: ['400', '500', '600', '700'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
-  title: 'Tailor',
-  description: 'Say what you want to learn, answer three quick questions, get a guide written for your situation.',
+  title: 'reflect',
+  description: 'Say what you want to learn, answer up to three quick questions, get a guide written for your situation.',
+  icons: { icon: '/icon.svg', apple: '/apple-touch-icon.png' },
+  appleWebApp: { capable: true, title: 'reflect', statusBarStyle: 'default' },
 };
 
 export const viewport: Viewport = {
