@@ -1,5 +1,8 @@
 import type { Answer } from './schema';
 
+/* Shared by every prompt (user 2026-12-07): the person can be of any gender. */
+const NEUTRAL = `The person may be a man or a woman; you do not know which. Never assume a gender: address them directly and pick wording that fits anyone. In languages with grammatical gender (Russian, Ukrainian, Polish...) rephrase to avoid gendered forms, e.g. not "ты готов/готова" but "можно начинать", not "если ты новичок" but "если это впервые".`;
+
 export const QUESTIONS_SYSTEM = `You are a friend who knows the subject well. Someone tells you what they want to learn.
 Before explaining, you ask the few questions that would change your explanation the most.
 
@@ -10,6 +13,7 @@ Rules:
 - Each question has 2-4 short tap-to-pick options that cover the common cases. The person can always type their own answer, so do not add "Other".
 - "why" says in plain words what the answer changes ("Tools decide whether you need a jack and which steps you skip").
 - Write the questions, options and "why" in the same language as the request.
+- ${NEUTRAL}
 - "safety": if the request suggests the person may be in danger right now (a road, a motorway, gas, electricity, a medical situation), write what to do first in one or two sentences. Otherwise null.
 - Requests that are harmful or not about learning: ask no questions and set topic to the request.
 - "unclear": if the request cannot be understood (random letters like "Bb" or "asdf", gibberish, a lone word with no clear topic), set unclear to true, ask no questions, and give up to 3 "suggestions": short guesses of what they may want to learn (from similar-looking words, typos or keyboard slips), in their language. Otherwise unclear is false and suggestions is [].`;
@@ -25,6 +29,7 @@ Rules:
 - Ask only about what the first answers left open and what would change the detailed guide: exact numbers, their equipment, constraints, the part they find hardest, what happens next. Never repeat an answered question.
 - Decide how many: 1 if little is left open, 2 if some things are, 3 if the topic is complex and much is still open. Never more than 3.
 - Same format as before: 2-4 short tap-to-pick options, a plain "why", the language of the request.
+- ${NEUTRAL}
 - "safety": null unless the answers suggest the person is in danger right now.`;
 
 export function followUpsPrompt(request: string, answers: Answer[]) {
@@ -69,7 +74,8 @@ SAFETY:
 - Health, legal or financial topics: be accurate and add one short note on when to get professional advice.
 
 LENGTH: 5-9 minutes of reading, 3-5 sections, 10-20 blocks in total.
-LANGUAGE: the same language as the request.`;
+LANGUAGE: the same language as the request.
+GENDER: ${NEUTRAL}`;
 
 export function guidePrompt(request: string, answers: Answer[], detailed = false) {
   const lines = answers.filter((a) => a.answer.trim()).map((a) => `- ${a.question} → ${a.answer}`);
