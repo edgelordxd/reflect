@@ -29,7 +29,7 @@ const INTRO_FLAG = `try{if(!localStorage.getItem('intro:v1')&&!matchMedia('(pref
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" data-accent="violet" className={onest.variable} suppressHydrationWarning>
+    <html lang="en" data-accent="black" className={onest.variable} suppressHydrationWarning>
       <head>
         {/* First visit: mark the page before it paints, so the home screen starts hidden and AskScreen plays the intro. */}
         <script dangerouslySetInnerHTML={{ __html: INTRO_FLAG }} />
