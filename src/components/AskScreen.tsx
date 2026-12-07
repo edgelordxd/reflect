@@ -46,10 +46,10 @@ export function AskScreen({
       {intro && <Intro onDone={introDone} />}
 
       <section className="ask-hero m-enter" style={{ '--i': 1 } as React.CSSProperties}>
-        <div className="readable">
-          <h2 id="ask-title">What do you want to learn?</h2>
-          <p className="cap">In your own words. Up to 3 quick questions, then a guide written for you.</p>
-        </div>
+        <h2 id="ask-title" className="rb">
+          What do you want to learn?
+        </h2>
+        <p className="cap rb">In your own words. Up to 3 quick questions, then a guide written for you.</p>
       </section>
 
       {saved.length > 0 && (

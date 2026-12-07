@@ -73,7 +73,7 @@ html[data-tint='magenta'] {
   --tint: var(--p-magenta);
 }
 
-/* Readable text: the background right behind a text block is blurred (and lifted a little), fading out at the edges,
+/* Readable text: the background right behind each text block is blurred (and lifted a little), fading out at the edges,
    while the rest of the background stays sharp. Strength variants for review: ?blur=a|b|c (html[data-blur]). */
 :root {
   --rb-blur: 24px;
@@ -87,25 +87,26 @@ html[data-tint='magenta'] {
   --rb-blur: 40px;
   --rb-lift: 58%;
 }
-.readable {
+/* One blur per text block: each .rb element gets its own halo, sized to its text. */
+.rb {
   position: relative;
   isolation: isolate;
-  display: grid;
-  gap: inherit;
+  width: fit-content;
+  max-width: 100%;
 }
-.readable::before {
+.rb::before {
   content: '';
   position: absolute;
-  inset: -28px -16px;
+  inset: -14px -16px;
   z-index: -1;
   pointer-events: none;
   background: color-mix(in srgb, white var(--rb-lift), transparent);
   -webkit-backdrop-filter: blur(var(--rb-blur));
   backdrop-filter: blur(var(--rb-blur));
-  -webkit-mask-image: radial-gradient(farthest-side, #000 55%, transparent);
-  mask-image: radial-gradient(farthest-side, #000 55%, transparent);
+  -webkit-mask-image: radial-gradient(farthest-side, #000 50%, transparent);
+  mask-image: radial-gradient(farthest-side, #000 50%, transparent);
 }
-:root[data-blur='off'] .readable::before {
+:root[data-blur='off'] .rb::before {
   display: none;
 }
 

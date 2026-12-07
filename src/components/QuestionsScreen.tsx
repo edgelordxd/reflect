@@ -100,15 +100,15 @@ export function QuestionsScreen({
           </div>
         ) : (
           <div key={q.id + i} className="q-body m-swap">
-            <div className="readable">
-              <div className="dots" aria-hidden="true">
-                {qs.map((_, k) => (
-                  <i key={k} className={k < i ? 'done' : k === i ? 'cur' : ''} />
-                ))}
-              </div>
-              <h2 id="q-title">{q.text}</h2>
-              <p className="cap">{q.why}</p>
+            <div className="dots" aria-hidden="true">
+              {qs.map((_, k) => (
+                <i key={k} className={k < i ? 'done' : k === i ? 'cur' : ''} />
+              ))}
             </div>
+            <h2 id="q-title" className="rb">
+              {q.text}
+            </h2>
+            <p className="cap rb">{q.why}</p>
             <div className="opts">
               {q.options.map((o, k) => (
                 <button
@@ -122,7 +122,7 @@ export function QuestionsScreen({
                 </button>
               ))}
             </div>
-            <button className="skip" onClick={() => onDone(answers)}>
+            <button className="skip rb" onClick={() => onDone(answers)}>
               {i === 0 ? 'Skip questions, write a general guide' : 'Enough questions, write my guide'}
             </button>
           </div>
