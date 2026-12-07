@@ -3,10 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 import type { Answer, Questions } from '@/lib/schema';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
+import { setTint, type Tint } from '@/lib/tint';
 
 /* One question per screen: a tap answers and moves on, typing is always possible, skipping is always possible. */
 export function QuestionsScreen({
   request,
+  tints,
   data,
   error,
   onRetry,
@@ -14,6 +16,8 @@ export function QuestionsScreen({
   onDone,
 }: {
   request: string;
+  /** This flow's colour order: question i floods the background with tints[i]. */
+  tints: Tint[];
   data: Questions | null;
   error?: string;
   onRetry: () => void;
@@ -26,6 +30,7 @@ export function QuestionsScreen({
   const [picked, setPicked] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => setTint(tints[i]), [tints, i]);
 
   const qs = data?.questions ?? [];
   const q = qs[i];

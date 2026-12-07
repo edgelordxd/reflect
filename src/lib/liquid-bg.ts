@@ -176,7 +176,7 @@ void main(){
   const mo = new MutationObserver(refresh);
   mo.observe(root, {
     attributes: true,
-    attributeFilter: ['data-group', 'data-motion', 'data-glass', 'style', 'class'],
+    attributeFilter: ['data-group', 'data-tint', 'data-motion', 'data-glass', 'style', 'class'],
   });
   addEventListener('resize', () => {
     size();

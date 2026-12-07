@@ -38,6 +38,41 @@ p {
   }
 }
 
+/* Step colours (src/lib/tint.ts): one colour floods the background, in six pastel strengths so the flow still reads. */
+html[data-tint] {
+  --blob-1: color-mix(in oklab, var(--tint) 46%, white);
+  --blob-2: color-mix(in oklab, var(--tint) 30%, white);
+  --blob-3: color-mix(in oklab, var(--tint) 38%, white);
+  --blob-4: color-mix(in oklab, var(--tint) 22%, white);
+  --blob-5: color-mix(in oklab, var(--tint) 34%, white);
+  --blob-6: color-mix(in oklab, var(--tint) 26%, white);
+  --page: color-mix(in oklab, var(--tint) 12%, white);
+}
+html[data-tint='red'] {
+  --tint: var(--p-red);
+}
+html[data-tint='orange'] {
+  --tint: var(--p-orange);
+}
+html[data-tint='yellow'] {
+  --tint: var(--p-yellow);
+}
+html[data-tint='green'] {
+  --tint: var(--p-green);
+}
+html[data-tint='aqua'] {
+  --tint: var(--p-aqua);
+}
+html[data-tint='blue'] {
+  --tint: var(--p-blue);
+}
+html[data-tint='violet'] {
+  --tint: var(--p-violet);
+}
+html[data-tint='magenta'] {
+  --tint: var(--p-magenta);
+}
+
 /* ---------- Ask ---------- */
 /* Normal document flow, so the browser's own scrolling and pull-to-refresh keep working. */
 .ask {
