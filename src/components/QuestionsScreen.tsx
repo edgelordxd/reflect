@@ -102,37 +102,46 @@ export function QuestionsScreen({
             ))}
           </div>
         ) : (
-          <div key={q.id + i} className="q-body m-swap">
-            <div className="dots" aria-hidden="true">
-              {qs.map((_, k) => (
-                <i key={k} className={k < i ? 'done' : k === i ? 'cur' : ''} />
-              ))}
+          <>
+            {/* Progress bar from the design system (.prog + .m-bar): the fill slides to the current question. */}
+            <div
+              className="prog m-bar q-prog"
+              role="progressbar"
+              aria-label="Questions"
+              aria-valuemin={0}
+              aria-valuemax={qs.length}
+              aria-valuenow={i + 1}
+              style={{ '--p': (i + 1) / qs.length } as React.CSSProperties}
+            >
+              <i />
             </div>
-            <h2 id="q-title" className="rb">
-              {q.text}
-            </h2>
-            <p className="cap rb">{q.why}</p>
-            <div className="opts">
-              {q.options.map((o, k) => (
-                <button
-                  key={o}
-                  className={`opt m-enter${picked === o || answers[i]?.answer === o ? ' on' : ''}`}
-                  style={{ '--i': k } as React.CSSProperties}
-                  onClick={() => answer(o)}
-                >
-                  {o}
-                  <Icon name="check-bold" size={18} />
-                </button>
-              ))}
+            <div key={q.id + i} className="q-body m-swap">
+              <h2 id="q-title" className="rb">
+                {q.text}
+              </h2>
+              <p className="cap rb">{q.why}</p>
+              <div className="opts">
+                {q.options.map((o, k) => (
+                  <button
+                    key={o}
+                    className={`opt m-enter${picked === o || answers[i]?.answer === o ? ' on' : ''}`}
+                    style={{ '--i': k } as React.CSSProperties}
+                    onClick={() => answer(o)}
+                  >
+                    {o}
+                    <Icon name="check-bold" size={18} />
+                  </button>
+                ))}
+              </div>
+              <button className="skip rb" onClick={() => onDone(answers)}>
+                {deeper
+                  ? 'Skip, write the detailed guide now'
+                  : i === 0
+                    ? 'Skip questions, write a general guide'
+                    : 'Enough questions, write my guide'}
+              </button>
             </div>
-            <button className="skip rb" onClick={() => onDone(answers)}>
-              {deeper
-                ? 'Skip, write the detailed guide now'
-                : i === 0
-                  ? 'Skip questions, write a general guide'
-                  : 'Enough questions, write my guide'}
-            </button>
-          </div>
+          </>
         )}
       </section>
 
