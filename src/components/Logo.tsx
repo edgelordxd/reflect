@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef } from 'react';
 
 /* The logo: left half solid; the right half is the same shape cut by four thin waves (2 in the head, 2 in the shoulders).
-   The waves breathe together: peaks rise and fall and drift a little, very slowly; a bit quicker while a guide is being written (busy).
+   The waves breathe together: peaks rise and fall and drift a little, softly; busy only speeds up the colour flow.
    A small blur + alpha threshold filter keeps every corner where a wave meets the edge rounded, as in the app icon.
    Reduced motion shows the still icon. Geometry matches scripts/gen-wave-rounded.py. */
 
@@ -24,22 +24,17 @@ function wave([y0, amp, xp]: [number, number, number], dx = 0, k = 1) {
 export function Logo({ size = 48, busy = false }: { size?: number; busy?: boolean }) {
   const id = useId().replace(/:/g, '');
   const paths = useRef<(SVGPathElement | null)[]>([]);
-  const busyRef = useRef(busy);
-  useEffect(() => {
-    busyRef.current = busy;
-  }, [busy]);
-
   useEffect(() => {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';
     if (still) return;
-    // All four waves move together: one slow breath of the peaks and a gentle sideways flow, so the lines seem to drift like liquid.
-    let raf = 0, last = performance.now(), phase = 0, energy = busyRef.current ? 1 : 0;
+    // All four waves move together: one breath of the peaks (6 s) and a gentle sideways flow, the same pace always.
+    // While a guide is being written only the colour flow behind speeds up (app.css, .logo.busy).
+    let raf = 0, last = performance.now(), phase = 0;
     const tick = (now: number) => {
       const dt = Math.min(now - last, 64) / 1000; last = now;
-      energy += ((busyRef.current ? 1 : 0) - energy) * Math.min(dt * 0.8, 1);   // slow ease between calm and busy
-      phase += dt * (Math.PI * 2) / (11 - energy * 5);                          // one cycle: 11 s calm, 6 s busy
-      const k = 1 + Math.sin(phase) * (0.14 + energy * 0.08);                     // same peak height change for every line
-      const dx = Math.sin(phase * 0.5) * (3 + energy * 2);                        // same slow sideways drift
+      phase += dt * (Math.PI * 2) / 6;
+      const k = 1 + Math.sin(phase) * 0.22;           // same peak height change for every line
+      const dx = Math.sin(phase * 0.5) * 5;           // same slow sideways drift
       WAVES.forEach((w, i) => paths.current[i]?.setAttribute('d', wave(w, dx, k)));
       raf = requestAnimationFrame(tick);
     };
