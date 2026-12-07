@@ -6,15 +6,17 @@ import { loadGuides, type SavedGuide } from '@/lib/store';
 import { AskScreen } from './AskScreen';
 import { QuestionsScreen } from './QuestionsScreen';
 import { GuideScreen } from './GuideScreen';
+import { LibraryScreen } from './LibraryScreen';
 import { setTint, shuffleTints, type Tint } from '@/lib/tint';
 import { watchTextHalos } from '@/lib/text-halos';
 
 type Stage =
   | { name: 'ask' }
+  | { name: 'library' }
   | { name: 'questions'; request: string; data: Questions | null; error?: string }
   | { name: 'guide'; request: string; answers: Answer[]; saved?: SavedGuide; key: number };
 
-/** Three screens, one flow: ask → (up to three questions) → guide. State lives here, nothing global. */
+/** One flow: ask → (up to three questions) → guide, plus the library of saved guides. State lives here, nothing global. */
 export function App() {
   const [stage, setStage] = useState<Stage>({ name: 'ask' });
   const [saved, setSaved] = useState<SavedGuide[]>([]);
@@ -62,16 +64,17 @@ export function App() {
 
   switch (stage.name) {
     case 'ask':
+      return <AskScreen onAsk={ask} busy={pending} saved={saved} onLibrary={() => setStage({ name: 'library' })} />;
+    case 'library':
       return (
-        <AskScreen
-          onAsk={ask}
-          busy={pending}
+        <LibraryScreen
           saved={saved}
+          onBack={home}
+          onChange={() => setSaved(loadGuides())}
           onOpen={(g) => {
             setTints(shuffleTints());
             setStage({ name: 'guide', request: g.request, answers: g.answers, saved: g, key: g.at });
           }}
-          onChange={() => setSaved(loadGuides())}
         />
       );
     case 'questions':

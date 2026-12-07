@@ -343,6 +343,42 @@ html[data-tint='magenta'] {
   font-size: 13px;
 }
 
+/* "Your guides" in the home header, top right: a Liquid Glass pill. */
+.lib-btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-edge);
+  background: var(--glass);
+  box-shadow: var(--glass-hi), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  font: 600 15px var(--font);
+  color: var(--ink);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.lib-btn:active {
+  transform: scale(0.96);
+}
+.lib .topbar {
+  margin-left: -4px;
+}
+.lib-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.lib-empty {
+  margin-block: auto;
+  justify-self: center;
+  text-align: center;
+}
+
 /* ---------- Top bar ---------- */
 .topbar {
   display: flex;

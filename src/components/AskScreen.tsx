@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { removeGuide, type SavedGuide } from '@/lib/store';
+import type { SavedGuide } from '@/lib/store';
 import { APP_NAME } from '@/lib/brand';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
@@ -11,15 +11,14 @@ export function AskScreen({
   onAsk,
   busy = false,
   saved,
-  onOpen,
-  onChange,
+  onLibrary,
 }: {
   onAsk: (r: string) => void;
   /** Questions are being prepared: the send button shows a spinner and the input waits. */
   busy?: boolean;
   saved: SavedGuide[];
-  onOpen: (g: SavedGuide) => void;
-  onChange: () => void;
+  /** Opens the archive of saved guides; the button shows only after the first guide is saved. */
+  onLibrary: () => void;
 }) {
   const [text, setText] = useState('');
   const hdr = useRef<HTMLElement>(null);
@@ -45,6 +44,12 @@ export function AskScreen({
       <header ref={hdr} className="hdr m-enter">
         <Logo size={36} />
         <h1>{APP_NAME}</h1>
+        {saved.length > 0 && (
+          <button className="lib-btn" onClick={onLibrary}>
+            <Icon name="book-open-text" size={20} />
+            Your guides
+          </button>
+        )}
       </header>
       {intro && <Intro onDone={introDone} />}
 
@@ -55,39 +60,6 @@ export function AskScreen({
         <p className="cap rb">In your own words. Up to 3 quick questions, then a guide written for you.</p>
       </section>
 
-      {saved.length > 0 && (
-        <section className="m-enter" style={{ '--i': 2 } as React.CSSProperties}>
-          <h2 className="sec-h small">Your guides</h2>
-          <div className="glist">
-            {saved.map((g) => {
-              const meta = g.blocks.find((b) => b.type === 'meta');
-              return (
-                <div key={g.id} className="saved-row">
-                  <button className="saved-open" onClick={() => onOpen(g)}>
-                    <Icon name="book-open-text" size={22} />
-                    <span className="txt">
-                      <b>{meta?.type === 'meta' ? meta.title : g.request}</b>
-                      <small>
-                        {new Date(g.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · {g.request}
-                      </small>
-                    </span>
-                  </button>
-                  <button
-                    className="ibtn sm"
-                    aria-label="Delete guide"
-                    onClick={() => {
-                      removeGuide(g.id);
-                      onChange();
-                    }}
-                  >
-                    <Icon name="trash" size={20} />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
       {/* Only the input and the button sit at the bottom, where the thumb reaches them. */}
       <Composer
         value={text}
