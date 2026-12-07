@@ -6,6 +6,7 @@ const names = [
   'arrow-right:bold', // send button (user's pick, 2026-12-07)
   'arrow-left:bold', // back button, same style as send
   'check:bold', // picked answer, same style as send
+  'caret-down:bold', // guide section toggle
   'wifi-slash', // connection lost screen
   'question', // unclear request screen
   'arrow-left',

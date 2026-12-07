@@ -1113,3 +1113,118 @@ html[data-intro] .ask > :not(.intro) {
   border-top-color: var(--on-accent);
   animation: spin 0.8s linear infinite;
 }
+
+/* ---------- Guide sections (layout review: ?gl=tabs|cards|toc) ---------- */
+.g-num {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--t100);
+  color: var(--t800);
+  font: 600 13px var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.g-tabs {
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 -4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: 999px;
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-strong);
+  box-shadow: var(--glass-hi), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.g-tabs::-webkit-scrollbar {
+  display: none;
+}
+.g-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: 500 15px var(--font);
+  white-space: nowrap;
+  transition:
+    background var(--dur-quick) var(--ease-out),
+    color var(--dur-quick) var(--ease-out);
+}
+.g-tab:is([aria-selected='true'], [aria-current='true']) {
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+}
+.g-tab:is([aria-selected='true'], [aria-current='true']) .g-num {
+  background: rgb(255 255 255 / 0.2);
+  color: #fff;
+}
+.next-sec {
+  justify-self: start;
+  margin-top: 8px;
+}
+.g-cards {
+  gap: 12px;
+}
+.g-card {
+  display: grid;
+  gap: 16px;
+}
+.g-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+}
+.g-card-title {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.g-card-title b {
+  font-size: 18px;
+  font-weight: 600;
+}
+.g-card-head > .ic {
+  color: var(--muted);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.g-card.open .g-card-head > .ic {
+  transform: rotate(180deg);
+}
+.g-card-body {
+  display: grid;
+  gap: 16px;
+}
+.g-card .sec-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.g-card .blk > .prose {
+  font-size: 17px;
+  line-height: 1.6;
+}

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Answer, Block, BlockOf, Questions } from '@/lib/schema';
 import { fetchQuestions, streamGuide } from '@/lib/client';
 import { saveGuide, type SavedGuide } from '@/lib/store';
-import { BlockView } from './blocks';
+import { GuideSections, type GuideLayout } from './GuideSections';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
 
@@ -113,6 +113,60 @@ export function GuideScreen({
     ? meta.forYou
     : answers.filter((a) => a.question !== 'Change to the previous version').map((a) => a.answer);
   const writing = phase === 'loading' || phase === 'streaming';
+  // Layout review switch (?gl=tabs|cards|toc) while the person picks one.
+  const [layout, setLayout] = useState<GuideLayout>('tabs');
+  useEffect(() => {
+    const v = new URLSearchParams(location.search).get('gl');
+    if (v === 'tabs' || v === 'cards' || v === 'toc') setLayout(v); // eslint-disable-line react-hooks/set-state-in-effect -- reads the URL once
+  }, []);
+  const end = (
+    <>
+      {phase === 'done' && !detailed && more !== 'error' && (
+        <section className="panel deeper m-enter" aria-live="polite">
+          <div>
+            <b>Want a more detailed guide?</b>
+            <p className="cap">
+              {more && typeof more === 'object'
+                ? `Answer ${more.questions.length} more ${more.questions.length === 1 ? 'question' : 'questions'} about what is still open, and get a deeper version written for you.`
+                : 'A few more questions about what is still open, and a deeper version written for you.'}
+            </p>
+          </div>
+          <button
+            className="btn has-ic"
+            aria-busy={wantMore}
+            disabled={wantMore}
+            onClick={() => (more && typeof more === 'object' ? onDeeper(more, snapshot()) : setWantMore(true))}
+          >
+            {wantMore ? <span className="spin" aria-hidden="true" /> : <Icon name="sparkle" />}
+            {more && typeof more === 'object' ? `Answer ${more.questions.length} more` : 'Ask me more'}
+          </button>
+        </section>
+      )}
+
+      {phase === 'done' && (
+        <section className="panel fit m-enter">
+          <div className="fit-head">
+            <Logo size={48} />
+            <div>
+              <b>Did this fit your situation?</b>
+              <p className="cap">Ask for a different take. Your answers stay the same.</p>
+            </div>
+          </div>
+          <div className="row">
+            <button className="btn sec" onClick={() => onRefine('Make it simpler and shorter, fewer terms')}>
+              Simpler
+            </button>
+            <button className="btn sec has-ic" onClick={onHome}>
+              <Icon name="pencil-simple" /> New guide
+            </button>
+          </div>
+          <p className="cap disclaimer">
+            Written by AI from your answers. For anything risky, double-check with a professional.
+          </p>
+        </section>
+      )}
+    </>
+  );
 
   return (
     <main className="wrap guide">
@@ -189,15 +243,6 @@ export function GuideScreen({
         </section>
       )}
 
-      <article className="g-body">
-        {body.map((b, i) => (
-          <div key={i} className="blk m-enter">
-            <BlockView b={b} />
-          </div>
-        ))}
-        {phase === 'streaming' && <div className="m-skel blk" style={{ height: 96 }} aria-hidden="true" />}
-      </article>
-
       {phase === 'error' && (
         <div className="panel notice m-enter" role="alert">
           <Icon name="warning" size={22} />
@@ -213,50 +258,7 @@ export function GuideScreen({
         </div>
       )}
 
-      {phase === 'done' && !detailed && more !== 'error' && (
-        <section className="panel deeper m-enter" aria-live="polite">
-          <div>
-            <b>Want a more detailed guide?</b>
-            <p className="cap">
-              {more && typeof more === 'object'
-                ? `Answer ${more.questions.length} more ${more.questions.length === 1 ? 'question' : 'questions'} about what is still open, and get a deeper version written for you.`
-                : 'A few more questions about what is still open, and a deeper version written for you.'}
-            </p>
-          </div>
-          <button
-            className="btn has-ic"
-            aria-busy={wantMore}
-            disabled={wantMore}
-            onClick={() => (more && typeof more === 'object' ? onDeeper(more, snapshot()) : setWantMore(true))}
-          >
-            {wantMore ? <span className="spin" aria-hidden="true" /> : <Icon name="sparkle" />}
-            {more && typeof more === 'object' ? `Answer ${more.questions.length} more` : 'Ask me more'}
-          </button>
-        </section>
-      )}
-
-      {phase === 'done' && (
-        <section className="panel fit m-enter">
-          <div className="fit-head">
-            <Logo size={48} />
-            <div>
-              <b>Did this fit your situation?</b>
-              <p className="cap">Ask for a different take. Your answers stay the same.</p>
-            </div>
-          </div>
-          <div className="row">
-            <button className="btn sec" onClick={() => onRefine('Make it simpler and shorter, fewer terms')}>
-              Simpler
-            </button>
-            <button className="btn sec has-ic" onClick={onHome}>
-              <Icon name="pencil-simple" /> New guide
-            </button>
-          </div>
-          <p className="cap disclaimer">
-            Written by AI from your answers. For anything risky, double-check with a professional.
-          </p>
-        </section>
-      )}
+      <GuideSections body={body} layout={layout} writing={phase === 'streaming'} end={end} />
     </main>
   );
 }
