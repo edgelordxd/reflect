@@ -1,3 +1,4 @@
+import { DESCRIPTION } from '@/lib/brand';
 import type { Metadata, Viewport } from 'next';
 import { Onest } from 'next/font/google';
 import '@/styles/tokens.css';
@@ -11,8 +12,7 @@ const onest = Onest({ subsets: ['latin', 'cyrillic'], weight: ['400', '500', '60
 
 export const metadata: Metadata = {
   title: 'reflect',
-  description:
-    'Say what you want to learn, answer up to three quick questions, get a guide written for your situation.',
+  description: DESCRIPTION,
   icons: { icon: '/icon.svg', apple: '/apple-touch-icon.png' },
   appleWebApp: { capable: true, title: 'reflect', statusBarStyle: 'default' },
 };

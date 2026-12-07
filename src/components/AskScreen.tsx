@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { removeGuide, type SavedGuide } from '@/lib/store';
-import { APP_NAME } from '@/lib/brand';
+import { APP_NAME, TAGLINE } from '@/lib/brand';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
 
@@ -32,7 +32,7 @@ export function AskScreen({
         <Logo size={56} />
         <div className="hdr-text">
           <h1>{APP_NAME}</h1>
-          <p className="sub">Guides written for your situation</p>
+          <p className="sub">{TAGLINE}</p>
         </div>
       </header>
 

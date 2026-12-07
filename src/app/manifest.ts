@@ -1,11 +1,11 @@
+import { DESCRIPTION } from '@/lib/brand';
 import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'reflect',
     short_name: 'reflect',
-    description:
-      'Say what you want to learn, answer up to three quick questions, get a guide written for your situation.',
+    description: DESCRIPTION,
     start_url: '/',
     display: 'standalone',
     background_color: '#eef0fb',
