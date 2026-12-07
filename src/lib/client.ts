@@ -1,10 +1,15 @@
 import type { Answer, GuideEvent, Questions } from './schema';
 
-export async function fetchQuestions(request: string, signal?: AbortSignal): Promise<Questions> {
+/** First round (3-5 questions), or with deeper the follow-up round (1-3) built on the answers so far. */
+export async function fetchQuestions(
+  request: string,
+  opts: { deeper?: boolean; answers?: Answer[]; signal?: AbortSignal } = {},
+): Promise<Questions> {
+  const { deeper, answers, signal } = opts;
   const res = await fetch('/api/questions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ request }),
+    body: JSON.stringify({ request, deeper, answers }),
     signal,
   });
   const data = await res.json().catch(() => ({}));
@@ -18,11 +23,12 @@ export async function streamGuide(
   answers: Answer[],
   onEvent: (e: GuideEvent) => void,
   signal?: AbortSignal,
+  detailed = false,
 ) {
   const res = await fetch('/api/guide', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ request, answers }),
+    body: JSON.stringify({ request, answers, detailed }),
     signal,
   });
   if (!res.ok || !res.body) {

@@ -1,9 +1,9 @@
 import { generateText, Output } from 'ai';
-import { QuestionsSchema, type Questions } from '@/lib/schema';
-import { QUESTIONS_SYSTEM, questionsPrompt } from '@/lib/prompts';
+import { FollowUpsSchema, QuestionsSchema, type Questions } from '@/lib/schema';
+import { FOLLOWUPS_SYSTEM, followUpsPrompt, QUESTIONS_SYSTEM, questionsPrompt } from '@/lib/prompts';
 import { isMock, questionModel } from '@/lib/model';
-import { limited, MAX_REQUEST } from '@/lib/limit';
-import { mockQuestions } from '@/lib/mock';
+import { limited, MAX_REQUEST, readAnswers } from '@/lib/limit';
+import { mockFollowUps, mockQuestions } from '@/lib/mock';
 
 /* If the model is slow or returns something odd, the person still gets three useful generic
    questions instead of an error: the guide matters more than perfect questions. */
@@ -34,26 +34,45 @@ function fallback(request: string): Questions {
   };
 }
 
+/* Follow-up fallback: one open question still lets the person steer the detailed guide. */
+function followUpsFallback(request: string): Questions {
+  return {
+    topic: request.slice(0, 60),
+    safety: null,
+    questions: [
+      {
+        id: 'focus',
+        text: 'What should the detailed guide go deeper on?',
+        why: 'Decides which part gets the extra steps and numbers.',
+        options: ['The steps', 'Costs and numbers', 'What can go wrong'],
+      },
+    ],
+  };
+}
+
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   const request = typeof body?.request === 'string' ? body.request.trim().slice(0, MAX_REQUEST) : '';
   if (!request) return Response.json({ error: 'Write what you want to learn.' }, { status: 400 });
   if (limited(req, 30)) return Response.json({ error: 'Too many requests. Try again in an hour.' }, { status: 429 });
 
-  if (isMock()) return Response.json(mockQuestions(request));
+  // deeper: the follow-up round after the first guide, built on the answers given so far.
+  const deeper = body?.deeper === true;
+  const answers = readAnswers(body?.answers);
+  if (isMock()) return Response.json(deeper ? mockFollowUps() : mockQuestions(request));
 
   try {
     const { output } = await generateText({
       model: questionModel(),
-      system: QUESTIONS_SYSTEM,
-      prompt: questionsPrompt(request),
-      output: Output.object({ schema: QuestionsSchema }),
+      system: deeper ? FOLLOWUPS_SYSTEM : QUESTIONS_SYSTEM,
+      prompt: deeper ? followUpsPrompt(request, answers) : questionsPrompt(request),
+      output: Output.object({ schema: deeper ? FollowUpsSchema : QuestionsSchema }),
       timeout: 12_000,
       maxRetries: 1,
     });
     return Response.json(output);
   } catch (err) {
     console.error('questions failed', err);
-    return Response.json({ ...fallback(request), fallback: true });
+    return Response.json({ ...(deeper ? followUpsFallback(request) : fallback(request)), fallback: true });
   }
 }

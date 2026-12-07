@@ -15,7 +15,19 @@ export const QuestionsSchema = z.object({
     .string()
     .nullable()
     .describe('null, unless the person may be in danger right now: then one or two sentences of what to do first'),
-  questions: z.array(QuestionSchema).max(3),
+  questions: z
+    .array(QuestionSchema)
+    .max(5)
+    .describe('3 for a simple everyday topic, 5 for a complex one, 4 in between; none only for harmful requests'),
+});
+
+/** Follow-up round after the first guide: the model decides how many (1-3) by what the first answers left open. */
+export const FollowUpsSchema = QuestionsSchema.extend({
+  questions: z
+    .array(QuestionSchema)
+    .min(1)
+    .max(3)
+    .describe('1 if little is left open, 3 if the topic is complex and much is still open'),
 });
 
 export type Question = z.infer<typeof QuestionSchema>;

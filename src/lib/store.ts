@@ -1,7 +1,15 @@
 import type { Answer, Block } from './schema';
 
 /* Finished guides live in localStorage: no accounts, no database, and they open offline. */
-export type SavedGuide = { id: string; request: string; answers: Answer[]; blocks: Block[]; at: number };
+export type SavedGuide = {
+  id: string;
+  request: string;
+  answers: Answer[];
+  blocks: Block[];
+  at: number;
+  /** The detailed version, written after the follow-up questions. */
+  detailed?: boolean;
+};
 
 const KEY = 'guides:v1';
 const MAX = 12;

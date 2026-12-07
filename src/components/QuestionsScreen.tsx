@@ -10,6 +10,7 @@ import { setTint, type Tint } from '@/lib/tint';
 export function QuestionsScreen({
   request,
   tints,
+  deeper = false,
   data,
   error,
   onRetry,
@@ -19,6 +20,8 @@ export function QuestionsScreen({
   request: string;
   /** This flow's colour order: question i floods the background with tints[i]. */
   tints: Tint[];
+  /** The follow-up round after a first guide. */
+  deeper?: boolean;
   data: Questions | null;
   error?: string;
   onRetry: () => void;
@@ -123,7 +126,11 @@ export function QuestionsScreen({
               ))}
             </div>
             <button className="skip rb" onClick={() => onDone(answers)}>
-              {i === 0 ? 'Skip questions, write a general guide' : 'Enough questions, write my guide'}
+              {deeper
+                ? 'Skip, write the detailed guide now'
+                : i === 0
+                  ? 'Skip questions, write a general guide'
+                  : 'Enough questions, write my guide'}
             </button>
           </div>
         )}

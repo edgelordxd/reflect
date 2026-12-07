@@ -3,7 +3,65 @@ import type { Block, Questions } from './schema';
 /* Fixtures for mock mode (MOCK=1 or no API key): the whole UI works offline,
    and every block type can be checked by eye. */
 
+/** Follow-up round in mock mode: two questions. */
+export function mockFollowUps(): Questions {
+  return {
+    topic: 'Go deeper',
+    safety: null,
+    questions: [
+      {
+        id: 'nuts',
+        text: 'Do you know if your wheel nuts are locking nuts?',
+        why: 'Locking nuts need a special key, which changes the first step.',
+        options: ['Yes, I have the key', 'No locking nuts', 'Not sure'],
+      },
+      {
+        id: 'after',
+        text: 'How far do you need to drive on the spare?',
+        why: 'A thin spare has a speed and distance limit.',
+        options: ['Just home', 'Under 50 km', 'A long trip'],
+      },
+    ],
+  };
+}
+
+/* A complex topic (money) gets 5 questions, a simple one 3, as the model is told to decide. */
+const MORTGAGE_QS: Questions['questions'] = [
+  {
+    id: 'stage',
+    text: 'Where are you with the mortgage?',
+    why: 'Decides whether the guide explains choosing one or managing one you have.',
+    options: ['Just exploring', 'Ready to apply', 'Already have one'],
+  },
+  {
+    id: 'price',
+    text: 'Roughly how much is the home?',
+    why: 'Gives the guide your own numbers instead of an example.',
+    options: ['Under 150k', '150-300k', 'Over 300k'],
+  },
+  {
+    id: 'deposit',
+    text: 'How much can you put down?',
+    why: 'The deposit changes the rate and the monthly payment.',
+    options: ['Under 10%', '10-20%', 'More than 20%'],
+  },
+  {
+    id: 'term',
+    text: 'How long would you like to repay?',
+    why: 'A longer term lowers the payment but raises the total interest.',
+    options: ['15 years', '25 years', '30 years'],
+  },
+  {
+    id: 'rate',
+    text: 'Fixed or variable rate?',
+    why: 'Decides which risks the guide spends time on.',
+    options: ['Fixed', 'Variable', "Don't know the difference"],
+  },
+];
+
 export function mockQuestions(request: string): Questions {
+  if (/mortgage|ипотек|іпотек|loan/i.test(request))
+    return { topic: 'Understand a mortgage', safety: null, questions: MORTGAGE_QS };
   return {
     topic: 'Replace a tyre',
     safety: /motorway|highway|road|трас|дорог/i.test(request)

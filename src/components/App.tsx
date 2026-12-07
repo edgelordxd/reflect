@@ -13,14 +13,24 @@ import { watchTextHalos } from '@/lib/text-halos';
 type Stage =
   | { name: 'ask' }
   | { name: 'library' }
-  | { name: 'questions'; request: string; data: Questions | null; error?: string }
-  | { name: 'guide'; request: string; answers: Answer[]; saved?: SavedGuide; key: number };
+  | {
+      name: 'questions';
+      request: string;
+      data: Questions | null;
+      error?: string;
+      /** Follow-up round after a first guide: its answers, and the guide to go back to. */
+      deeper?: { prior: Answer[]; from: SavedGuide };
+    }
+  | { name: 'guide'; request: string; answers: Answer[]; saved?: SavedGuide; detailed?: boolean; key: number };
 
-/** One flow: ask → (up to three questions) → guide, plus the library of saved guides. State lives here, nothing global. */
+const REFINE = 'Change to the previous version';
+
+/** One flow: ask → 3-5 questions → guide → optional follow-up round (1-3) → detailed guide; plus the library. State lives here, nothing global. */
 export function App() {
   const [stage, setStage] = useState<Stage>({ name: 'ask' });
   const [saved, setSaved] = useState<SavedGuide[]>([]);
-  // A new random colour order for every flow: question n takes tints[n], so no question repeats a colour.
+  // A new random colour order for every flow: question n takes tints[n] (follow-ups continue after the first round,
+  // 5 + 3 = 8 colours at most), so no question repeats a colour.
   const [tints, setTints] = useState<Tint[]>([]);
 
   useEffect(() => {
@@ -72,7 +82,7 @@ export function App() {
           onBack={home}
           onChange={() => setSaved(loadGuides())}
           onOpen={(g) => {
-            setTints(shuffleTints());
+            setTints(shuffleTints()); // a fresh colour order for a follow-up round from this guide
             setStage({ name: 'guide', request: g.request, answers: g.answers, saved: g, key: g.at });
           }}
         />
@@ -81,12 +91,26 @@ export function App() {
       return (
         <QuestionsScreen
           request={stage.request}
-          tints={tints}
+          tints={stage.deeper ? tints.slice(5) : tints}
+          deeper={!!stage.deeper}
           data={stage.data}
           error={stage.error}
           onRetry={() => ask(stage.request)}
-          onBack={home}
-          onDone={(answers) => setStage({ name: 'guide', request: stage.request, answers, key: Date.now() })}
+          onBack={() => {
+            const from = stage.deeper?.from;
+            if (from)
+              setStage({ name: 'guide', request: from.request, answers: from.answers, saved: from, key: from.at });
+            else home();
+          }}
+          onDone={(answers) =>
+            setStage({
+              name: 'guide',
+              request: stage.request,
+              answers: stage.deeper ? [...stage.deeper.prior, ...answers] : answers,
+              detailed: !!stage.deeper,
+              key: Date.now(),
+            })
+          }
         />
       );
     case 'guide':
@@ -96,12 +120,22 @@ export function App() {
           request={stage.request}
           answers={stage.answers}
           saved={stage.saved}
+          detailed={stage.detailed ?? stage.saved?.detailed ?? false}
           onHome={home}
+          onDeeper={(data, from) =>
+            setStage({
+              name: 'questions',
+              request: from.request,
+              data,
+              deeper: { prior: from.answers.filter((a) => a.question !== REFINE), from },
+            })
+          }
           onRefine={(note) =>
             setStage({
               name: 'guide',
               request: stage.request,
-              answers: [...stage.answers.slice(0, 3), { question: 'Change to the previous version', answer: note }],
+              answers: [...stage.answers.filter((a) => a.question !== REFINE), { question: REFINE, answer: note }],
+              detailed: stage.detailed ?? stage.saved?.detailed,
               key: Date.now(),
             })
           }

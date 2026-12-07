@@ -4,7 +4,7 @@ export const QUESTIONS_SYSTEM = `You are a friend who knows the subject well. So
 Before explaining, you ask the few questions that would change your explanation the most.
 
 Rules:
-- Ask at most 3 questions. Ask fewer when the request already tells you enough; ask none if it is fully specific.
+- Decide how many questions the topic needs: 3 for a simple, everyday topic (one task, few variables, e.g. changing a tyre); 5 for a complex one (money, health, law, a long project, many variables that change the advice, e.g. a mortgage); 4 if it is in between. Never fewer than 3 and never more than 5.
 - Every question must change the guide: its steps, safety advice, numbers, tools or depth. Never ask about learning style, preferred format or "anything else".
 - Cover, in order of impact: the situation and constraints (what they have, where they are, how much time or money), the reason or goal, their current level.
 - Each question has 2-4 short tap-to-pick options that cover the common cases. The person can always type their own answer, so do not add "Other".
@@ -15,6 +15,21 @@ Rules:
 
 export function questionsPrompt(request: string) {
   return `Request: ${JSON.stringify(request)}`;
+}
+
+export const FOLLOWUPS_SYSTEM = `You are the same friend. The person has read a first guide written from their answers and wants a more detailed one.
+Ask the follow-up questions that would make the detailed guide noticeably more useful for them.
+
+Rules:
+- Ask only about what the first answers left open and what would change the detailed guide: exact numbers, their equipment, constraints, the part they find hardest, what happens next. Never repeat an answered question.
+- Decide how many: 1 if little is left open, 2 if some things are, 3 if the topic is complex and much is still open. Never more than 3.
+- Same format as before: 2-4 short tap-to-pick options, a plain "why", the language of the request.
+- "safety": null unless the answers suggest the person is in danger right now.`;
+
+export function followUpsPrompt(request: string, answers: Answer[]) {
+  const lines = answers.filter((a) => a.answer.trim()).map((a) => `- ${a.question} → ${a.answer}`);
+  return `Request: ${JSON.stringify(request)}
+${lines.length ? `Answers so far:\n${lines.join('\n')}` : 'They skipped the first questions.'}`;
 }
 
 export const GUIDE_SYSTEM = `You write a short illustrated guide for one specific person, like a friend who knows the subject and has just heard their situation.
@@ -55,8 +70,12 @@ SAFETY:
 LENGTH: 5-9 minutes of reading, 3-5 sections, 10-20 blocks in total.
 LANGUAGE: the same language as the request.`;
 
-export function guidePrompt(request: string, answers: Answer[]) {
+export function guidePrompt(request: string, answers: Answer[], detailed = false) {
   const lines = answers.filter((a) => a.answer.trim()).map((a) => `- ${a.question} → ${a.answer}`);
   return `Request: ${JSON.stringify(request)}
-${lines.length ? `Their answers:\n${lines.join('\n')}` : 'They skipped the questions: write for the most common situation and say which one you assumed.'}`;
+${lines.length ? `Their answers:\n${lines.join('\n')}` : 'They skipped the questions: write for the most common situation and say which one you assumed.'}${
+    detailed
+      ? '\nThis is the detailed version they asked for after reading a first guide and answering follow-up questions: go deeper, with more exact steps, numbers and edge cases, about one and a half times longer.'
+      : ''
+  }`;
 }

@@ -2,22 +2,11 @@ import { streamText } from 'ai';
 import { createBlockParser } from '@/lib/jsonl';
 import { GUIDE_SYSTEM, guidePrompt } from '@/lib/prompts';
 import { guideModel, isMock } from '@/lib/model';
-import { limited, MAX_ANSWER, MAX_REQUEST } from '@/lib/limit';
+import { limited, MAX_REQUEST, readAnswers } from '@/lib/limit';
 import { mockGuideText } from '@/lib/mock';
-import type { Answer, GuideEvent } from '@/lib/schema';
+import type { GuideEvent } from '@/lib/schema';
 
 export const maxDuration = 180;
-
-function readAnswers(raw: unknown): Answer[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .slice(0, 3)
-    .flatMap((a) =>
-      typeof a?.question === 'string' && typeof a?.answer === 'string'
-        ? [{ question: a.question.slice(0, MAX_ANSWER), answer: a.answer.slice(0, MAX_ANSWER) }]
-        : [],
-    );
-}
 
 /** Mock: the fixture text, cut into chunks with small delays, so the UI sees a real stream. */
 async function* mockStream(request: string) {
@@ -40,7 +29,7 @@ export async function POST(req: Request) {
     : streamText({
         model: guideModel(),
         system: GUIDE_SYSTEM,
-        prompt: guidePrompt(request, answers),
+        prompt: guidePrompt(request, answers, body?.detailed === true),
         abortSignal: req.signal,
         timeout: { firstChunkMs: 30_000, chunkMs: 20_000, totalMs: 170_000 },
         maxRetries: 1,
