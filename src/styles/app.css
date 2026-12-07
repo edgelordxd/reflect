@@ -87,14 +87,16 @@ html[data-tint='magenta'] {
   --rb-blur: 28px;
   --rb-lift: 42%;
 }
-/* One blur per text block: each .rb element gets its own halo, sized to its text. */
-.rb {
+/* One blur per text block: each .rb element (and each paragraph of an .rb-kids block) gets its own halo, sized to its text. */
+.rb,
+.rb-kids > * {
   position: relative;
   isolation: isolate;
   width: fit-content;
   max-width: 100%;
 }
-.rb::before {
+.rb::before,
+.rb-kids > ::before {
   content: '';
   position: absolute;
   /* A glow from the middle of the text: it reaches a little past the letters and fades out softly on every side,
@@ -110,14 +112,14 @@ html[data-tint='magenta'] {
   backdrop-filter: blur(var(--rb-blur));
   -webkit-mask-image:
     linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent),
-    linear-gradient(transparent, #000 40%, #000 60%, transparent);
+    linear-gradient(transparent, #000 min(40%, 24px), #000 max(60%, calc(100% - 24px)), transparent);
   -webkit-mask-composite: source-in;
   mask-image:
     linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent),
-    linear-gradient(transparent, #000 40%, #000 60%, transparent);
+    linear-gradient(transparent, #000 min(40%, 24px), #000 max(60%, calc(100% - 24px)), transparent);
   mask-composite: intersect;
 }
-:root[data-blur='off'] .rb::before {
+:root[data-blur='off'] :is(.rb, .rb-kids > *)::before {
   display: none;
 }
 
@@ -1128,13 +1130,17 @@ html[data-intro] .ask > :not(.intro) {
   font-variant-numeric: tabular-nums;
 }
 .g-tabs {
-  position: sticky;
-  top: 8px;
+  /* Pinned to the bottom of the screen (user 2026-12-07), in thumb reach like the composer on the other screens. */
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   z-index: 5;
+  max-width: 696px;
+  margin: 0 auto;
   display: flex;
   gap: 4px;
   padding: 4px;
-  margin: 0 -4px;
   overflow-x: auto;
   scrollbar-width: none;
   border-radius: 999px;
@@ -1176,4 +1182,12 @@ html[data-intro] .ask > :not(.intro) {
 .next-sec {
   justify-self: start;
   margin-top: 8px;
+}
+
+/* Room under the last block for the pinned tab row. */
+.wrap.guide {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+.g-body[role='tabpanel'] {
+  scroll-margin-top: 16px;
 }

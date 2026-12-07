@@ -49,11 +49,12 @@ function Tabs({ sections, skel, end }: { sections: Section[]; skel: ReactNode; e
   const s = sections[i];
   const go = (n: number) => {
     setCur(n);
-    const row = document.querySelector('.g-tabs');
-    row?.children[n]?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-    // Back to the top of the new section only when the tab row has scrolled away.
-    if (row && row.getBoundingClientRect().top < 16)
-      row.parentElement?.querySelector('.g-head')?.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    document
+      .querySelector('.g-tabs')
+      ?.children[n]?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    // The new section starts at its heading: scroll back up only if the reader has moved past it.
+    const panel = document.querySelector('.g-body[role="tabpanel"]');
+    if (panel && panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ block: 'start', behavior: 'smooth' });
   };
   const last = i === sections.length - 1;
   return (
@@ -67,7 +68,7 @@ function Tabs({ sections, skel, end }: { sections: Section[]; skel: ReactNode; e
         ))}
       </nav>
       <article className="g-body" role="tabpanel" key={i}>
-        {s && <h2 className="sec-h">{s.title}</h2>}
+        {s && <h2 className="sec-h rb">{s.title}</h2>}
         {s && <Blocks blocks={s.blocks} />}
         {last && skel}
         {!last && sections[i + 1] && (

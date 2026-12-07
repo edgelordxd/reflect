@@ -20,7 +20,7 @@ const CHECK = (
 
 export function TextBlock({ b }: { b: BlockOf<'text'> }) {
   return (
-    <div className="prose">
+    <div className="prose rb-kids">
       <Md text={b.md} />
     </div>
   );

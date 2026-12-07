@@ -6,7 +6,7 @@
 export function watchTextHalos(): () => void {
   let raf = 0;
   const measure = () => {
-    for (const el of document.querySelectorAll<HTMLElement>('.rb')) {
+    for (const el of document.querySelectorAll<HTMLElement>('.rb, .rb-kids > *')) {
       const range = document.createRange();
       range.selectNodeContents(el);
       const rects = Array.from(range.getClientRects()).filter((r) => r.width > 0);

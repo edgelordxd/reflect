@@ -109,9 +109,6 @@ export function GuideScreen({
   const meta = blocks.find((b): b is BlockOf<'meta'> => b.type === 'meta');
   const body = blocks.filter((b) => b.type !== 'meta');
   const headings = body.filter((b) => b.type === 'heading').map((b) => (b as BlockOf<'heading'>).text);
-  const forYou = meta?.forYou.length
-    ? meta.forYou
-    : answers.filter((a) => a.question !== 'Change to the previous version').map((a) => a.answer);
   const writing = phase === 'loading' || phase === 'streaming';
   const end = (
     <>
@@ -175,25 +172,11 @@ export function GuideScreen({
       </div>
 
       <header className="g-head m-enter">
-        {forYou.length > 0 && (
-          <div className="for-you">
-            <span className="cap">
-              <Icon name="user-focus" size={16} /> Written for you
-            </span>
-            <div className="chips">
-              {forYou.map((f, i) => (
-                <span key={i} className="chip static">
-                  {f}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
         {meta ? (
           <>
-            <h1 className="g-title">{meta.title}</h1>
-            <p className="sub">{meta.subtitle}</p>
-            <p className="cap g-time">
+            <h1 className="g-title rb">{meta.title}</h1>
+            <p className="sub rb">{meta.subtitle}</p>
+            <p className="cap g-time rb">
               <Icon name="clock" size={16} /> {meta.minutes} min read
             </p>
           </>
