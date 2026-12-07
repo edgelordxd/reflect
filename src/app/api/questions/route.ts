@@ -1,7 +1,7 @@
 import { generateText, Output } from 'ai';
 import { FollowUpsSchema, QuestionsSchema, type Questions } from '@/lib/schema';
 import { FOLLOWUPS_SYSTEM, followUpsPrompt, QUESTIONS_SYSTEM, questionsPrompt } from '@/lib/prompts';
-import { isMock, questionModel } from '@/lib/model';
+import { isMock, QUESTION_MAX_TOKENS, questionModel } from '@/lib/model';
 import { limited, MAX_REQUEST, readAnswers } from '@/lib/limit';
 import { mockFollowUps, mockQuestions } from '@/lib/mock';
 
@@ -73,6 +73,7 @@ export async function POST(req: Request) {
       output: Output.object({ schema: deeper ? FollowUpsSchema : QuestionsSchema }),
       timeout: 12_000,
       maxRetries: 1,
+      maxOutputTokens: QUESTION_MAX_TOKENS,
     });
     return Response.json(output);
   } catch (err) {

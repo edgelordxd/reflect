@@ -1,7 +1,7 @@
 import { streamText } from 'ai';
 import { createBlockParser } from '@/lib/jsonl';
 import { GUIDE_SYSTEM, guidePrompt } from '@/lib/prompts';
-import { guideModel, isMock } from '@/lib/model';
+import { GUIDE_MAX_TOKENS, guideModel, isMock } from '@/lib/model';
 import { limited, MAX_REQUEST, readAnswers } from '@/lib/limit';
 import { mockGuideText } from '@/lib/mock';
 import type { GuideEvent } from '@/lib/schema';
@@ -33,6 +33,7 @@ export async function POST(req: Request) {
         abortSignal: req.signal,
         timeout: { firstChunkMs: 30_000, chunkMs: 20_000, totalMs: 170_000 },
         maxRetries: 1,
+        maxOutputTokens: GUIDE_MAX_TOKENS,
         onError: ({ error }) => console.error('guide stream error', error),
       }).textStream;
 

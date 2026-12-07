@@ -16,7 +16,8 @@ reflect: the user types what they want to learn, answers up to 3 clarifying ques
 - `/api/questions`: fast model, structured output (`QuestionsSchema`), max 3 questions; any failure returns generic questions so the flow never blocks.
 - `/api/guide`: stronger model writes JSONL, one block per line; `createBlockParser` validates each line with zod and streams NDJSON events. A broken line is skipped, the rest of the guide still arrives. Timeouts per chunk and in total.
 - Numbers that must be exact (loan payments) are computed in code, never by the model.
-- Mock mode (`MOCK=1` or no `ANTHROPIC_API_KEY`) serves fixtures from `src/lib/mock.ts`: the app works from a fresh clone and in CI.
+- Provider: `ANTHROPIC_API_KEY` if set, else `OPENROUTER_API_KEY` (same Claude models via `@openrouter/ai-sdk-provider`).
+- Mock mode (`MOCK=1` or neither key) serves fixtures from `src/lib/mock.ts`: the app works from a fresh clone and in CI.
 - Guides are kept in localStorage only; there is no database or auth.
 
 ## Rules

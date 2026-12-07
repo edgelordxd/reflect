@@ -8,10 +8,14 @@ import * as z from 'zod';
 const schema = z.object({
   /** The Anthropic key. Without it the app runs in mock mode (fixtures), so a fresh clone works with no setup. */
   ANTHROPIC_API_KEY: z.string().min(1).optional(),
+  /** OpenRouter key: used when there is no Anthropic key (same Claude models, billed through OpenRouter). */
+  OPENROUTER_API_KEY: z.string().min(1).optional(),
   /** MOCK=1 forces fixtures even when a key is set (UI work, demos without spending tokens). */
   MOCK: z.enum(['0', '1']).default('0'),
   QUESTION_MODEL: z.string().min(1).default('claude-haiku-5-5'),
   GUIDE_MODEL: z.string().min(1).default('claude-sonnet-5-5'),
+  OPENROUTER_QUESTION_MODEL: z.string().min(1).default('anthropic/claude-haiku-5.5'),
+  OPENROUTER_GUIDE_MODEL: z.string().min(1).default('anthropic/claude-sonnet-5.5'),
 });
 
 /** Treats `KEY=` (empty string) in .env files as "not set", so defaults apply. */
