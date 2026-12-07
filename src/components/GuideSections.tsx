@@ -21,12 +21,35 @@ export function splitSections(body: Block[]): Section[] {
   return out;
 }
 
-function Blocks({ blocks }: { blocks: Section['blocks'] }) {
-  return blocks.map(({ b, index }) => (
-    <div key={index} className="blk m-enter">
-      <BlockView b={b} index={index} />
-    </div>
-  ));
+/** live: the guide is still being written, so each new block unrolls from top to bottom as it arrives. */
+function Blocks({
+  blocks,
+  live,
+  arrived,
+}: {
+  blocks: Section['blocks'];
+  live: boolean;
+  arrived: Map<number, 'reveal' | 'shown'>;
+}) {
+  // A block keeps the animation it first got: swapping classes when writing ends would replay an entrance.
+  if (live) for (const { index } of blocks) if (!arrived.has(index)) arrived.set(index, 'reveal');
+  return blocks.map(({ b, index }) => {
+    const state = arrived.get(index);
+    return (
+      <div
+        key={index}
+        className={`blk${state === 'reveal' ? ' reveal' : state === 'shown' ? '' : ' m-enter'}`}
+        // The reveal mask is dropped once it has run: a masked block would flatten the glass blur inside it.
+        onAnimationEnd={(e) => {
+          if (e.animationName !== 'reveal') return;
+          arrived.set(index, 'shown');
+          e.currentTarget.classList.remove('reveal');
+        }}
+      >
+        <BlockView b={b} index={index} />
+      </div>
+    );
+  });
 }
 
 /** Placeholder for the block being written: a glass card with soft lines, like the blocks it stands in for. */
@@ -54,12 +77,13 @@ export function GuideSections({
   const sections = splitSections(body);
   const skel = writing && <SkelCard />;
   if (!sections.length) return null;
-  return <Tabs sections={sections} skel={skel} end={end} />;
+  return <Tabs sections={sections} skel={skel} end={end} live={writing} />;
 }
 
 /* One section at a time (user's pick 2026-12-07): sticky tab row, "Next" at the bottom, end panels on the last tab. */
-function Tabs({ sections, skel, end }: { sections: Section[]; skel: ReactNode; end: ReactNode }) {
+function Tabs({ sections, skel, end, live }: { sections: Section[]; skel: ReactNode; end: ReactNode; live: boolean }) {
   const [cur, setCur] = useState(0);
+  const [arrived] = useState(() => new Map<number, 'reveal' | 'shown'>());
   const i = Math.min(cur, Math.max(sections.length - 1, 0));
   const s = sections[i];
   const go = (n: number) => {
@@ -84,7 +108,7 @@ function Tabs({ sections, skel, end }: { sections: Section[]; skel: ReactNode; e
       </nav>
       <article className="g-body" role="tabpanel" key={i}>
         {s && <h2 className="sec-h rb">{s.title}</h2>}
-        {s && <Blocks blocks={s.blocks} />}
+        {s && <Blocks blocks={s.blocks} live={live} arrived={arrived} />}
         {last && skel}
         {!last && sections[i + 1] && (
           <button className="btn sec has-ic next-sec" onClick={() => go(i + 1)}>

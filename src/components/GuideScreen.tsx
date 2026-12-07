@@ -109,7 +109,6 @@ export function GuideScreen({
 
   const meta = blocks.find((b): b is BlockOf<'meta'> => b.type === 'meta');
   const body = blocks.filter((b) => b.type !== 'meta');
-  const headings = body.filter((b) => b.type === 'heading').map((b) => (b as BlockOf<'heading'>).text);
   const writing = phase === 'loading' || phase === 'streaming';
   const end = (
     <>
@@ -191,10 +190,8 @@ export function GuideScreen({
         {writing && (
           <div className="writing-pill m-fade" role="status">
             <Logo size={22} busy />
-            <span key={meta ? headings.length : status} className="m-fade">
-              {meta?.sections.length
-                ? `Writing section ${Math.min(Math.max(headings.length, 1), meta.sections.length)} of ${meta.sections.length}`
-                : `${STATUS[status]}…`}
+            <span key={meta ? 'meta' : status} className="m-fade">
+              {meta ? 'Writing your guide…' : `${STATUS[status]}…`}
             </span>
           </div>
         )}

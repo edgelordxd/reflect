@@ -124,7 +124,7 @@ export function Table({ b }: { b: BlockOf<'table'> }) {
         {b.title}
       </figcaption>
       {/* Wide screens: a real table. Phones: each row becomes a small card, no sideways scrolling. */}
-      <table className="tbl">
+      <table className={`tbl${b.columns.length === 2 ? ' two' : ''}`}>
         <thead>
           <tr>
             {b.columns.map((c, i) => (

@@ -743,12 +743,14 @@ html[data-tint='magenta'] {
     padding: 10px 0;
     border-top: 1px solid var(--row-sep);
   }
+  /* Phones: each row is a small card. The column name sits above its value (small, muted), both left-aligned, so
+     long labels and values never squeeze each other into narrow right-aligned columns. */
   .tbl td {
     border: 0;
-    padding: 2px 0;
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
+    padding: 3px 0;
+    display: grid;
+    gap: 1px;
+    text-align: left;
   }
   .tbl td::before {
     content: attr(data-col);
@@ -758,12 +760,14 @@ html[data-tint='magenta'] {
   }
   .tbl td:first-child {
     font-size: 16px;
+    padding-bottom: 4px;
   }
   .tbl td:first-child::before {
     display: none;
   }
-  .tbl td:not(:first-child) {
-    text-align: right;
+  /* Two columns: the second column's name adds nothing on every row ("How to take it"), so it is left out. */
+  .tbl.two td::before {
+    display: none;
   }
 }
 
@@ -1240,4 +1244,29 @@ html[data-intro] .ask > :not(.intro) {
 .steps.flow .step-title {
   font-weight: 500;
   padding-top: 5px;
+}
+
+/* A block that arrives while the guide is being written unrolls from top to bottom behind a soft edge, like text
+   appearing in a chat (user 2026-12-07). --reveal runs 0% -> 100% plus the edge, so the end is fully clear. */
+@property --reveal {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+.blk.reveal {
+  -webkit-mask-image: linear-gradient(#000 calc(var(--reveal) - 48px), transparent var(--reveal));
+  mask-image: linear-gradient(#000 calc(var(--reveal) - 48px), transparent var(--reveal));
+  animation: reveal 900ms var(--ease-out) forwards;
+}
+@keyframes reveal {
+  to {
+    --reveal: calc(100% + 48px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blk.reveal {
+    animation: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }
