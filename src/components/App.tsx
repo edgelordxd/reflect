@@ -17,7 +17,7 @@ type Stage =
 export function App() {
   const [stage, setStage] = useState<Stage>({ name: 'ask' });
   const [saved, setSaved] = useState<SavedGuide[]>([]);
-  // A new random colour order for every flow: question n takes tints[n], the guide tints[3] (max 3 questions).
+  // A new random colour order for every flow: question n takes tints[n], so no question repeats a colour.
   const [tints, setTints] = useState<Tint[]>([]);
 
   useEffect(() => {
@@ -26,11 +26,10 @@ export function App() {
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [stage.name]);
-  // Home keeps the mixed colours; the guide takes the colour after the questions. QuestionsScreen sets its own.
+  // Home and the guide keep the mixed home colours (user, 2026-12-07); only questions are tinted, by QuestionsScreen.
   useEffect(() => {
-    if (stage.name === 'ask') setTint(null);
-    if (stage.name === 'guide') setTint(tints[3]);
-  }, [stage.name, tints]);
+    if (stage.name !== 'questions') setTint(null);
+  }, [stage.name]);
 
   async function ask(request: string) {
     setTints(shuffleTints());
