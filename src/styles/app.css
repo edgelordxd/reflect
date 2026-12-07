@@ -787,7 +787,7 @@ p {
 /* ---------- Logo: the bare glyph, waves animated in Logo.tsx ---------- */
 .logo {
   position: relative;
-  width: var(--s);
+  width: calc(var(--s) * 0.88); /* glyph box is 132 x 150: --s is its height */
   height: var(--s);
   flex: none;
 }
@@ -798,11 +798,47 @@ p {
   height: 100%;
 }
 
-/* First-visit intro (AskScreen useIntro): until it ends only the header shows; then the rest rises in (m-enter replays). */
-html[data-intro] .ask > :not(.hdr) {
+/* Home header: logo and name in one row (the tagline lives in the intro and the page description). */
+.ask .hdr {
+  gap: 10px;
+}
+.ask .hdr h1 {
+  width: fit-content;
+  font-size: 34px;
+}
+
+/* First-visit intro (Intro.tsx): the home screen stays hidden until the intro hands over to the header. */
+html[data-intro] .ask > :not(.intro) {
   animation: none;
   opacity: 0;
 }
-html[data-intro] .ask > .hdr {
-  animation: none;
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.intro-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.intro h1 {
+  width: fit-content;
+  margin: 0;
+  font-size: 46px;
+  line-height: 1.05;
+  transform-origin: 0 0;
+}
+.intro-logo {
+  transform-origin: 0 0;
+}
+.intro .sub {
+  margin: 0;
+  font-size: 18px;
+  color: var(--muted);
 }

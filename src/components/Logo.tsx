@@ -68,7 +68,7 @@ export function Logo({ size = 48, busy = false }: { size?: number; busy?: boolea
       style={{ '--s': `${size}px` } as React.CSSProperties}
       aria-hidden="true"
     >
-      <svg viewBox="0 0 220 220">
+      <svg viewBox="44 41 132 150">
         <defs>
           <mask id={`m${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">
             <path
