@@ -40,13 +40,22 @@ p {
 
 /* ---------- Ask ---------- */
 .ask {
+  display: flex;
+  flex-direction: column;
   gap: 20px;
+  min-height: 100dvh;
   padding-top: clamp(24px, 8vh, 72px);
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
 }
+/* Composer at the bottom, in thumb reach; stays pinned while the saved list scrolls. */
 .ask-card {
   display: grid;
   gap: 12px;
   padding: 18px;
+  margin-top: auto;
+  position: sticky;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 2;
 }
 .ask-label {
   font-weight: 600;
@@ -75,9 +84,6 @@ p {
   .ask-foot .btn {
     width: 100%;
   }
-}
-.ex-cap {
-  margin-bottom: 8px;
 }
 .chips {
   display: flex;
