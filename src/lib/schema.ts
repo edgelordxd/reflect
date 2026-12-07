@@ -70,7 +70,7 @@ export const BlockSchema = z.discriminatedUnion('type', [
     minutes: z.number().int().positive().max(120),
     sections: z.array(text).max(8),
   }),
-  z.object({ type: z.literal('heading'), text }),
+  z.object({ type: z.literal('heading'), text, tab: z.string().max(24).optional() }),
   z.object({ type: z.literal('text'), md: text }),
   z.object({
     type: z.literal('callout'),

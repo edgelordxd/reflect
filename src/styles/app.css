@@ -541,52 +541,6 @@ html[data-tint='magenta'] {
 .g-time .ic {
   color: var(--t600);
 }
-.writing {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-}
-.writing-body {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-}
-.outline {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 6px;
-}
-.outline li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--muted);
-  font-size: 15px;
-}
-.outline .o-dot {
-  width: 10px;
-  height: 10px;
-  flex: none;
-  border-radius: 50%;
-  border: 2px solid var(--t300);
-}
-.outline li.done {
-  color: var(--ink);
-}
-.outline li.done .o-dot {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-.outline li.cur {
-  color: var(--ink);
-  font-weight: 600;
-}
-.outline li.cur .o-dot {
-  border-color: var(--accent);
-  animation: pulse 1.2s var(--ease-in-out) infinite alternate;
-}
 @keyframes pulse {
   to {
     transform: scale(1.35);
@@ -1190,4 +1144,68 @@ html[data-intro] .ask > :not(.intro) {
 }
 .g-body[role='tabpanel'] {
   scroll-margin-top: 16px;
+}
+
+/* Writing status: a slim glass pill instead of a big panel (user 2026-12-07). */
+.writing-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  min-height: 40px;
+  padding: 0 16px 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-edge);
+  background: var(--glass);
+  box-shadow: var(--glass-hi), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  font: 500 15px var(--font);
+  color: var(--ink);
+}
+
+/* Skeletons in the app's own material: frosted glass with a soft white sheen, shaped like what they stand in for. */
+.skel-line,
+.skel-card {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  border: 1px solid var(--glass-edge);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.skel-line {
+  border-radius: 999px;
+}
+.skel-card {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border-radius: var(--r-card, 24px);
+  box-shadow: var(--glass-hi), var(--glass-shadow);
+}
+.skel-card > i {
+  display: block;
+  height: 14px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.55);
+}
+.skel-card > i:first-child {
+  height: 18px;
+}
+.skel-line::after,
+.skel-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  animation: m-sheen 1.6s var(--ease-in-out) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skel-line::after,
+  .skel-card::after {
+    display: none;
+  }
 }

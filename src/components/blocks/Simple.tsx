@@ -1,8 +1,10 @@
 'use client';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import type { BlockOf } from '@/lib/schema';
 import { Icon, type IconName } from '../Icon';
 import { Md } from '../Md';
+import { GuideIdContext } from '../guide-context';
+import { loadChecks, saveChecks } from '@/lib/store';
 
 const CHECK = (
   <svg
@@ -40,8 +42,17 @@ export function Callout({ b }: { b: BlockOf<'callout'> }) {
   );
 }
 
-export function Checklist({ b }: { b: BlockOf<'checklist'> }) {
-  const [done, setDone] = useState<boolean[]>([]);
+export function Checklist({ b, index }: { b: BlockOf<'checklist'>; index?: number }) {
+  // Ticks are kept with the guide (localStorage), so they survive switching tabs and reopening it.
+  const guideId = useContext(GuideIdContext);
+  const keep = guideId != null && index != null;
+  const [done, setDoneState] = useState<boolean[]>(() => (keep ? loadChecks(guideId, index) : []));
+  const setDone = (f: (d: boolean[]) => boolean[]) =>
+    setDoneState((d) => {
+      const next = f(d);
+      if (keep) saveChecks(guideId, index, next);
+      return next;
+    });
   return (
     <figure className="panel vis">
       <figcaption className="vis-head">

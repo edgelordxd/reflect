@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { Answer, Block, BlockOf, Questions } from '@/lib/schema';
 import { fetchQuestions, streamGuide } from '@/lib/client';
 import { saveGuide, type SavedGuide } from '@/lib/store';
-import { GuideSections } from './GuideSections';
+import { GuideSections, SkelCard } from './GuideSections';
+import { GuideIdContext } from './guide-context';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
 
@@ -36,7 +37,7 @@ export function GuideScreen({
   const [error, setError] = useState('');
   const [status, setStatus] = useState(0);
   const [run, setRun] = useState(0);
-  const id = useRef(saved?.id ?? crypto.randomUUID());
+  const [gid] = useState(() => saved?.id ?? crypto.randomUUID());
 
   // A fresh stream starts from empty blocks and 'loading': the initial state, or retry() below resets it.
   const retry = () => {
@@ -60,11 +61,11 @@ export function GuideScreen({
           setPhase('streaming');
         } else if (e.kind === 'done') {
           setPhase('done');
-          saveGuide({ id: id.current, request, answers, blocks: got, at: Date.now(), detailed });
+          saveGuide({ id: gid, request, answers, blocks: got, at: Date.now(), detailed });
         } else {
           setError(e.message);
           setPhase('error');
-          if (got.length > 3) saveGuide({ id: id.current, request, answers, blocks: got, at: Date.now(), detailed });
+          if (got.length > 3) saveGuide({ id: gid, request, answers, blocks: got, at: Date.now(), detailed });
         }
       },
       ctrl.signal,
@@ -100,7 +101,7 @@ export function GuideScreen({
       });
     return () => ctrl.abort();
   }, [phase, detailed, request, answers]);
-  const snapshot = (): SavedGuide => ({ id: id.current, request, answers, blocks, at: Date.now(), detailed });
+  const snapshot = (): SavedGuide => ({ id: gid, request, answers, blocks, at: Date.now(), detailed });
   // Tapped before the questions arrived: open them the moment they do.
   useEffect(() => {
     if (wantMore && more && typeof more === 'object') onDeeper(more, snapshot());
@@ -160,80 +161,68 @@ export function GuideScreen({
   );
 
   return (
-    <main className="wrap guide">
-      <ReadProgress />
-      <div className="topbar">
-        <button className="navbtn" aria-label="New guide" onClick={onHome}>
-          <Icon name="arrow-left-bold" size={22} />
-        </button>
-        <p className="topbar-req" title={request}>
-          {request}
-        </p>
-      </div>
+    <GuideIdContext.Provider value={gid}>
+      <main className="wrap guide">
+        <ReadProgress />
+        <div className="topbar">
+          <button className="navbtn" aria-label="New guide" onClick={onHome}>
+            <Icon name="arrow-left-bold" size={22} />
+          </button>
+          <p className="topbar-req" title={request}>
+            {request}
+          </p>
+        </div>
 
-      <header className="g-head m-enter">
-        {meta ? (
+        <header className="g-head m-enter">
+          {meta ? (
+            <>
+              <h1 className="g-title rb">{meta.title}</h1>
+              <p className="sub rb">{meta.subtitle}</p>
+            </>
+          ) : (
+            <>
+              <i className="skel-line" style={{ height: 34, width: '85%', marginTop: 8 }} />
+              <i className="skel-line" style={{ height: 16, width: '60%', marginTop: 14 }} />
+            </>
+          )}
+        </header>
+
+        {/* A slim status pill while writing: what is happening, without pushing the text down. */}
+        {writing && (
+          <div className="writing-pill m-fade" role="status">
+            <Logo size={22} busy />
+            <span key={meta ? headings.length : status} className="m-fade">
+              {meta?.sections.length
+                ? `Writing section ${Math.min(Math.max(headings.length, 1), meta.sections.length)} of ${meta.sections.length}`
+                : `${STATUS[status]}…`}
+            </span>
+          </div>
+        )}
+        {phase === 'loading' && (
           <>
-            <h1 className="g-title rb">{meta.title}</h1>
-            <p className="sub rb">{meta.subtitle}</p>
-          </>
-        ) : (
-          <>
-            <div className="m-skel" style={{ height: 40, width: '85%', marginTop: 8 }} />
-            <div className="m-skel" style={{ height: 18, width: '65%', marginTop: 12 }} />
+            <SkelCard />
+            <SkelCard />
           </>
         )}
-      </header>
 
-      {writing && (
-        <section className="panel writing m-fade" aria-live="polite">
-          <Logo size={52} busy />
-          <div className="writing-body">
-            {meta?.sections.length ? (
-              <>
-                <b>Writing your guide</b>
-                <ol className="outline">
-                  {meta.sections.map((s, i) => {
-                    const done = headings.length > i + 1;
-                    const now = Math.max(headings.length, 1) === i + 1;
-                    return (
-                      <li key={i} className={done ? 'done' : now ? 'cur' : ''}>
-                        <span className="o-dot" />
-                        {s}
-                      </li>
-                    );
-                  })}
-                </ol>
-              </>
-            ) : (
-              <>
-                <b key={status} className="m-fade">
-                  {STATUS[status]}…
-                </b>
-                <span className="cap">Usually 20–40 seconds. Sections appear as they are written.</span>
-              </>
-            )}
+        {phase === 'error' && (
+          <div className="panel notice m-enter" role="alert">
+            <Icon name="warning" size={22} />
+            <div>
+              <b>{error}</b>
+              <p className="cap">
+                {blocks.length ? 'What arrived is kept above.' : 'Your answers are kept, so retrying takes one tap.'}
+              </p>
+            </div>
+            <button className="btn" onClick={retry}>
+              <Icon name="arrow-clockwise" /> Try again
+            </button>
           </div>
-        </section>
-      )}
+        )}
 
-      {phase === 'error' && (
-        <div className="panel notice m-enter" role="alert">
-          <Icon name="warning" size={22} />
-          <div>
-            <b>{error}</b>
-            <p className="cap">
-              {blocks.length ? 'What arrived is kept above.' : 'Your answers are kept, so retrying takes one tap.'}
-            </p>
-          </div>
-          <button className="btn" onClick={retry}>
-            <Icon name="arrow-clockwise" /> Try again
-          </button>
-        </div>
-      )}
-
-      <GuideSections body={body} writing={phase === 'streaming'} end={end} />
-    </main>
+        <GuideSections body={body} writing={phase === 'streaming'} end={end} />
+      </main>
+    </GuideIdContext.Provider>
   );
 }
 

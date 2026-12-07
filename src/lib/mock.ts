@@ -119,7 +119,7 @@ const tyre: (Block | string)[] = [
     title: 'Safe first, then the wheel',
     md: 'Park on **flat, firm ground**, handbrake on, hazard lights on. If the car is on a slope or soft verge, move it slowly a few metres first: a jack on a slope can slip.',
   },
-  { type: 'heading', text: 'Before you start' },
+  { type: 'heading', text: 'Before you start', tab: 'Prepare' },
   {
     type: 'text',
     md: 'You have a spare and a jack, so this is a full wheel change, not a repair kit job. Most of the effort is loosening the nuts; the rest is careful, not hard.',
@@ -141,7 +141,7 @@ const tyre: (Block | string)[] = [
       'flowchart TD\n  A[Flat tyre] --> B{Sidewall damaged?}\n  B -- yes --> C[Change to spare]\n  B -- no --> D{Have a spare?}\n  D -- yes --> C\n  D -- no --> E[Repair kit, max 80 km/h]\n  C --> F[Drive to a tyre shop]\n  E --> F',
     caption: 'With a spare in the boot you are on the left path.',
   },
-  { type: 'heading', text: 'Change the wheel' },
+  { type: 'heading', text: 'Change the wheel', tab: 'Change' },
   {
     type: 'steps',
     title: 'Step by step',
@@ -181,7 +181,7 @@ const tyre: (Block | string)[] = [
     ],
     caption: 'Check the sticker on your spare: it shows the exact limit.',
   },
-  { type: 'heading', text: 'After the change' },
+  { type: 'heading', text: 'After the change', tab: 'After' },
   {
     type: 'chart',
     title: 'Tyre pressure: typical values',
@@ -212,12 +212,12 @@ const mortgage: Block[] = [
     minutes: 5,
     sections: ['The idea', 'Your numbers', 'What changes the total'],
   },
-  { type: 'heading', text: 'The idea' },
+  { type: 'heading', text: 'The idea', tab: 'Idea' },
   {
     type: 'text',
     md: 'A mortgage is a loan for a home, paid back **monthly** over many years. Each payment covers interest first, and the rest lowers the debt.',
   },
-  { type: 'heading', text: 'Your numbers' },
+  { type: 'heading', text: 'Your numbers', tab: 'Numbers' },
   {
     type: 'loan',
     title: '$200,000 over 25 years at 4.5%',
@@ -227,7 +227,7 @@ const mortgage: Block[] = [
     currency: '$',
     caption: 'Early payments are mostly interest, so overpaying early saves the most.',
   },
-  { type: 'heading', text: 'What changes the total' },
+  { type: 'heading', text: 'What changes the total', tab: 'Total' },
   {
     type: 'table',
     title: 'Same loan, different choices',

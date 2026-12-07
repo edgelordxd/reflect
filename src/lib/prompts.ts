@@ -40,7 +40,7 @@ The first line is a "meta" block. Then the content blocks in reading order.
 
 Block types:
 {"type":"meta","title":"...","subtitle":"one sentence on what they will be able to do","forYou":["2-4 very short phrases naming what you adapted to, e.g. 'No jack in the boot'"],"minutes":5,"sections":["section titles, in order"]}
-{"type":"heading","text":"section title, same as in meta.sections"}
+{"type":"heading","text":"section title, same as in meta.sections","tab":"the same section in ONE word (two at most), for a tab label, e.g. 'Prepare', 'Steps', 'Afterwards'"}
 {"type":"text","md":"1-3 short paragraphs. Markdown: **bold**, *italic*, lists with - "}
 {"type":"callout","tone":"safety|tip|note","title":"...","md":"..."}
 {"type":"checklist","title":"What you need","items":[{"label":"...","note":"optional"}]}
