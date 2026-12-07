@@ -32,7 +32,8 @@ def glyph(g):
 blobs = [('#a396ff', 18, 12, 52), ('#77c8ff', 88, 30, 48), ('#ffa8d3', 30, 82, 52), ('#9be6bc', 88, 90, 44), ('#ffdc78', 60, 50, 32), ('#ffb27e', 6, 55, 36)]
 grads = ''.join(f'<radialGradient id="b{i}" cx="{x}%" cy="{y}%" r="{rr}%"><stop offset="0" stop-color="{c}"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient>' for i, (c, x, y, rr) in enumerate(blobs))
 layers = ''.join(f'<rect width="1024" height="1024" fill="url(#b{i})"/>' for i in range(len(blobs)))
-for name, g in [('gap7', 7), ('gap3', 3), ('nogap', 0)]:
+GAPS = [int(a) for a in sys.argv[2:]] or [7, 3, 0]
+for name, g in [(f'gap{g}' if g else 'nogap', g) for g in GAPS]:
     open(f'{out}/wave-{name}.svg', 'w').write(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>{grads}<clipPath id="t"><rect width="1024" height="1024" rx="230"/></clipPath></defs>
   <g clip-path="url(#t)"><rect width="1024" height="1024" fill="#e9e8fb"/>{layers}</g>
