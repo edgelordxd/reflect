@@ -211,7 +211,7 @@ export function GuideScreen({
           </div>
         )}
 
-        <GuideSections body={body} writing={phase === 'streaming'} end={end} />
+        <GuideSections body={body} writing={writing} end={end} />
       </main>
     </GuideIdContext.Provider>
   );

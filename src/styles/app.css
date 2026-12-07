@@ -1472,3 +1472,41 @@ button.menu-row:hover {
   bottom: 100%;
   margin-bottom: 12px;
 }
+
+/* Guide tabs still loading (user 2026-12-07): soft pills with the skeleton sheen hold the place of tabs yet to come,
+   at the end of the tab row while the guide is written. */
+.g-tab-skel {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  display: block;
+  width: 76px;
+  height: 40px;
+  border-radius: 999px;
+  background: rgb(20 20 42 / 0.06);
+}
+.g-tab-skel:nth-child(3n + 2) {
+  width: 60px;
+}
+.g-tab-skel:nth-child(3n) {
+  width: 88px;
+}
+.g-tab-skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.8), transparent);
+  animation: m-sheen 1.6s var(--ease-in-out) infinite;
+}
+.g-tab-skel + .g-tab-skel::after {
+  animation-delay: 0.2s;
+}
+.g-tab-skel + .g-tab-skel + .g-tab-skel::after {
+  animation-delay: 0.4s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .g-tab-skel::after {
+    display: none;
+  }
+}
