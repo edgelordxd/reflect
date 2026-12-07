@@ -30,6 +30,35 @@ export function AskScreen({
   useEffect(() => {
     if (document.documentElement.dataset.intro === '1') setIntro(true); // eslint-disable-line react-hooks/set-state-in-effect -- reads a flag only the browser has
   }, []);
+  const shell = useRef<HTMLElement>(null);
+  // Keyboard: the screen follows the visible part of the page (visualViewport), so the input sits 12px above the
+  // keyboard, the page itself never scrolls (no background jump) and, when the keyboard closes, the screen eases down.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const el = shell.current;
+    if (!vv || !el) return;
+    const body = document.body;
+    document.documentElement.classList.add('ask-lock');
+    let prev = vv.height;
+    const update = () => {
+      el.classList.toggle('kb-ease', vv.height > prev + 1); // ease only when growing; opening must keep up with the keyboard
+      prev = vv.height;
+      body.style.setProperty('--vvh', `${vv.height}px`);
+      body.style.setProperty('--vvt', `${vv.offsetTop}px`);
+      body.classList.toggle('kb-open', window.innerHeight - vv.height > 120);
+    };
+    update();
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
+    return () => {
+      vv.removeEventListener('resize', update);
+      vv.removeEventListener('scroll', update);
+      document.documentElement.classList.remove('ask-lock');
+      body.style.removeProperty('--vvh');
+      body.style.removeProperty('--vvt');
+      body.classList.remove('kb-open');
+    };
+  }, []);
   const introDone = useCallback(() => {
     hdr.current?.classList.add('dissolve-in'); // the header appears with the same dissolve the intro ended with
     delete document.documentElement.dataset.intro;
@@ -43,7 +72,7 @@ export function AskScreen({
   const go = () => text.trim() && onAsk(text.trim());
 
   return (
-    <main className="wrap ask">
+    <main ref={shell} className="wrap ask">
       <header ref={hdr} className="hdr m-enter">
         <Logo size={36} />
         <h1>{APP_NAME}</h1>
@@ -117,7 +146,7 @@ export function AskScreen({
           }}
         />
         <button className="ask-send" aria-label="Continue" disabled={!text.trim()}>
-          <Icon name="arrow-up" size={24} />
+          <Icon name="arrow-right-bold" size={24} />
         </button>
       </form>
     </main>

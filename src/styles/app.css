@@ -39,13 +39,36 @@ p {
 }
 
 /* ---------- Ask ---------- */
+/* The home screen is a fixed shell sized to the visible viewport (--vvh/--vvt come from AskScreen): the page never
+   scrolls when the keyboard opens, and the shell eases back down when it closes. */
+html.ask-lock,
+html.ask-lock body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
 .ask {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--vvh, 100dvh);
+  transform: translateY(var(--vvt, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 20px;
-  min-height: 100dvh;
   padding-top: calc(12px + env(safe-area-inset-top, 0px)); /* header sits in the top-left corner */
-  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: 0;
+}
+.ask.kb-ease {
+  transition:
+    height var(--dur-screen) var(--ease-out),
+    transform var(--dur-screen) var(--ease-out);
+}
+/* The background stays put while the browser pans for the keyboard, and keeps its height (no colour jump). */
+.liquid-bg {
+  bottom: auto;
+  height: 100lvh;
+  transform: translateY(var(--vvt, 0px));
 }
 /* Main part of the screen: the question and what happens next, centred in the free space. */
 .ask-hero {
@@ -74,8 +97,13 @@ p {
   align-items: flex-end;
   gap: 10px;
   position: sticky;
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  bottom: 0;
   z-index: 2;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+/* With the keyboard open the home-indicator inset is hidden behind it: keep a plain 12px gap above the keyboard. */
+.kb-open .ask-bar {
+  padding-bottom: 12px;
 }
 .ask-bar textarea {
   flex: 1;

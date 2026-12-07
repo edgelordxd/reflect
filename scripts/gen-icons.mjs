@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const names = [
   'sparkle',
   'arrow-right',
-  'arrow-up',
+  'arrow-right:bold', // send button (user's pick, 2026-12-07)
   'arrow-left',
   'arrow-clockwise',
   'warning',
@@ -27,8 +27,11 @@ const names = [
   'path',
   'needle',
 ];
-const out = names.map((n) => {
-  const svg = readFileSync(`node_modules/@phosphor-icons/core/assets/duotone/${n}-duotone.svg`, 'utf8');
+// 'name' is the duotone icon; 'name:weight' takes another weight and is keyed 'name-weight'.
+const out = names.map((entry) => {
+  const [base, weight = 'duotone'] = entry.split(':');
+  const n = weight === 'duotone' ? base : `${base}-${weight}`;
+  const svg = readFileSync(`node_modules/@phosphor-icons/core/assets/${weight}/${base}-${weight}.svg`, 'utf8');
   const inner = svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
   return `  '${n}': ${JSON.stringify(inner)},`;
 });

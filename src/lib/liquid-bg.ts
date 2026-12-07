@@ -107,8 +107,10 @@ void main(){
     last = 0,
     raf = 0;
   function size() {
+    // The on-screen keyboard shrinks innerHeight: keep the tallest height for the same width so the colours don't jump.
     const w = Math.max(1, Math.round(innerWidth / 2)),
-      h = Math.max(1, Math.round(innerHeight / 2));
+      tall = Math.max(1, Math.round(innerHeight / 2)),
+      h = cv.width === w ? Math.max(cv.height, tall) : tall;
     if (cv.width !== w || cv.height !== h) {
       cv.width = w;
       cv.height = h;
