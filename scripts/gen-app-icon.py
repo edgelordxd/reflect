@@ -45,7 +45,6 @@ def glass_icon(rounded=True):
     <use href="#bg"/>
     <g transform="{M}" opacity=".18" filter="url(#shadow)"><g transform="translate(0 6)" fill="#28285a" stroke="#28285a">{halfp}</g></g>
     <g mask="url(#glass)"><use href="#bg" filter="url(#blur)"/><rect width="1024" height="1024" fill="#fff" opacity=".42"/></g>
-    <rect width="1024" height="1024" fill="url(#hl)" mask="url(#edge)" opacity=".95"/>
     <g transform="{T}" fill="#141414" stroke="#141414">{halfp}</g>
   </g>
 </svg>

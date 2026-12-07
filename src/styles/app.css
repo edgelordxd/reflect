@@ -185,20 +185,14 @@ h1, h2, p { margin: 0; }
   100% { transform: translate(-5%, 4%) rotate(-15deg) scale(1.02); }
 }
 /* Glass: the right half shape cut from a magnified, blurred, lighter copy of the flow. */
-.logo-glass, .logo-edge, .logo-left { position: absolute; inset: 0; }
+.logo-glass, .logo-left { position: absolute; inset: 0; }
 .logo-glass { -webkit-mask: url(/logo/right-mask.svg) center / 100% 100% no-repeat; mask: url(/logo/right-mask.svg) center / 100% 100% no-repeat;
   filter: drop-shadow(0 calc(var(--s) * .02) calc(var(--s) * .04) rgb(40 40 90 / .28)); }
 .logo-flow.lens { filter: blur(calc(var(--s) * .05)) saturate(1.9); scale: 1.18;
   translate: calc(var(--px) * var(--s) * -.12) calc(var(--py) * var(--s) * -.12); transition: translate var(--dur-screen) var(--ease-out); }
 .logo-frost { position: absolute; inset: 0; background: linear-gradient(160deg, rgb(255 255 255 / .42), rgb(255 255 255 / .1) 55%, rgb(255 255 255 / .3)); }
-/* Edge highlight: a soft light that circles the rim of the glass half. */
-.logo-edge { -webkit-mask: url(/logo/right-ring.svg) center / 100% 100% no-repeat; mask: url(/logo/right-ring.svg) center / 100% 100% no-repeat; }
-.logo-edge > span { position: absolute; inset: -20%; background: conic-gradient(from 0deg, rgb(255 255 255 / .35), #fff 12%, rgb(255 255 255 / .35) 30%, rgb(255 255 255 / .55) 55%, #fff 64%, rgb(255 255 255 / .35) 80%);
-  animation: logo-spin 6s linear infinite; }
-.logo.busy .logo-edge > span { animation-duration: 1.6s; }
 .logo.busy .logo-flow { animation-duration: 6s; }
-@keyframes logo-spin { to { transform: rotate(360deg); } }
 .logo-left { background: url(/logo/left.svg) center / 100% 100% no-repeat; }
-@media (prefers-reduced-motion: reduce) { .logo-flow, .logo-edge > span { animation: none; } .logo-flow.lens { transition: none; } }
-:root[data-motion="reduce"] .logo-flow, :root[data-motion="reduce"] .logo-edge > span { animation: none; }
+@media (prefers-reduced-motion: reduce) { .logo-flow { animation: none; } .logo-flow.lens { transition: none; } }
+:root[data-motion="reduce"] .logo-flow { animation: none; }
 

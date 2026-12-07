@@ -144,5 +144,3 @@ def piece(name, body):
 M = 'transform="translate(220 0) scale(-1 1)"'
 piece('left.svg', f'<g fill="#141414" stroke="#141414">{half}</g>')
 piece('right-mask.svg', f'<g {M} fill="#fff" stroke="#fff">{half}</g>')
-inner3 = half.replace(f'stroke-width="{2*r}"', f'stroke-width="{2*r-8}"')
-piece('right-ring.svg', f'<defs><mask id="o"><g {M}><g fill="#fff" stroke="#fff">{half}</g><g fill="#000" stroke="#000">{inner3}</g></g></mask></defs><rect width="220" height="220" fill="#fff" mask="url(#o)"/>')

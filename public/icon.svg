@@ -12,7 +12,6 @@
     <use href="#bg"/>
     <g transform="translate(72 48) scale(4) translate(220 0) scale(-1 1)" opacity=".18" filter="url(#shadow)"><g transform="translate(0 6)" fill="#28285a" stroke="#28285a"><path d="M99.50 49.83 A30 30 0 0 0 99.50 108.17 Z M99.50 183.00 L99.50 135.88 A59 55 0 0 0 51.48 183.00 Z" stroke-width="14" stroke-linejoin="round"/></g></g>
     <g mask="url(#glass)"><use href="#bg" filter="url(#blur)"/><rect width="1024" height="1024" fill="#fff" opacity=".42"/></g>
-    <rect width="1024" height="1024" fill="url(#hl)" mask="url(#edge)" opacity=".95"/>
     <g transform="translate(72 48) scale(4)" fill="#141414" stroke="#141414"><path d="M99.50 49.83 A30 30 0 0 0 99.50 108.17 Z M99.50 183.00 L99.50 135.88 A59 55 0 0 0 51.48 183.00 Z" stroke-width="14" stroke-linejoin="round"/></g>
   </g>
 </svg>
