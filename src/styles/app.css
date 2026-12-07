@@ -1435,6 +1435,11 @@ button.menu-row:hover {
   --glass-edge: rgba(20, 20, 42, 0.1);
   --material-edge: rgba(20, 20, 42, 0.1);
 }
+:root[data-bg='still'][data-accent] {
+  /* calm mode: the accent is black on every screen, also on tinted question steps (user 2026-12-07) */
+  --accent: var(--p-black);
+  --on-accent: #fff;
+}
 :root[data-bg='still'] body::before,
 :root[data-bg='still'] .liquid-bg {
   display: none;
