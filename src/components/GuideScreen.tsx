@@ -176,9 +176,6 @@ export function GuideScreen({
           <>
             <h1 className="g-title rb">{meta.title}</h1>
             <p className="sub rb">{meta.subtitle}</p>
-            <p className="cap g-time rb">
-              <Icon name="clock" size={16} /> {meta.minutes} min read
-            </p>
           </>
         ) : (
           <>
