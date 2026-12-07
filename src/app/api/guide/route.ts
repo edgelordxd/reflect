@@ -25,6 +25,7 @@ export async function POST(req: Request) {
   const answers = readAnswers(body?.answers);
 
   const started = Date.now();
+  let streamErr = '';
   const result = isMock()
     ? null
     : streamText({
@@ -35,7 +36,10 @@ export async function POST(req: Request) {
         timeout: { firstChunkMs: 30_000, chunkMs: 20_000, totalMs: 170_000 },
         maxRetries: 1,
         maxOutputTokens: GUIDE_MAX_TOKENS,
-        onError: ({ error }) => console.error('guide stream error', error),
+        onError: ({ error }) => {
+          streamErr = String((error as Error)?.message ?? error).slice(0, 300);
+          console.error('guide stream error', error);
+        },
       });
   const textStream: AsyncIterable<string> = result ? result.textStream : mockStream(request);
 
@@ -74,7 +78,7 @@ export async function POST(req: Request) {
           kind: 'error',
           message: blocks ? 'The guide stopped early.' : 'Could not write the guide. Try again.',
           // TEMP debug: provider error text (no request data, no keys).
-          debug: String((err as Error)?.message ?? err).slice(0, 300),
+          debug: streamErr || String((err as Error)?.message ?? err).slice(0, 300),
         } as GuideEvent);
       }
       controller.close();
