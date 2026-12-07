@@ -1,5 +1,5 @@
-import { generateText, Output } from 'ai';
-import { FollowUpsSchema, QuestionsSchema, type Questions } from '@/lib/schema';
+import { Output, streamText } from 'ai';
+import { FollowUpsSchema, QuestionSchema, QuestionsSchema, type Questions, type QuestionsEvent } from '@/lib/schema';
 import { FOLLOWUPS_SYSTEM, followUpsPrompt, QUESTIONS_SYSTEM, questionsPrompt } from '@/lib/prompts';
 import { isMock, QUESTION_MAX_TOKENS, questionModel } from '@/lib/model';
 import { limited, MAX_REQUEST, readAnswers } from '@/lib/limit';
@@ -63,21 +63,94 @@ export async function POST(req: Request) {
   // deeper: the follow-up round after the first guide, built on the answers given so far.
   const deeper = body?.deeper === true;
   const answers = readAnswers(body?.answers);
-  if (isMock()) return Response.json(deeper ? mockFollowUps() : mockQuestions(request));
+  const enc = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(controller) {
+      const send = (data: Questions, done: boolean) =>
+        controller.enqueue(enc.encode(JSON.stringify({ data, done } satisfies QuestionsEvent) + '\n'));
+      if (isMock()) {
+        // Fixtures arrive one question at a time too, so the streaming UI can be worked on without a key.
+        const data = deeper ? mockFollowUps() : mockQuestions(request);
+        for (let n = 1; n < data.questions.length; n++) {
+          send({ ...data, count: data.questions.length, questions: data.questions.slice(0, n) }, false);
+          await new Promise((r) => setTimeout(r, 700));
+        }
+        send(data, true);
+        controller.close();
+        return;
+      }
+      await streamQuestions(req, request, deeper, answers, send);
+      controller.close();
+    },
+  });
+  return new Response(stream, {
+    headers: { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store' },
+  });
+}
 
+/* Sends a snapshot each time one more question is complete, so the first question shows while the model is still
+   writing the rest. A question is complete once the model has started the next one; the last one, at the end. */
+async function streamQuestions(
+  req: Request,
+  request: string,
+  deeper: boolean,
+  answers: ReturnType<typeof readAnswers>,
+  send: (data: Questions, done: boolean) => void,
+) {
+  const schema = deeper ? FollowUpsSchema : QuestionsSchema;
+  let sent = 0;
+  let last: Questions | null = null;
+  const snapshot = (p: Record<string, unknown>, upTo: number): Questions | null => {
+    const qs = (Array.isArray(p.questions) ? p.questions : []).slice(0, upTo);
+    const valid = qs
+      .map((q) => QuestionSchema.safeParse(q))
+      .filter((r) => r.success)
+      .map((r) => r.data);
+    if (valid.length < upTo) return null;
+    return {
+      unclear: p.unclear === true,
+      suggestions: [],
+      topic: typeof p.topic === 'string' ? p.topic : request.slice(0, 60),
+      safety: typeof p.safety === 'string' ? p.safety : null,
+      count: typeof p.count === 'number' ? p.count : undefined,
+      questions: valid,
+    };
+  };
   try {
-    const { output } = await generateText({
+    const result = streamText({
       model: questionModel(),
       system: deeper ? FOLLOWUPS_SYSTEM : QUESTIONS_SYSTEM,
       prompt: deeper ? followUpsPrompt(request, answers) : questionsPrompt(request),
-      output: Output.object({ schema: deeper ? FollowUpsSchema : QuestionsSchema }),
-      timeout: 12_000,
+      output: Output.object({ schema }),
+      abortSignal: req.signal,
+      timeout: { firstChunkMs: 10_000, totalMs: 20_000 },
       maxRetries: 1,
       maxOutputTokens: QUESTION_MAX_TOKENS,
+      onError: ({ error }) => console.error('questions stream error', error),
     });
-    return Response.json(output);
+    let partial: Record<string, unknown> = {};
+    for await (const p of result.partialOutputStream) {
+      partial = p as Record<string, unknown>;
+      if (partial.unclear === true) continue; // unclear requests wait for the suggestions at the end
+      const n = Array.isArray(partial.questions) ? partial.questions.length - 1 : 0;
+      if (n > sent) {
+        const snap = snapshot(partial, n);
+        if (snap) {
+          sent = n;
+          last = snap;
+          send(snap, false);
+        }
+      }
+    }
+    const final = schema.safeParse(partial);
+    if (final.success) return send(final.data, true);
+    // The end did not validate: keep the questions that did, or fall back.
+    const snap = snapshot(partial, Array.isArray(partial.questions) ? partial.questions.length : 0) ?? last;
+    if (snap?.questions.length) return send(snap, true);
+    throw new Error(`questions did not validate: ${final.error.message.slice(0, 200)}`);
   } catch (err) {
     console.error('questions failed', err);
-    return Response.json({ ...(deeper ? followUpsFallback(request) : fallback(request)), fallback: true });
+    if (last) return send(last, true); // already showing some: keep them, stop here
+    send({ ...(deeper ? followUpsFallback(request) : fallback(request)), fallback: true } as Questions, true);
   }
 }

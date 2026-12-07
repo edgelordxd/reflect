@@ -1,4 +1,4 @@
-import type { Answer, GuideEvent, Questions } from './schema';
+import type { Answer, GuideEvent, Questions, QuestionsEvent } from './schema';
 
 /** Fired on window when a request fails because the device is offline; App shows the "connection lost" screen. */
 export const OFFLINE_EVENT = 'app:offline';
@@ -15,21 +15,66 @@ async function send(url: string, init: RequestInit): Promise<Response> {
   }
 }
 
-/** First round (3-5 questions), or with deeper the follow-up round (1-3) built on the answers so far. */
+/** Reads NDJSON lines from a response body, one parsed object per complete line. False if the stream broke. */
+async function readLines(res: Response, signal: AbortSignal | undefined, onLine: (v: unknown) => void) {
+  if (!res.body) return false;
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buf = '';
+  for (;;) {
+    let chunk: ReadableStreamReadResult<string>;
+    try {
+      chunk = await reader.read();
+    } catch (err) {
+      if (signal?.aborted) throw err;
+      if (!navigator.onLine) window.dispatchEvent(new Event(OFFLINE_EVENT));
+      return false;
+    }
+    if (chunk.done) return true;
+    buf += chunk.value;
+    let nl: number;
+    while ((nl = buf.indexOf('\n')) !== -1) {
+      const line = buf.slice(0, nl).trim();
+      buf = buf.slice(nl + 1);
+      if (!line) continue;
+      try {
+        onLine(JSON.parse(line));
+      } catch {
+        /* a broken line from the network: skip it */
+      }
+    }
+  }
+}
+
+/**
+ * First round (3-5 questions), or with deeper the follow-up round (1-3) built on the answers so far.
+ * Streams: onUpdate gets every question complete so far as soon as it is written; resolves with the full set.
+ */
 export async function fetchQuestions(
   request: string,
-  opts: { deeper?: boolean; answers?: Answer[]; signal?: AbortSignal } = {},
+  opts: { deeper?: boolean; answers?: Answer[]; signal?: AbortSignal; onUpdate?: (q: Questions) => void } = {},
 ): Promise<Questions> {
-  const { deeper, answers, signal } = opts;
+  const { deeper, answers, signal, onUpdate } = opts;
   const res = await send('/api/questions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ request, deeper, answers }),
     signal,
   });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error ?? 'Something went wrong. Try again.');
-  return data as Questions;
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error ?? 'Something went wrong. Try again.');
+  }
+  let last: Questions | null = null;
+  let finished = false;
+  await readLines(res, signal, (v) => {
+    const e = v as QuestionsEvent;
+    if (!e?.data) return;
+    last = e.data;
+    if (e.done) finished = true;
+    else onUpdate?.(e.data);
+  });
+  if (last && (finished || (last as Questions).questions.length)) return last;
+  throw new Error('The connection dropped. Try again.');
 }
 
 /** Reads the guide as NDJSON events and hands each one over as soon as its line is complete. */

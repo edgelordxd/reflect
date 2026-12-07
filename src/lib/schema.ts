@@ -24,6 +24,12 @@ export const QuestionsSchema = z.object({
     .string()
     .nullable()
     .describe('null, unless the person may be in danger right now: then one or two sentences of what to do first'),
+  count: z
+    .number()
+    .int()
+    .min(0)
+    .max(5)
+    .describe('how many questions you will ask (decide before writing them); 0 when unclear'),
   questions: z
     .array(QuestionSchema)
     .max(5)
@@ -32,6 +38,7 @@ export const QuestionsSchema = z.object({
 
 /** Follow-up round after the first guide: the model decides how many (1-3) by what the first answers left open. */
 export const FollowUpsSchema = QuestionsSchema.extend({
+  count: z.number().int().min(1).max(3).describe('how many follow-up questions you will ask (decide first)'),
   questions: z
     .array(QuestionSchema)
     .min(1)
@@ -40,9 +47,13 @@ export const FollowUpsSchema = QuestionsSchema.extend({
 });
 
 export type Question = z.infer<typeof QuestionSchema>;
-export type Questions = z.infer<typeof QuestionsSchema>;
+/** count is the model's plan, known before the questions arrive; fixtures and fallbacks may leave it out. */
+export type Questions = Omit<z.infer<typeof QuestionsSchema>, 'count'> & { count?: number };
 
 export type Answer = { question: string; answer: string };
+
+/** /api/questions streams NDJSON: a snapshot with every question complete so far, then one with done: true. */
+export type QuestionsEvent = { data: Questions; done: boolean };
 
 /* ---------- Guide blocks ----------
    The model writes one JSON block per line (JSONL). Each line is validated on the server on its own,

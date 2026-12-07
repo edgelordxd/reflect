@@ -13,7 +13,10 @@ const routerKey = env.OPENROUTER_API_KEY?.trim()
 const openrouter = routerKey ? createOpenRouter({ apiKey: routerKey }) : null;
 
 const pick = (direct: string, routed: string) =>
-  env.ANTHROPIC_API_KEY || !openrouter ? anthropic(direct) : openrouter(routed);
+  env.ANTHROPIC_API_KEY || !openrouter
+    ? anthropic(direct)
+    : // No extended thinking: on OpenRouter it was on by default and cost ~10 s before the first word of a guide.
+      openrouter(routed, { reasoning: { enabled: false, effort: 'none' } });
 
 export const questionModel = () => pick(env.QUESTION_MODEL, env.OPENROUTER_QUESTION_MODEL);
 export const guideModel = () => pick(env.GUIDE_MODEL, env.OPENROUTER_GUIDE_MODEL);

@@ -12,6 +12,7 @@ export function QuestionsScreen({
   tints,
   deeper = false,
   data,
+  loading = false,
   error,
   onRetry,
   onBack,
@@ -23,6 +24,8 @@ export function QuestionsScreen({
   /** The follow-up round after a first guide. */
   deeper?: boolean;
   data: Questions | null;
+  /** More questions are still on their way: answering the last one shown waits for the next. */
+  loading?: boolean;
   error?: string;
   onRetry: () => void;
   onBack: () => void;
@@ -38,6 +41,15 @@ export function QuestionsScreen({
 
   const qs = data?.questions ?? [];
   const q = qs[i];
+  // Shown as "1 of 4" from the model's plan before all of them have arrived.
+  const total = loading ? Math.max(data?.count ?? 0, qs.length) : qs.length;
+  // Answered past the last question and the model wrote fewer than planned: write the guide.
+  const ended = useRef(false);
+  useEffect(() => {
+    if (ended.current || loading || !data || !qs.length || i < qs.length) return;
+    ended.current = true;
+    onDone(answers);
+  });
 
   function answer(text: string) {
     if (!q || !text.trim()) return;
@@ -48,7 +60,7 @@ export function QuestionsScreen({
     timer.current = setTimeout(() => {
       setPicked(null);
       setOwn('');
-      if (i + 1 >= qs.length) onDone(next);
+      if (i + 1 >= qs.length && !loading) onDone(next);
       else setI(i + 1);
     }, 220);
   }
@@ -63,9 +75,9 @@ export function QuestionsScreen({
         <p className="topbar-req" title={request}>
           {request}
         </p>
-        {qs.length > 0 && (
+        {total > 0 && (
           <span className="cap">
-            {i + 1} of {qs.length}
+            {Math.min(i + 1, total)} of {total}
           </span>
         )}
       </div>
@@ -109,9 +121,9 @@ export function QuestionsScreen({
               role="progressbar"
               aria-label="Questions"
               aria-valuemin={0}
-              aria-valuemax={qs.length}
+              aria-valuemax={total}
               aria-valuenow={i + 1}
-              style={{ '--p': (i + 1) / qs.length } as React.CSSProperties}
+              style={{ '--p': (i + 1) / total } as React.CSSProperties}
             >
               <i />
             </div>

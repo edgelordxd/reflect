@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Answer, Questions } from '@/lib/schema';
 import { fetchQuestions, OFFLINE_EVENT, OFFLINE_MESSAGE } from '@/lib/client';
 import { loadGuides, type SavedGuide } from '@/lib/store';
@@ -20,6 +20,8 @@ type Stage =
       name: 'questions';
       request: string;
       data: Questions | null;
+      /** More questions are still being written (the first ones already show). */
+      loading?: boolean;
       error?: string;
       /** Follow-up round after a first guide: its answers, and the guide to go back to. */
       deeper?: { prior: Answer[]; from: SavedGuide };
@@ -72,28 +74,52 @@ export function App() {
       removeEventListener(OFFLINE_EVENT, off);
     };
   }, []);
+  // Each ask is one flow; leaving it (home, back) makes its late answers stale, so they cannot reopen a screen.
+  const flow = useRef(0);
   async function ask(request: string) {
+    const id = ++flow.current;
+    const live = () => flow.current === id;
     if (stage.name === 'ask' || stage.name === 'unclear') {
       setTints(shuffleTints());
       setPending(true);
     } else setStage({ name: 'questions', request, data: null }); // retry from the questions screen
+    let opened = false;
     try {
-      const data = await fetchQuestions(request);
+      const data = await fetchQuestions(request, {
+        // The first question opens the screen while the model is still writing the rest.
+        onUpdate: (d) => {
+          if (!live() || d.unclear || !d.questions.length) return;
+          opened = true;
+          setPending(false);
+          setStage({ name: 'questions', request, data: d, loading: true });
+        },
+      });
+      if (!live()) return;
       // Not understood (e.g. "Bb"): ask what they meant instead of guessing a guide.
-      if (data.unclear) setStage({ name: 'unclear', request, suggestions: data.suggestions });
+      if (data.unclear && !opened) setStage({ name: 'unclear', request, suggestions: data.suggestions });
       // Nothing to clarify: go straight to writing.
-      else if (!data.questions.length) setStage({ name: 'guide', request, answers: [], key: Date.now() });
-      else setStage({ name: 'questions', request, data });
+      else if (!data.questions.length && !opened) setStage({ name: 'guide', request, answers: [], key: Date.now() });
+      else setStage({ name: 'questions', request, data, loading: false });
     } catch (e) {
+      if (!live()) return;
+      if (opened) {
+        // Some questions are already on screen: keep them and stop waiting for more.
+        setStage((s) => (s.name === 'questions' ? { ...s, loading: false } : s));
+        return;
+      }
       // Offline: the connection screen covers it, so stay where the person was and keep what they typed.
       if ((e as Error).message === OFFLINE_MESSAGE) return;
       setStage({ name: 'questions', request, data: null, error: (e as Error).message });
     } finally {
-      setPending(false);
+      if (live()) setPending(false);
     }
   }
 
-  const home = () => setStage({ name: 'ask' });
+  const home = () => {
+    flow.current++;
+    setPending(false);
+    setStage({ name: 'ask' });
+  };
 
   return (
     <>
@@ -135,6 +161,7 @@ export function App() {
             tints={stage.deeper ? tints.slice(5) : tints}
             deeper={!!stage.deeper}
             data={stage.data}
+            loading={stage.loading ?? false}
             error={stage.error}
             onRetry={() => ask(stage.request)}
             onBack={() => {
