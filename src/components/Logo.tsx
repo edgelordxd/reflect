@@ -34,16 +34,16 @@ export function Logo({ size = 48, busy = false }: { size?: number; busy?: boolea
       window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
       document.documentElement.dataset.motion === 'reduce';
     if (still) return;
-    // All four waves move together: one breath of the peaks (6 s) and a gentle sideways flow, the same pace always.
+    // All four waves move together: one breath of the peaks (4 s) and a gentle sideways flow, the same pace always.
     let raf = 0,
       last = performance.now(),
       phase = 0;
     const tick = (now: number) => {
       const dt = Math.min(now - last, 64) / 1000;
       last = now;
-      phase += (dt * (Math.PI * 2)) / 6;
-      const k = 1 + Math.sin(phase) * 0.22; // same peak height change for every line
-      const dx = Math.sin(phase * 0.5) * 5; // same slow sideways drift
+      phase += (dt * (Math.PI * 2)) / 4; // 4 s cycle
+      const k = 1 + Math.sin(phase) * 0.4; // same peak height change for every line
+      const dx = Math.sin(phase * 0.5) * 8; // same slow sideways drift
       WAVES.forEach((w, i) => paths.current[i]?.setAttribute('d', wave(w, dx, k)));
       raf = requestAnimationFrame(tick);
     };
