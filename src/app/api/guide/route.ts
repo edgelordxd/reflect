@@ -70,7 +70,12 @@ export async function POST(req: Request) {
       } catch (err) {
         console.error('guide failed', err);
         // Keep what already arrived: a guide cut off at section 4 is still useful.
-        send({ kind: 'error', message: blocks ? 'The guide stopped early.' : 'Could not write the guide. Try again.' });
+        send({
+          kind: 'error',
+          message: blocks ? 'The guide stopped early.' : 'Could not write the guide. Try again.',
+          // TEMP debug: provider error text (no request data, no keys).
+          debug: String((err as Error)?.message ?? err).slice(0, 300),
+        } as GuideEvent);
       }
       controller.close();
     },
