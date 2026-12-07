@@ -7,6 +7,7 @@ import { AskScreen } from './AskScreen';
 import { QuestionsScreen } from './QuestionsScreen';
 import { GuideScreen } from './GuideScreen';
 import { setTint, shuffleTints, type Tint } from '@/lib/tint';
+import { watchTextHalos } from '@/lib/text-halos';
 
 type Stage =
   | { name: 'ask' }
@@ -28,6 +29,7 @@ export function App() {
     const v = new URLSearchParams(location.search).get('blur');
     if (v) document.documentElement.dataset.blur = v;
   }, []);
+  useEffect(() => watchTextHalos(), []);
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [stage.name]);

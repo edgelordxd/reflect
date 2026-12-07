@@ -76,16 +76,16 @@ html[data-tint='magenta'] {
 /* Readable text: the background right behind each text block is blurred (and lifted a little), fading out at the edges,
    while the rest of the background stays sharp. Strength variants for review: ?blur=a|b|c (html[data-blur]). */
 :root {
-  --rb-blur: 24px;
-  --rb-lift: 38%;
+  --rb-blur: 16px;
+  --rb-lift: 26%;
 }
 :root[data-blur='a'] {
-  --rb-blur: 12px;
-  --rb-lift: 20%;
+  --rb-blur: 10px;
+  --rb-lift: 14%;
 }
 :root[data-blur='c'] {
-  --rb-blur: 40px;
-  --rb-lift: 58%;
+  --rb-blur: 28px;
+  --rb-lift: 42%;
 }
 /* One blur per text block: each .rb element gets its own halo, sized to its text. */
 .rb {
@@ -97,7 +97,11 @@ html[data-tint='magenta'] {
 .rb::before {
   content: '';
   position: absolute;
-  inset: -14px -18px;
+  /* From the first to the last letter of the longest line (--rb-x/--rb-w from text-halos.ts), plus the fade. */
+  top: -14px;
+  bottom: -14px;
+  left: calc(var(--rb-x, 0px) - 18px);
+  width: calc(var(--rb-w, 100%) + 36px);
   z-index: -1;
   pointer-events: none;
   background: color-mix(in srgb, white var(--rb-lift), transparent);
