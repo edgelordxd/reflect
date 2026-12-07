@@ -2,6 +2,7 @@
 import { useEffect, useId, useState } from 'react';
 import type { BlockOf } from '@/lib/schema';
 import { Icon } from '../Icon';
+import { linearChain } from '@/lib/flow';
 
 /** Resolves a CSS colour expression (tokens use var() and color-mix) to rgb() for Mermaid's theme. */
 function cssColor(expr: string) {
@@ -35,15 +36,18 @@ function loadMermaid() {
       securityLevel: 'strict',
       theme: 'base',
       fontFamily: getComputedStyle(document.body).fontFamily,
-      flowchart: { curve: 'basis', padding: 12, nodeSpacing: 28, rankSpacing: 36, useMaxWidth: true },
+      flowchart: { curve: 'basis', padding: 14, nodeSpacing: 28, rankSpacing: 40, useMaxWidth: true },
+      // App look: white frosted nodes (opacity and corners come from .diagram in app.css), ink text, soft grey lines.
       themeVariables: {
         fontSize: '15px',
-        primaryColor: cssColor('var(--t100)'),
-        primaryBorderColor: cssColor('var(--t400)'),
+        primaryColor: '#ffffff',
+        primaryBorderColor: '#ffffff',
         primaryTextColor: cssColor('var(--ink)'),
-        lineColor: cssColor('var(--t500)'),
-        edgeLabelBackground: '#ffffff',
+        secondaryColor: '#ffffff',
         tertiaryColor: '#ffffff',
+        lineColor: cssColor('var(--muted)'),
+        edgeLabelBackground: '#ffffff',
+        clusterBkg: '#ffffff',
       },
     });
     return m;
@@ -57,6 +61,32 @@ function tidy(src: string) {
 }
 
 export function Diagram({ b }: { b: BlockOf<'diagram'> }) {
+  const chain = linearChain(b.mermaid);
+  return chain ? <Flow b={b} chain={chain} /> : <MermaidDiagram b={b} />;
+}
+
+/** A straight chain of steps: drawn with the app's own numbered steps instead of a column of boxes. */
+function Flow({ b, chain }: { b: BlockOf<'diagram'>; chain: string[] }) {
+  return (
+    <figure className="panel vis">
+      <figcaption className="vis-head">
+        <Icon name="tree-structure" size={18} />
+        {b.title}
+      </figcaption>
+      <ol className="steps flow">
+        {chain.map((label, i) => (
+          <li key={i} className="step">
+            <span className="step-n">{i + 1}</span>
+            <b className="step-title">{label}</b>
+          </li>
+        ))}
+      </ol>
+      {b.caption && <p className="vis-cap">{b.caption}</p>}
+    </figure>
+  );
+}
+
+function MermaidDiagram({ b }: { b: BlockOf<'diagram'> }) {
   const id = 'd' + useId().replace(/[^a-z0-9]/gi, '');
   const [svg, setSvg] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -65,7 +95,9 @@ export function Diagram({ b }: { b: BlockOf<'diagram'> }) {
     let alive = true;
     (async () => {
       const m = await loadMermaid();
-      for (const src of [b.mermaid, tidy(b.mermaid)]) {
+      // Decisions as pills instead of big diamonds: same meaning (the label ends in "?"), far more compact on a phone.
+      const pills = b.mermaid.replace(/\b([A-Za-z0-9_]+)\{([^{}]*)\}/g, '$1([$2])');
+      for (const src of [pills, tidy(pills), b.mermaid]) {
         try {
           const { svg } = await m.render(id + Math.random().toString(36).slice(2, 6), src);
           if (alive) setSvg(svg);
@@ -93,7 +125,7 @@ export function Diagram({ b }: { b: BlockOf<'diagram'> }) {
       {svg ? (
         <div className="diagram m-fade" dangerouslySetInnerHTML={{ __html: svg }} />
       ) : (
-        <div className="m-skel" style={{ height: 220 }} />
+        <div className="skel-card" style={{ height: 220 }} aria-hidden="true" />
       )}
       <p className="vis-cap">{b.caption}</p>
     </figure>

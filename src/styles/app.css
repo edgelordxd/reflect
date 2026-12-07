@@ -1209,3 +1209,35 @@ html[data-intro] .ask > :not(.intro) {
     display: none;
   }
 }
+
+/* Diagrams in the app's material: frosted white nodes with round corners, soft lines, no hard borders. */
+.diagram svg .node :is(rect, polygon, circle, ellipse, path.basic) {
+  fill: #fff !important;
+  fill-opacity: 0.9 !important;
+  stroke: rgb(255 255 255 / 0.95) !important;
+  stroke-width: 1px !important;
+  filter: drop-shadow(0 2px 6px rgb(40 40 90 / 0.08));
+}
+.diagram svg .node rect {
+  rx: 14px;
+  ry: 14px;
+}
+.diagram svg .nodeLabel,
+.diagram svg .edgeLabel {
+  font-weight: 500;
+}
+.diagram svg .edgeLabel,
+.diagram svg .edgeLabel rect,
+.diagram svg .labelBkg {
+  background: transparent !important;
+  fill: transparent !important;
+  color: var(--muted);
+}
+.diagram svg .flowchart-link {
+  stroke-width: 1.5px;
+}
+/* A straight chain drawn as steps: titles only, tighter rows. */
+.steps.flow .step-title {
+  font-weight: 500;
+  padding-top: 5px;
+}
