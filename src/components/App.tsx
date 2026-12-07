@@ -62,9 +62,10 @@ export function App() {
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [stage.name]);
-  // Home and the guide keep the mixed home colours (user, 2026-12-07); only questions are tinted, by QuestionsScreen.
+  // Home and the guide keep the mixed home colours (user, 2026-12-07); questions and About you are tinted by their screens.
   useEffect(() => {
-    if (stage.name !== 'questions') setTint(null);
+    // Questions and About you set their own step colours; parent effects run after the child's, so skip them here.
+    if (stage.name !== 'questions' && stage.name !== 'profile') setTint(null);
   }, [stage.name]);
 
   // The home screen stays while the questions are being prepared (spinner in the send button); the questions screen
