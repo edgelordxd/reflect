@@ -21,6 +21,7 @@ export function Composer({
   labelledBy,
   sendLabel,
   maxLength = 300,
+  busy = false,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -32,6 +33,8 @@ export function Composer({
   labelledBy?: string;
   sendLabel: string;
   maxLength?: number;
+  /** Waiting for the answer: a spinner replaces the arrow, the input is read-only. */
+  busy?: boolean;
 }) {
   const field = useRef<HTMLTextAreaElement>(null);
   const grow = (el: HTMLTextAreaElement) => {
@@ -73,7 +76,7 @@ export function Composer({
     };
   }, []);
 
-  const send = () => value.trim() && onSubmit();
+  const send = () => !busy && value.trim() && onSubmit();
   return (
     <form
       className="ask-bar m-enter"
@@ -93,6 +96,7 @@ export function Composer({
           maxLength={maxLength}
           rows={1}
           placeholder={placeholder}
+          readOnly={busy}
           onChange={(e) => {
             onChange(e.target.value);
             grow(e.target);
@@ -104,9 +108,19 @@ export function Composer({
             }
           }}
         />
-        <button className="ask-send" aria-label={sendLabel} disabled={!value.trim()}>
-          <Icon name="arrow-right-bold" size={24} />
+        <button
+          className={`ask-send${busy ? ' busy' : ''}`}
+          aria-label={busy ? 'Preparing questions' : sendLabel}
+          aria-busy={busy}
+          disabled={busy || !value.trim()}
+        >
+          {busy ? <span className="spin" aria-hidden="true" /> : <Icon name="arrow-right-bold" size={24} />}
         </button>
+        {busy && (
+          <span className="sr-only" role="status">
+            Preparing your questions
+          </span>
+        )}
       </div>
     </form>
   );

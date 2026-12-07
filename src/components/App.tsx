@@ -22,7 +22,7 @@ export function App() {
   const [tints, setTints] = useState<Tint[]>([]);
 
   useEffect(() => {
-    setSaved(loadGuides());
+    setSaved(loadGuides()); // eslint-disable-line react-hooks/set-state-in-effect -- localStorage exists only in the browser
   }, [stage.name]);
   // Review switch for the text blur strength: ?blur=a|b|c|off (default b, see .rb in app.css).
   useEffect(() => {
@@ -38,16 +38,23 @@ export function App() {
     if (stage.name !== 'questions') setTint(null);
   }, [stage.name]);
 
+  // The home screen stays while the questions are being prepared (spinner in the send button); the questions screen
+  // opens only once they are ready. A failure opens it with the error and a retry.
+  const [pending, setPending] = useState(false);
   async function ask(request: string) {
-    setTints(shuffleTints());
-    setStage({ name: 'questions', request, data: null });
+    if (stage.name === 'ask') {
+      setTints(shuffleTints());
+      setPending(true);
+    } else setStage({ name: 'questions', request, data: null }); // retry from the questions screen
     try {
       const data = await fetchQuestions(request);
       // Nothing to clarify: go straight to writing.
-      if (!data.questions.length) return setStage({ name: 'guide', request, answers: [], key: Date.now() });
-      setStage((s) => (s.name === 'questions' && s.request === request ? { ...s, data } : s));
+      if (!data.questions.length) setStage({ name: 'guide', request, answers: [], key: Date.now() });
+      else setStage({ name: 'questions', request, data });
     } catch (e) {
-      setStage((s) => (s.name === 'questions' ? { ...s, error: (e as Error).message } : s));
+      setStage({ name: 'questions', request, data: null, error: (e as Error).message });
+    } finally {
+      setPending(false);
     }
   }
 
@@ -58,6 +65,7 @@ export function App() {
       return (
         <AskScreen
           onAsk={ask}
+          busy={pending}
           saved={saved}
           onOpen={(g) => {
             setTints(shuffleTints());

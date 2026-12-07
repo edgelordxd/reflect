@@ -9,11 +9,14 @@ import { Composer } from './Composer';
 
 export function AskScreen({
   onAsk,
+  busy = false,
   saved,
   onOpen,
   onChange,
 }: {
   onAsk: (r: string) => void;
+  /** Questions are being prepared: the send button shows a spinner and the input waits. */
+  busy?: boolean;
   saved: SavedGuide[];
   onOpen: (g: SavedGuide) => void;
   onChange: () => void;
@@ -35,7 +38,7 @@ export function AskScreen({
       console.error('[intro] could not save the seen flag', err);
     }
   }, []);
-  const go = () => text.trim() && onAsk(text.trim());
+  const go = () => !busy && text.trim() && onAsk(text.trim());
 
   return (
     <main className="wrap ask">
@@ -93,6 +96,7 @@ export function AskScreen({
         labelledBy="ask-title"
         placeholder="e.g. change a flat tire"
         sendLabel="Continue"
+        busy={busy}
       />
     </main>
   );
