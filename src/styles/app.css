@@ -39,8 +39,8 @@ p {
 }
 
 /* ---------- Ask ---------- */
-/* The home screen is a fixed shell sized to the visible viewport (--vvh/--vvt come from AskScreen): the page never
-   scrolls when the keyboard opens, and the shell eases back down when it closes. */
+/* The home screen is a fixed shell: the page never scrolls when the keyboard opens (no background jump).
+   Only the bottom bar moves for the keyboard, see AskScreen. */
 html.ask-lock,
 html.ask-lock body {
   overflow: hidden;
@@ -48,9 +48,7 @@ html.ask-lock body {
 }
 .ask {
   position: fixed;
-  inset: 0 0 auto;
-  height: var(--vvh, 100dvh);
-  transform: translateY(var(--vvt, 0px));
+  inset: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   display: flex;
@@ -58,17 +56,13 @@ html.ask-lock body {
   gap: 20px;
   padding-top: calc(12px + env(safe-area-inset-top, 0px)); /* header sits in the top-left corner */
   padding-bottom: 0;
+  transform: translateY(calc(-1 * var(--lift, 0px))); /* keyboard lift, set by AskScreen */
+  transition: transform var(--dur-screen) var(--ease-out);
 }
-.ask.kb-ease {
-  transition:
-    height var(--dur-screen) var(--ease-out),
-    transform var(--dur-screen) var(--ease-out);
-}
-/* The background stays put while the browser pans for the keyboard, and keeps its height (no colour jump). */
+/* The background keeps its height when the keyboard shrinks the page (no colour jump). */
 .liquid-bg {
   bottom: auto;
   height: 100lvh;
-  transform: translateY(var(--vvt, 0px));
 }
 /* Main part of the screen: the question and what happens next, centred in the free space. */
 .ask-hero {
@@ -101,9 +95,16 @@ html.ask-lock body {
   z-index: 2;
   padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
 }
-/* With the keyboard open the home-indicator inset is hidden behind it: keep a plain 12px gap above the keyboard. */
-.kb-open .ask-bar {
-  padding-bottom: 12px;
+.ask-bar[data-debug]::before {
+  content: attr(data-debug);
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  font:
+    12px/1.3 ui-monospace,
+    monospace;
+  background: #fff;
+  padding: 2px 6px;
 }
 .ask-bar textarea {
   flex: 1;

@@ -31,32 +31,42 @@ export function AskScreen({
     if (document.documentElement.dataset.intro === '1') setIntro(true); // eslint-disable-line react-hooks/set-state-in-effect -- reads a flag only the browser has
   }, []);
   const shell = useRef<HTMLElement>(null);
-  // Keyboard: the screen follows the visible part of the page (visualViewport), so the input sits 12px above the
-  // keyboard, the page itself never scrolls (no background jump) and, when the keyboard closes, the screen eases down.
+  // Keyboard: the page itself never scrolls (html.ask-lock). The screen slides up with a GPU transform, so that
+  // the input always ends 12px above the top edge of the keyboard and the question stays visible above it. The lift is measured from where the input really
+  // is, so it works whether the browser shrinks the page (Android) or pans it (iOS), and it eases down on close.
   useEffect(() => {
     const vv = window.visualViewport;
-    const el = shell.current;
-    if (!vv || !el) return;
-    const body = document.body;
+    const screen = shell.current;
+    if (!vv || !screen) return;
     document.documentElement.classList.add('ask-lock');
-    let prev = vv.height;
+    const debug = new URLSearchParams(location.search).get('kb') === 'debug';
+    let raf = 0;
+    const measure = () => {
+      const input = field.current;
+      if (!input) return;
+      const visibleBottom = vv.offsetTop + vv.height;
+      const now = new DOMMatrix(getComputedStyle(screen).transform).m42; // current (possibly mid-transition) shift
+      const natural = input.getBoundingClientRect().bottom - now; // where the input ends without any lift
+      const lift = Math.max(0, Math.round(natural + 12 - visibleBottom));
+      screen.style.setProperty('--lift', `${lift}px`);
+      if (debug)
+        input.form?.setAttribute(
+          'data-debug',
+          `ih ${innerHeight} vvh ${Math.round(vv.height)} vvt ${Math.round(vv.offsetTop)} sy ${Math.round(scrollY)} in ${Math.round(natural)} lift ${lift}`,
+        );
+    };
     const update = () => {
-      el.classList.toggle('kb-ease', vv.height > prev + 1); // ease only when growing; opening must keep up with the keyboard
-      prev = vv.height;
-      body.style.setProperty('--vvh', `${vv.height}px`);
-      body.style.setProperty('--vvt', `${vv.offsetTop}px`);
-      body.classList.toggle('kb-open', window.innerHeight - vv.height > 120);
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(measure);
     };
     update();
     vv.addEventListener('resize', update);
     vv.addEventListener('scroll', update);
     return () => {
+      cancelAnimationFrame(raf);
       vv.removeEventListener('resize', update);
       vv.removeEventListener('scroll', update);
       document.documentElement.classList.remove('ask-lock');
-      body.style.removeProperty('--vvh');
-      body.style.removeProperty('--vvt');
-      body.classList.remove('kb-open');
     };
   }, []);
   const introDone = useCallback(() => {
