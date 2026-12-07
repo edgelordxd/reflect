@@ -32,8 +32,7 @@ export function AskScreen({
   }, []);
   const shell = useRef<HTMLElement>(null);
   // Keyboard: the page itself never scrolls (html.ask-lock). The screen slides up with a GPU transform, so that
-  // the input always ends 12px above the top edge of the keyboard and the question stays visible above it. The lift is measured from where the input really
-  // is, so it works whether the browser shrinks the page (Android) or pans it (iOS), and it eases down on close.
+  // the input ends 12px above the keyboard; the lift eases back down on close.
   useEffect(() => {
     const vv = window.visualViewport;
     const screen = shell.current;
@@ -42,17 +41,22 @@ export function AskScreen({
     const debug = new URLSearchParams(location.search).get('kb') === 'debug';
     let raf = 0;
     const measure = () => {
-      const input = field.current;
-      if (!input) return;
-      const visibleBottom = vv.offsetTop + vv.height;
-      const now = new DOMMatrix(getComputedStyle(screen).transform).m42; // current (possibly mid-transition) shift
-      const natural = input.getBoundingClientRect().bottom - now; // where the input ends without any lift
-      const lift = Math.max(0, Math.round(natural + 12 - visibleBottom));
+      const form = field.current?.form;
+      if (!form) return;
+      // iOS may scroll the locked page to reveal the input; undo it so only our lift moves things.
+      if (scrollY !== 0) scrollTo(0, 0);
+      // An overlay keyboard (iOS) is detected when the visible height is smaller than the page. iOS itself already
+      // shifts the whole page so the focused input sits right on the keyboard, and that shift is invisible to JS
+      // (seen on a real iPhone: ih 658, vvh 376, vvt 0, sy 0). So we only add the 12px gap on top of it.
+      // Browsers that shrink the page instead (Android, interactive-widget=resizes-content) need no lift at all.
+      const pad = parseFloat(getComputedStyle(form).paddingBottom) || 0;
+      const hidden = innerHeight - (vv.offsetTop + vv.height);
+      const lift = hidden > 80 ? 12 : 0;
       screen.style.setProperty('--lift', `${lift}px`);
       if (debug)
-        input.form?.setAttribute(
+        form.setAttribute(
           'data-debug',
-          `ih ${innerHeight} vvh ${Math.round(vv.height)} vvt ${Math.round(vv.offsetTop)} sy ${Math.round(scrollY)} in ${Math.round(natural)} lift ${lift}`,
+          `ih ${innerHeight} vvh ${Math.round(vv.height)} vvt ${Math.round(vv.offsetTop)} sy ${Math.round(scrollY)} pad ${pad} lift ${lift}`,
         );
     };
     const update = () => {
