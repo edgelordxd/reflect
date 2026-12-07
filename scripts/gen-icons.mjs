@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const names = [
   'sparkle',
   'arrow-right',
+  'arrow-up',
   'arrow-left',
   'arrow-clockwise',
   'warning',

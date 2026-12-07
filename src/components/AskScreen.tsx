@@ -19,6 +19,12 @@ export function AskScreen({
 }) {
   const [text, setText] = useState('');
   const hdr = useRef<HTMLElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+  // The input starts as one line and grows with the text, up to the CSS max-height.
+  const grow = (el: HTMLTextAreaElement) => {
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight + 2}px`;
+  };
   // html[data-intro] is set before paint by the layout script on the first visit.
   const [intro, setIntro] = useState(false);
   useEffect(() => {
@@ -44,8 +50,13 @@ export function AskScreen({
       </header>
       {intro && <Intro onDone={introDone} />}
 
+      <section className="ask-hero m-enter" style={{ '--i': 1 } as React.CSSProperties}>
+        <h2 id="ask-title">What do you want to learn?</h2>
+        <p className="cap">In your own words. Up to 3 quick questions, then a guide written for you.</p>
+      </section>
+
       {saved.length > 0 && (
-        <section className="m-enter" style={{ '--i': 1 } as React.CSSProperties}>
+        <section className="m-enter" style={{ '--i': 2 } as React.CSSProperties}>
           <h2 className="sec-h small">Your guides</h2>
           <div className="glist">
             {saved.map((g) => {
@@ -77,25 +88,27 @@ export function AskScreen({
           </div>
         </section>
       )}
-      {/* The composer sits at the bottom of the screen, where the thumb reaches it. */}
+      {/* Only the input and the button sit at the bottom, where the thumb reaches them. */}
       <form
-        className="panel ask-card m-enter"
-        style={{ '--i': 2 } as React.CSSProperties}
+        className="ask-bar m-enter"
+        style={{ '--i': 3 } as React.CSSProperties}
         onSubmit={(e) => {
           e.preventDefault();
           go();
         }}
       >
-        <label htmlFor="req" className="ask-label">
-          What do you want to learn?
-        </label>
         <textarea
-          id="req"
+          ref={field}
+          className="glass-strong"
+          aria-labelledby="ask-title"
           value={text}
           maxLength={300}
-          rows={3}
-          placeholder="In your own words, e.g. “change a flat tire, I’m on the side of the road”"
-          onChange={(e) => setText(e.target.value)}
+          rows={1}
+          placeholder="e.g. change a flat tire"
+          onChange={(e) => {
+            setText(e.target.value);
+            grow(e.target);
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault();
@@ -103,12 +116,9 @@ export function AskScreen({
             }
           }}
         />
-        <div className="ask-foot">
-          <span className="cap">Up to 3 quick questions, then your guide</span>
-          <button className="btn has-ic" disabled={!text.trim()}>
-            Continue <Icon name="arrow-right" />
-          </button>
-        </div>
+        <button className="ask-send" aria-label="Continue" disabled={!text.trim()}>
+          <Icon name="arrow-up" size={24} />
+        </button>
       </form>
     </main>
   );

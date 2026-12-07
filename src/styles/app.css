@@ -47,43 +47,78 @@ p {
   padding-top: calc(12px + env(safe-area-inset-top, 0px)); /* header sits in the top-left corner */
   padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
 }
-/* Composer at the bottom, in thumb reach; stays pinned while the saved list scrolls. */
-.ask-card {
+/* Main part of the screen: the question and what happens next, centred in the free space. */
+.ask-hero {
+  margin-block: auto;
   display: grid;
-  gap: 12px;
-  padding: 18px;
-  margin-top: auto;
+  gap: 8px;
+  padding-inline: 4px;
+}
+.ask-hero h2 {
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(28px, 8vw, 34px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.ask-hero .cap {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+/* Bottom bar: only a Liquid Glass input and a round button, pinned in thumb reach. */
+.ask-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
   position: sticky;
   bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   z-index: 2;
 }
-.ask-label {
-  font-weight: 600;
-  font-size: 20px;
-  letter-spacing: -0.01em;
-}
-.ask-card textarea {
-  width: 100%;
+.ask-bar textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  max-height: 160px;
   resize: none;
-  padding: 12px 14px;
-  border-radius: var(--r-ctl);
+  padding: 13px 18px;
+  border-radius: 26px;
   font: 400 17px/1.45 var(--font);
   color: var(--ink);
+  overflow-y: auto;
 }
-.ask-card textarea::placeholder {
-  color: color-mix(in srgb, var(--muted) 75%, transparent);
+.ask-bar textarea::placeholder {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: color-mix(in srgb, var(--muted) 80%, transparent);
 }
-.ask-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
+.ask-send {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--on-accent, #fff);
+  box-shadow: var(--glass-hi), var(--glass-shadow);
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    opacity var(--dur-quick);
 }
-@media (max-width: 420px) {
-  .ask-foot .btn {
-    width: 100%;
-  }
+.ask-send:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.ask-send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ask-send:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 .chips {
   display: flex;
