@@ -12,7 +12,19 @@ const STATUS = ['Reading your answers', 'Choosing what to explain with pictures'
 
 type Phase = 'loading' | 'streaming' | 'done' | 'error';
 
-export function GuideScreen({ request, answers, saved, onHome, onRefine }: { request: string; answers: Answer[]; saved?: SavedGuide; onHome: () => void; onRefine: (note: string) => void }) {
+export function GuideScreen({
+  request,
+  answers,
+  saved,
+  onHome,
+  onRefine,
+}: {
+  request: string;
+  answers: Answer[];
+  saved?: SavedGuide;
+  onHome: () => void;
+  onRefine: (note: string) => void;
+}) {
   const [blocks, setBlocks] = useState<Block[]>(saved?.blocks ?? []);
   const [phase, setPhase] = useState<Phase>(saved ? 'done' : 'loading');
   const [error, setError] = useState('');
@@ -20,13 +32,18 @@ export function GuideScreen({ request, answers, saved, onHome, onRefine }: { req
   const [run, setRun] = useState(0);
   const id = useRef(saved?.id ?? crypto.randomUUID());
 
+  // A fresh stream starts from empty blocks and 'loading': the initial state, or retry() below resets it.
+  const retry = () => {
+    setBlocks([]);
+    setPhase('loading');
+    setError('');
+    setRun((r) => r + 1);
+  };
+
   useEffect(() => {
     if (saved && run === 0) return;
     const ctrl = new AbortController();
     const got: Block[] = [];
-    setBlocks([]);
-    setPhase('loading');
-    setError('');
     streamGuide(
       request,
       answers,
@@ -62,7 +79,9 @@ export function GuideScreen({ request, answers, saved, onHome, onRefine }: { req
   const meta = blocks.find((b): b is BlockOf<'meta'> => b.type === 'meta');
   const body = blocks.filter((b) => b.type !== 'meta');
   const headings = body.filter((b) => b.type === 'heading').map((b) => (b as BlockOf<'heading'>).text);
-  const forYou = meta?.forYou.length ? meta.forYou : answers.filter((a) => a.question !== 'Change to the previous version').map((a) => a.answer);
+  const forYou = meta?.forYou.length
+    ? meta.forYou
+    : answers.filter((a) => a.question !== 'Change to the previous version').map((a) => a.answer);
   const writing = phase === 'loading' || phase === 'streaming';
 
   return (
@@ -72,7 +91,9 @@ export function GuideScreen({ request, answers, saved, onHome, onRefine }: { req
         <button className="navbtn" aria-label="New guide" onClick={onHome}>
           <Icon name="arrow-left" size={22} />
         </button>
-        <p className="topbar-req" title={request}>{request}</p>
+        <p className="topbar-req" title={request}>
+          {request}
+        </p>
       </div>
 
       <header className="g-head m-enter">
@@ -83,7 +104,9 @@ export function GuideScreen({ request, answers, saved, onHome, onRefine }: { req
             </span>
             <div className="chips">
               {forYou.map((f, i) => (
-                <span key={i} className="chip static">{f}</span>
+                <span key={i} className="chip static">
+                  {f}
+                </span>
               ))}
             </div>
           </div>
@@ -126,7 +149,9 @@ export function GuideScreen({ request, answers, saved, onHome, onRefine }: { req
               </>
             ) : (
               <>
-                <b key={status} className="m-fade">{STATUS[status]}…</b>
+                <b key={status} className="m-fade">
+                  {STATUS[status]}…
+                </b>
                 <span className="cap">Usually 20–40 seconds. Sections appear as they are written.</span>
               </>
             )}
@@ -148,9 +173,11 @@ export function GuideScreen({ request, answers, saved, onHome, onRefine }: { req
           <Icon name="warning" size={22} />
           <div>
             <b>{error}</b>
-            <p className="cap">{blocks.length ? 'What arrived is kept above.' : 'Your answers are kept, so retrying takes one tap.'}</p>
+            <p className="cap">
+              {blocks.length ? 'What arrived is kept above.' : 'Your answers are kept, so retrying takes one tap.'}
+            </p>
           </div>
-          <button className="btn" onClick={() => setRun((r) => r + 1)}>
+          <button className="btn" onClick={retry}>
             <Icon name="arrow-clockwise" /> Try again
           </button>
         </div>
@@ -166,13 +193,19 @@ export function GuideScreen({ request, answers, saved, onHome, onRefine }: { req
             </div>
           </div>
           <div className="row">
-            <button className="btn sec" onClick={() => onRefine('Make it simpler and shorter, fewer terms')}>Simpler</button>
-            <button className="btn sec" onClick={() => onRefine('Go deeper, more detail and numbers')}>More detail</button>
+            <button className="btn sec" onClick={() => onRefine('Make it simpler and shorter, fewer terms')}>
+              Simpler
+            </button>
+            <button className="btn sec" onClick={() => onRefine('Go deeper, more detail and numbers')}>
+              More detail
+            </button>
             <button className="btn sec has-ic" onClick={onHome}>
               <Icon name="pencil-simple" /> New guide
             </button>
           </div>
-          <p className="cap disclaimer">Written by AI from your answers. For anything risky, double-check with a professional.</p>
+          <p className="cap disclaimer">
+            Written by AI from your answers. For anything risky, double-check with a professional.
+          </p>
         </section>
       )}
     </main>

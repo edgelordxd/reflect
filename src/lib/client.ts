@@ -13,7 +13,12 @@ export async function fetchQuestions(request: string, signal?: AbortSignal): Pro
 }
 
 /** Reads the guide as NDJSON events and hands each one over as soon as its line is complete. */
-export async function streamGuide(request: string, answers: Answer[], onEvent: (e: GuideEvent) => void, signal?: AbortSignal) {
+export async function streamGuide(
+  request: string,
+  answers: Answer[],
+  onEvent: (e: GuideEvent) => void,
+  signal?: AbortSignal,
+) {
   const res = await fetch('/api/guide', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

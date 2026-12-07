@@ -7,8 +7,12 @@ describe('block parser', () => {
   it('keeps valid blocks across chunk borders and skips broken lines', () => {
     const got: Block[] = [];
     const skipped: string[] = [];
-    const p = createBlockParser((b) => got.push(b), (_, why) => skipped.push(why));
-    const text = '```json\n{"type":"heading","text":"A"}\n{"type":"text","md": broken}\nSure, here it is\n{"type":"text","md":"ok"},\n{"type":"chart","title":"x"}\n{"type":"heading","text":"B"}';
+    const p = createBlockParser(
+      (b) => got.push(b),
+      (_, why) => skipped.push(why),
+    );
+    const text =
+      '```json\n{"type":"heading","text":"A"}\n{"type":"text","md": broken}\nSure, here it is\n{"type":"text","md":"ok"},\n{"type":"chart","title":"x"}\n{"type":"heading","text":"B"}';
     for (let i = 0; i < text.length; i += 7) p.push(text.slice(i, i + 7));
     p.end();
     expect(got.map((b) => b.type)).toEqual(['heading', 'text', 'heading']);

@@ -49,7 +49,10 @@ export const BlockSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('checklist'),
     title: text,
-    items: z.array(z.object({ label: text, note: z.string().optional() })).min(1).max(14),
+    items: z
+      .array(z.object({ label: text, note: z.string().optional() }))
+      .min(1)
+      .max(14),
   }),
   z.object({
     type: z.literal('steps'),
@@ -78,7 +81,10 @@ export const BlockSchema = z.discriminatedUnion('type', [
     title: text,
     kind: z.enum(['bar', 'line']),
     unit: z.string(),
-    points: z.array(z.object({ label: text, value: z.number() })).min(2).max(16),
+    points: z
+      .array(z.object({ label: text, value: z.number() }))
+      .min(2)
+      .max(16),
     caption: text,
   }),
   z.object({

@@ -10,11 +10,13 @@ export const maxDuration = 180;
 
 function readAnswers(raw: unknown): Answer[] {
   if (!Array.isArray(raw)) return [];
-  return raw.slice(0, 3).flatMap((a) =>
-    typeof a?.question === 'string' && typeof a?.answer === 'string'
-      ? [{ question: a.question.slice(0, MAX_ANSWER), answer: a.answer.slice(0, MAX_ANSWER) }]
-      : [],
-  );
+  return raw
+    .slice(0, 3)
+    .flatMap((a) =>
+      typeof a?.question === 'string' && typeof a?.answer === 'string'
+        ? [{ question: a.question.slice(0, MAX_ANSWER), answer: a.answer.slice(0, MAX_ANSWER) }]
+        : [],
+    );
 }
 
 /** Mock: the fixture text, cut into chunks with small delays, so the UI sees a real stream. */

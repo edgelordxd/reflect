@@ -4,7 +4,8 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'reflect',
     short_name: 'reflect',
-    description: 'Say what you want to learn, answer up to three quick questions, get a guide written for your situation.',
+    description:
+      'Say what you want to learn, answer up to three quick questions, get a guide written for your situation.',
     start_url: '/',
     display: 'standalone',
     background_color: '#eef0fb',

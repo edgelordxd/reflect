@@ -13,7 +13,17 @@ function cssColor(expr: string) {
   // color-mix() resolves to "color(srgb r g b)", which Mermaid cannot read: turn it into hex.
   const m = c.match(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/);
   if (!m) return c;
-  return '#' + m.slice(1, 4).map((v) => Math.round(+v * 255).toString(16).padStart(2, '0')).join('');
+  return (
+    '#' +
+    m
+      .slice(1, 4)
+      .map((v) =>
+        Math.round(+v * 255)
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')
+  );
 }
 
 let ready: Promise<typeof import('mermaid').default> | null = null;
@@ -80,7 +90,11 @@ export function Diagram({ b }: { b: BlockOf<'diagram'> }) {
         <Icon name="tree-structure" size={18} />
         {b.title}
       </figcaption>
-      {svg ? <div className="diagram m-fade" dangerouslySetInnerHTML={{ __html: svg }} /> : <div className="m-skel" style={{ height: 220 }} />}
+      {svg ? (
+        <div className="diagram m-fade" dangerouslySetInnerHTML={{ __html: svg }} />
+      ) : (
+        <div className="m-skel" style={{ height: 220 }} />
+      )}
       <p className="vis-cap">{b.caption}</p>
     </figure>
   );

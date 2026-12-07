@@ -1,7 +1,8 @@
 import type { BlockOf } from '@/lib/schema';
 import { Icon } from '../Icon';
 
-const fmt = (v: number) => (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : String(Math.round(v * 100) / 100));
+const fmt = (v: number) =>
+  Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : String(Math.round(v * 100) / 100);
 
 /** Horizontal bars: long labels stay readable on a 390px phone. */
 function Bars({ b }: { b: BlockOf<'chart'> }) {
@@ -25,16 +26,24 @@ function Bars({ b }: { b: BlockOf<'chart'> }) {
 }
 
 function Line({ b }: { b: BlockOf<'chart'> }) {
-  const W = 320, H = 160, P = { l: 8, r: 8, t: 16, b: 28 };
+  const W = 320,
+    H = 160,
+    P = { l: 8, r: 8, t: 16, b: 28 };
   const vals = b.points.map((p) => p.value);
-  const min = Math.min(...vals, 0), max = Math.max(...vals) || 1;
+  const min = Math.min(...vals, 0),
+    max = Math.max(...vals) || 1;
   const x = (i: number) => P.l + (i * (W - P.l - P.r)) / (b.points.length - 1);
   const y = (v: number) => P.t + (1 - (v - min) / (max - min || 1)) * (H - P.t - P.b);
   const d = b.points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ');
   const area = `${d} L${x(b.points.length - 1)},${H - P.b} L${x(0)},${H - P.b} Z`;
   const every = Math.ceil(b.points.length / 6); // at most ~6 x labels on a phone
   return (
-    <svg className="line" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${b.title}: ${b.points.map((p) => `${p.label} ${p.value} ${b.unit}`).join(', ')}`}>
+    <svg
+      className="line"
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label={`${b.title}: ${b.points.map((p) => `${p.label} ${p.value} ${b.unit}`).join(', ')}`}
+    >
       <defs>
         <linearGradient id="lg" x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" stopColor="var(--accent)" stopOpacity=".28" />
@@ -49,8 +58,17 @@ function Line({ b }: { b: BlockOf<'chart'> }) {
           <circle cx={x(i)} cy={y(p.value)} r="3.5" fill="#fff" stroke="var(--accent)" strokeWidth="2" />
           {i % every === 0 || i === b.points.length - 1 ? (
             <>
-              <text x={x(i)} y={y(p.value) - 8} textAnchor="middle" className="line-val">{fmt(p.value)}</text>
-              <text x={x(i)} y={H - 10} textAnchor={i === 0 ? 'start' : i === b.points.length - 1 ? 'end' : 'middle'} className="line-lab">{p.label}</text>
+              <text x={x(i)} y={y(p.value) - 8} textAnchor="middle" className="line-val">
+                {fmt(p.value)}
+              </text>
+              <text
+                x={x(i)}
+                y={H - 10}
+                textAnchor={i === 0 ? 'start' : i === b.points.length - 1 ? 'end' : 'middle'}
+                className="line-lab"
+              >
+                {p.label}
+              </text>
             </>
           ) : null}
         </g>

@@ -5,9 +5,24 @@ import { APP_NAME } from '@/lib/brand';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
 
-const EXAMPLES = ['Replace a tire', 'Understand how a mortgage works', 'Bake my first sourdough', 'Start running at 35'];
+const EXAMPLES = [
+  'Replace a tire',
+  'Understand how a mortgage works',
+  'Bake my first sourdough',
+  'Start running at 35',
+];
 
-export function AskScreen({ onAsk, saved, onOpen, onChange }: { onAsk: (r: string) => void; saved: SavedGuide[]; onOpen: (g: SavedGuide) => void; onChange: () => void }) {
+export function AskScreen({
+  onAsk,
+  saved,
+  onOpen,
+  onChange,
+}: {
+  onAsk: (r: string) => void;
+  saved: SavedGuide[];
+  onOpen: (g: SavedGuide) => void;
+  onChange: () => void;
+}) {
   const [text, setText] = useState('');
   const go = (r = text) => r.trim() && onAsk(r.trim());
 
@@ -77,7 +92,9 @@ export function AskScreen({ onAsk, saved, onOpen, onChange }: { onAsk: (r: strin
                     <Icon name="book-open-text" size={22} />
                     <span className="txt">
                       <b>{meta?.type === 'meta' ? meta.title : g.request}</b>
-                      <small>{new Date(g.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · {g.request}</small>
+                      <small>
+                        {new Date(g.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · {g.request}
+                      </small>
                     </span>
                   </button>
                   <button

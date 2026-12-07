@@ -1,11 +1,12 @@
 import { Fragment, type ReactNode } from 'react';
 
 /* A tiny Markdown renderer for what the model is allowed to write: paragraphs, "- " lists,
-   **bold** and *italic*. React elements only, no HTML injection. */
+ **bold** and *italic*. React elements only, no HTML injection. */
 
 function inline(text: string): ReactNode[] {
   return text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).map((part, i) => {
-    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return <strong key={i}>{part.slice(2, -2)}</strong>;
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4)
+      return <strong key={i}>{part.slice(2, -2)}</strong>;
     if (part.startsWith('*') && part.endsWith('*') && part.length > 2) return <em key={i}>{part.slice(1, -1)}</em>;
     return <Fragment key={i}>{part}</Fragment>;
   });

@@ -12,9 +12,24 @@ function fallback(request: string): Questions {
     topic: request.slice(0, 60),
     safety: null,
     questions: [
-      { id: 'situation', text: 'What is your situation right now?', why: 'Decides where the guide starts and what it can skip.', options: ['Need it right now', 'Planning ahead', 'Just curious'] },
-      { id: 'level', text: 'How familiar are you with this?', why: 'Decides how much is explained and which terms are used.', options: ['Complete beginner', 'Know the basics', 'Done it before'] },
-      { id: 'time', text: 'How much time do you have?', why: 'Decides how detailed the steps are.', options: ['10 minutes', 'An hour', 'A weekend'] },
+      {
+        id: 'situation',
+        text: 'What is your situation right now?',
+        why: 'Decides where the guide starts and what it can skip.',
+        options: ['Need it right now', 'Planning ahead', 'Just curious'],
+      },
+      {
+        id: 'level',
+        text: 'How familiar are you with this?',
+        why: 'Decides how much is explained and which terms are used.',
+        options: ['Complete beginner', 'Know the basics', 'Done it before'],
+      },
+      {
+        id: 'time',
+        text: 'How much time do you have?',
+        why: 'Decides how detailed the steps are.',
+        options: ['10 minutes', 'An hour', 'A weekend'],
+      },
     ],
   };
 }

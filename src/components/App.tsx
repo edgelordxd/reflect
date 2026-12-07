@@ -68,7 +68,12 @@ export function App() {
           saved={stage.saved}
           onHome={home}
           onRefine={(note) =>
-            setStage({ name: 'guide', request: stage.request, answers: [...stage.answers.slice(0, 3), { question: 'Change to the previous version', answer: note }], key: Date.now() })
+            setStage({
+              name: 'guide',
+              request: stage.request,
+              answers: [...stage.answers.slice(0, 3), { question: 'Change to the previous version', answer: note }],
+              key: Date.now(),
+            })
           }
         />
       );

@@ -6,121 +6,448 @@
    а ниже выключает то, что нельзя свести к прозрачности: переливы, лучи, частицы, выезд листа. */
 
 /* 1. Нажатие: всё, что нажимается, мягко сжимается сразу, без задержки 300 мс. */
-button, [role="button"], [role="tab"], .m-press {
+button,
+[role='button'],
+[role='tab'],
+.m-press {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-quick) var(--ease-out),
-    border-color var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out), opacity var(--dur-quick) var(--ease-out);
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-quick) var(--ease-out),
+    border-color var(--dur-quick) var(--ease-out),
+    color var(--dur-quick) var(--ease-out),
+    opacity var(--dur-quick) var(--ease-out);
 }
-button:not(:disabled):active, [role="button"]:active, [role="tab"]:active, .m-press:active { transform: scale(var(--press-scale)); }
+button:not(:disabled):active,
+[role='button']:active,
+[role='tab']:active,
+.m-press:active {
+  transform: scale(var(--press-scale));
+}
 
 /* 2. Появление и уход. Каскад строк: style="--i: 0..7" (дальше без задержки), класс снимается после анимации. */
-.m-enter { animation: m-rise var(--dur-base) var(--ease-out) both; animation-delay: calc(min(var(--i, 0), 8) * var(--stagger)); }
-.m-leave { animation: m-sink var(--dur-quick) var(--ease-in) both; pointer-events: none; }
-.m-fade { animation: m-fade var(--dur-base) var(--ease-out) both; }
-@keyframes m-rise { from { opacity: 0; transform: translateY(var(--rise)); } }
-@keyframes m-sink { to { opacity: 0; transform: translateY(calc(var(--rise) * -.5)); } }
-@keyframes m-fade { from { opacity: 0; } }
+.m-enter {
+  animation: m-rise var(--dur-base) var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 8) * var(--stagger));
+}
+.m-leave {
+  animation: m-sink var(--dur-quick) var(--ease-in) both;
+  pointer-events: none;
+}
+.m-fade {
+  animation: m-fade var(--dur-base) var(--ease-out) both;
+}
+@keyframes m-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+@keyframes m-sink {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--rise) * -0.5));
+  }
+}
+@keyframes m-fade {
+  from {
+    opacity: 0;
+  }
+}
 
 /* 3. Скелетон той же высоты, что и данные: мягкий перелив бликом поверх --t100, без мигания. */
-.m-skel { position: relative; overflow: hidden; background: var(--t100); border-radius: 12px; }
-.m-skel::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, var(--t200), transparent); animation: m-sheen 1.4s var(--ease-in-out) infinite; }
-@keyframes m-sheen { to { transform: translateX(100%); } }
+.m-skel {
+  position: relative;
+  overflow: hidden;
+  background: var(--t100);
+  border-radius: 12px;
+}
+.m-skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--t200), transparent);
+  animation: m-sheen 1.4s var(--ease-in-out) infinite;
+}
+@keyframes m-sheen {
+  to {
+    transform: translateX(100%);
+  }
+}
 
 /* 4. Смена содержимого вкладки: старое гаснет, новое въезжает со стороны выбранной вкладки (--dir: 1 или -1). */
-.m-swap { animation: m-slide var(--dur-screen) var(--ease-out) both; }
-@keyframes m-slide { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * var(--rise) * 2)); } }
+.m-swap {
+  animation: m-slide var(--dur-screen) var(--ease-out) both;
+}
+@keyframes m-slide {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--dir, 1) * var(--rise) * 2));
+  }
+}
 /* Индикатор сегмента (components.md, «Вкладки-сегмент») едет под выбранную вкладку: motion.js вставляет .m-ind
    первым ребёнком и ставит --x и --w; заливку выбранной вкладки рисует он, а не сама вкладка.
    Вид — белая стеклянная капсула, как сегмент Apple (glass.md, «Цвет на стекле»). */
-:has(> .m-ind) { position: relative; }
-.m-ind { position: absolute; left: 0; top: 4px; bottom: 4px; width: var(--w, 0); transform: translateX(var(--x, 0));
-  border-radius: 999px; background: var(--glass-strong); box-shadow: var(--glass-hi), var(--glass-shadow); pointer-events: none;
-  transition: transform var(--dur-screen) var(--ease-in-out), width var(--dur-screen) var(--ease-in-out); }
-.m-ind ~ * { position: relative; }
-.m-ind ~ [aria-selected="true"], .m-ind ~ [aria-pressed="true"] { background: transparent !important; box-shadow: none !important; transition-delay: 0s; }
+:has(> .m-ind) {
+  position: relative;
+}
+.m-ind {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: var(--w, 0);
+  transform: translateX(var(--x, 0));
+  border-radius: 999px;
+  background: var(--glass-strong);
+  box-shadow: var(--glass-hi), var(--glass-shadow);
+  pointer-events: none;
+  transition:
+    transform var(--dur-screen) var(--ease-in-out),
+    width var(--dur-screen) var(--ease-in-out);
+}
+.m-ind ~ * {
+  position: relative;
+}
+.m-ind ~ [aria-selected='true'],
+.m-ind ~ [aria-pressed='true'] {
+  background: transparent !important;
+  box-shadow: none !important;
+  transition-delay: 0s;
+}
 /* Нижняя панель вкладок: капсула того же вида, что выбранная вкладка панели. */
-.tabbar > .m-ind { background: rgba(255, 255, 255, .55); box-shadow: inset 0 1px 0 #fff; }
+.tabbar > .m-ind {
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 1px 0 #fff;
+}
 /* Переход экрана через View Transitions API (Chrome, Safari 18+); без него экран просто меняется. */
-::view-transition-old(root) { animation: m-sink var(--dur-quick) var(--ease-in) both; }
-::view-transition-new(root) { animation: m-rise var(--dur-screen) var(--ease-out) both; }
+::view-transition-old(root) {
+  animation: m-sink var(--dur-quick) var(--ease-in) both;
+}
+::view-transition-new(root) {
+  animation: m-rise var(--dur-screen) var(--ease-out) both;
+}
 
 /* 5. Нижний лист и подложка. */
-.m-backdrop { position: fixed; inset: 0; background: rgb(20 20 20 / .32); opacity: 0; pointer-events: none; transition: opacity var(--dur-screen) var(--ease-out); z-index: 20; }
-.m-backdrop[data-open] { opacity: 1; pointer-events: auto; }
-.m-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; transform: translateY(100%); transition: transform var(--dur-screen) var(--ease-out); }
-.m-sheet[data-open] { transform: none; }
+.m-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(20 20 20 / 0.32);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-screen) var(--ease-out);
+  z-index: 20;
+}
+.m-backdrop[data-open] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.m-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 21;
+  transform: translateY(100%);
+  transition: transform var(--dur-screen) var(--ease-out);
+}
+.m-sheet[data-open] {
+  transform: none;
+}
 
 /* 6. Прогресс: заливка во всю ширину сдвигается внутри дорожки (transform, не width). style="--p: 0..1". */
-.m-bar { overflow: hidden; border-radius: 3px; }
-.m-bar > i { display: block; height: 100%; border-radius: inherit; transform: translateX(calc((var(--p, 0) - 1) * 100%));
-  transition: transform var(--dur-reward) var(--ease-out); }
+.m-bar {
+  overflow: hidden;
+  border-radius: 3px;
+}
+.m-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transform: translateX(calc((var(--p, 0) - 1) * 100%));
+  transition: transform var(--dur-reward) var(--ease-out);
+}
 
 /* 7. Награда за действие. */
 /* Галочка: квадрат мягко увеличивается и садится, линия галочки дорисовывается (path pathLength="1"). */
-.m-check { animation: m-grow var(--dur-reward) var(--ease-out); }
-.m-check path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: m-draw var(--dur-base) var(--ease-out) .06s forwards; }
-@keyframes m-grow { 30% { transform: scale(var(--reward-scale)); } }
-@keyframes m-draw { to { stroke-dashoffset: 0; } }
+.m-check {
+  animation: m-grow var(--dur-reward) var(--ease-out);
+}
+.m-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: m-draw var(--dur-base) var(--ease-out) 0.06s forwards;
+}
+@keyframes m-grow {
+  30% {
+    transform: scale(var(--reward-scale));
+  }
+}
+@keyframes m-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
 /* По строке проходит волна цвета слева направо и тает: отмеченная строка, как в макете, остаётся без заливки
    (строка position relative; содержимое над волной). */
-.m-fill { isolation: isolate; }
-.m-fill::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--accent-soft);
-  transform-origin: left; animation: m-flood var(--dur-reward) var(--ease-out) both; }
-@keyframes m-flood { from { transform: scaleX(0); opacity: .4; } 45% { transform: none; opacity: 1; } to { transform: none; opacity: 0; } }
-@keyframes m-glimpse { 0%, 100% { opacity: 0; } 40% { opacity: 1; } } /* то же без движения */
+.m-fill {
+  isolation: isolate;
+}
+.m-fill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--accent-soft);
+  transform-origin: left;
+  animation: m-flood var(--dur-reward) var(--ease-out) both;
+}
+@keyframes m-flood {
+  from {
+    transform: scaleX(0);
+    opacity: 0.4;
+  }
+  45% {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 0;
+  }
+}
+@keyframes m-glimpse {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+} /* то же без движения */
 /* Всплывашка опыта (components.md, «Отклик на отметку»): поднимается, держится, тает вверх. */
-.m-pop { position: absolute; right: 10px; top: -14px; z-index: 2; padding: 4px 10px; border-radius: 999px; background: var(--accent); color: var(--on-accent);
-  font: 700 14px var(--font); white-space: nowrap; font-variant-numeric: tabular-nums; box-shadow: var(--glow);
-  animation: m-pop 1.6s var(--ease-out) forwards; pointer-events: none; }
-@keyframes m-pop { 0% { opacity: 0; transform: translateY(var(--rise)) scale(.96); } 18% { opacity: 1; transform: none; }
-  72% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(calc(var(--rise) * -1.2)); } }
+.m-pop {
+  position: absolute;
+  right: 10px;
+  top: -14px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 14px var(--font);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--glow);
+  animation: m-pop 1.6s var(--ease-out) forwards;
+  pointer-events: none;
+}
+@keyframes m-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(var(--rise)) scale(0.96);
+  }
+  18% {
+    opacity: 1;
+    transform: none;
+  }
+  72% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(var(--rise) * -1.2));
+  }
+}
 /* Число, которое выросло: мягкий вдох. */
-.m-bump { display: inline-block; animation: m-grow var(--dur-reward) var(--ease-out); }
+.m-bump {
+  display: inline-block;
+  animation: m-grow var(--dur-reward) var(--ease-out);
+}
 
 /* 8. Праздник: закрытый день и новый уровень. */
 /* Кольцо расходится от карточки и тает (без теней: outline). */
-.m-ring { animation: m-ring var(--dur-celebrate) var(--ease-out); }
-@keyframes m-ring { from { outline: 2px solid var(--accent); outline-offset: 0; } to { outline: 2px solid transparent; outline-offset: 14px; } }
+.m-ring {
+  animation: m-ring var(--dur-celebrate) var(--ease-out);
+}
+@keyframes m-ring {
+  from {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+  to {
+    outline: 2px solid transparent;
+    outline-offset: 14px;
+  }
+}
 /* Блик проходит по полосе дня. */
-.m-shine { position: relative; overflow: hidden; }
-.m-shine::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%);
-  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .7) 50%, transparent 70%); animation: m-sheen var(--dur-celebrate) var(--ease-in-out) 1; }
+.m-shine {
+  position: relative;
+  overflow: hidden;
+}
+.m-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.7) 50%, transparent 70%);
+  animation: m-sheen var(--dur-celebrate) var(--ease-in-out) 1;
+}
 /* Частицы праздника (их создаёт motion.js): кружки и квадраты из шкалы своего цвета. */
-.m-spark { position: fixed; width: 8px; height: 8px; border-radius: 2px; pointer-events: none; z-index: 30; will-change: transform, opacity; }
+.m-spark {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 30;
+  will-change: transform, opacity;
+}
 /* Новый уровень: подложка, карточка вырастает из центра, за ней медленно вращаются мягкие лучи. */
-.m-level { position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; padding: 16px; background: rgb(20 20 20 / .36);
-  animation: m-fade var(--dur-screen) var(--ease-out) both; }
-.m-level.m-leave { animation: m-out var(--dur-base) var(--ease-in) both; }
-@keyframes m-out { to { opacity: 0; } }
-.m-level-card { position: relative; overflow: hidden; width: min(340px, 100%); padding: 28px 20px 20px; border-radius: 20px; background: var(--glass-strong); border: 1px solid var(--glass-edge); box-shadow: var(--glass-hi), var(--glass-shadow); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-  text-align: center; animation: m-emerge calc(var(--dur-celebrate) * .6) var(--ease-out) both; }
-@keyframes m-emerge { from { opacity: 0; transform: translateY(calc(var(--rise) * 2)) scale(.92); } }
-.m-rays { position: absolute; left: 50%; top: 64px; width: 360px; height: 360px; margin: -180px 0 0 -180px; border-radius: 50%; z-index: 0;
+.m-level {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(20 20 20 / 0.36);
+  animation: m-fade var(--dur-screen) var(--ease-out) both;
+}
+.m-level.m-leave {
+  animation: m-out var(--dur-base) var(--ease-in) both;
+}
+@keyframes m-out {
+  to {
+    opacity: 0;
+  }
+}
+.m-level-card {
+  position: relative;
+  overflow: hidden;
+  width: min(340px, 100%);
+  padding: 28px 20px 20px;
+  border-radius: 20px;
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-hi), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  text-align: center;
+  animation: m-emerge calc(var(--dur-celebrate) * 0.6) var(--ease-out) both;
+}
+@keyframes m-emerge {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--rise) * 2)) scale(0.92);
+  }
+}
+.m-rays {
+  position: absolute;
+  left: 50%;
+  top: 64px;
+  width: 360px;
+  height: 360px;
+  margin: -180px 0 0 -180px;
+  border-radius: 50%;
+  z-index: 0;
   background: repeating-conic-gradient(var(--t100) 0 10deg, transparent 10deg 20deg);
-  mask: radial-gradient(closest-side, #000 30%, transparent); -webkit-mask: radial-gradient(closest-side, #000 30%, transparent);
-  animation: m-spin 24s linear infinite; }
-@keyframes m-spin { to { transform: rotate(360deg); } }
-.m-level-card > :not(.m-rays) { position: relative; z-index: 1; }
-.m-level-card .cap { margin: 0; }
-.m-level-num { font-weight: 700; font-size: 72px; line-height: 1.1; letter-spacing: -0.02em; color: var(--t800); font-variant-numeric: tabular-nums; }
-.m-level-note { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
-.m-level-btn { width: 100%; height: 48px; margin-top: 20px; border: 0; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: 600 16px var(--font); cursor: pointer; }
+  mask: radial-gradient(closest-side, #000 30%, transparent);
+  -webkit-mask: radial-gradient(closest-side, #000 30%, transparent);
+  animation: m-spin 24s linear infinite;
+}
+@keyframes m-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.m-level-card > :not(.m-rays) {
+  position: relative;
+  z-index: 1;
+}
+.m-level-card .cap {
+  margin: 0;
+}
+.m-level-num {
+  font-weight: 700;
+  font-size: 72px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--t800);
+  font-variant-numeric: tabular-nums;
+}
+.m-level-note {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+.m-level-btn {
+  width: 100%;
+  height: 48px;
+  margin-top: 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 16px var(--font);
+  cursor: pointer;
+}
 
 /* Меньше движения: только прозрачность. */
 @media (prefers-reduced-motion: reduce) {
-  .m-skel::after, .m-shine::after, .m-rays { animation: none; }
-  .m-skel::after, .m-shine::after { display: none; }
-  .m-sheet { transform: none; opacity: 0; pointer-events: none; transition: opacity var(--dur-screen) var(--ease-out); }
-  .m-sheet[data-open] { opacity: 1; pointer-events: auto; }
-  .m-fill::before { animation-name: m-glimpse; }
-  .m-spark { display: none; }
-  .m-ind { transition: none; }
+  .m-skel::after,
+  .m-shine::after,
+  .m-rays {
+    animation: none;
+  }
+  .m-skel::after,
+  .m-shine::after {
+    display: none;
+  }
+  .m-sheet {
+    transform: none;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-screen) var(--ease-out);
+  }
+  .m-sheet[data-open] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .m-fill::before {
+    animation-name: m-glimpse;
+  }
+  .m-spark {
+    display: none;
+  }
+  .m-ind {
+    transition: none;
+  }
 }
-:root[data-motion="reduce"] .m-skel::after, :root[data-motion="reduce"] .m-shine::after { display: none; }
-:root[data-motion="reduce"] .m-rays { animation: none; }
-:root[data-motion="reduce"] .m-sheet { transform: none; opacity: 0; pointer-events: none; transition: opacity var(--dur-screen) var(--ease-out); }
-:root[data-motion="reduce"] .m-sheet[data-open] { opacity: 1; pointer-events: auto; }
-:root[data-motion="reduce"] .m-fill::before { animation-name: m-glimpse; }
-:root[data-motion="reduce"] .m-spark { display: none; }
+:root[data-motion='reduce'] .m-skel::after,
+:root[data-motion='reduce'] .m-shine::after {
+  display: none;
+}
+:root[data-motion='reduce'] .m-rays {
+  animation: none;
+}
+:root[data-motion='reduce'] .m-sheet {
+  transform: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-screen) var(--ease-out);
+}
+:root[data-motion='reduce'] .m-sheet[data-open] {
+  opacity: 1;
+  pointer-events: auto;
+}
+:root[data-motion='reduce'] .m-fill::before {
+  animation-name: m-glimpse;
+}
+:root[data-motion='reduce'] .m-spark {
+  display: none;
+}

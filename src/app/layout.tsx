@@ -11,7 +11,8 @@ const onest = Onest({ subsets: ['latin', 'cyrillic'], weight: ['400', '500', '60
 
 export const metadata: Metadata = {
   title: 'reflect',
-  description: 'Say what you want to learn, answer up to three quick questions, get a guide written for your situation.',
+  description:
+    'Say what you want to learn, answer up to three quick questions, get a guide written for your situation.',
   icons: { icon: '/icon.svg', apple: '/apple-touch-icon.png' },
   appleWebApp: { capable: true, title: 'reflect', statusBarStyle: 'default' },
 };

@@ -50,8 +50,14 @@ export function QuestionsScreen({
         <button className="navbtn" aria-label="Back" onClick={() => (i > 0 ? setI(i - 1) : onBack())}>
           <Icon name="arrow-left" size={22} />
         </button>
-        <p className="topbar-req" title={request}>{request}</p>
-        {qs.length > 0 && <span className="cap">{i + 1} of {qs.length}</span>}
+        <p className="topbar-req" title={request}>
+          {request}
+        </p>
+        {qs.length > 0 && (
+          <span className="cap">
+            {i + 1} of {qs.length}
+          </span>
+        )}
       </div>
 
       {data?.safety && (
@@ -68,7 +74,9 @@ export function QuestionsScreen({
         <div className="panel empty m-enter">
           <Logo size={64} />
           <p>{error}</p>
-          <button className="btn" onClick={onRetry}>Try again</button>
+          <button className="btn" onClick={onRetry}>
+            Try again
+          </button>
         </div>
       ) : !q ? (
         <div className="panel q-card" aria-busy="true">
@@ -114,7 +122,13 @@ export function QuestionsScreen({
               answer(own);
             }}
           >
-            <input value={own} maxLength={200} onChange={(e) => setOwn(e.target.value)} placeholder="Or in your own words" aria-label="Your own answer" />
+            <input
+              value={own}
+              maxLength={200}
+              onChange={(e) => setOwn(e.target.value)}
+              placeholder="Or in your own words"
+              aria-label="Your own answer"
+            />
             <button className="ibtn" aria-label="Send answer" disabled={!own.trim()}>
               <Icon name="arrow-right" size={22} />
             </button>

@@ -1,13 +1,34 @@
 /* Дополнение к tokens.css (копия скилла один в один, не править): выбор цвета проекта атрибутом
    data-accent на <html> вместо правки строки --accent. --on-accent задан в tokens.css (белый),
    для yellow — --t800 (правило палитры). */
-:root[data-accent="red"] { --accent: var(--p-red); }
-:root[data-accent="orange"] { --accent: var(--p-orange); }
-:root[data-accent="green"] { --accent: var(--p-green); }
-:root[data-accent="aqua"] { --accent: var(--p-aqua); }
-:root[data-accent="blue"] { --accent: var(--p-blue); }
-:root[data-accent="violet"] { --accent: var(--p-violet); }
-:root[data-accent="magenta"] { --accent: var(--p-magenta); }
-:root[data-accent="yellow"] { --accent: var(--p-yellow); --on-accent: var(--t800); }
-:root[data-accent="gray"] { --accent: var(--p-gray); }
-:root[data-accent="black"] { --accent: var(--p-black); }
+:root[data-accent='red'] {
+  --accent: var(--p-red);
+}
+:root[data-accent='orange'] {
+  --accent: var(--p-orange);
+}
+:root[data-accent='green'] {
+  --accent: var(--p-green);
+}
+:root[data-accent='aqua'] {
+  --accent: var(--p-aqua);
+}
+:root[data-accent='blue'] {
+  --accent: var(--p-blue);
+}
+:root[data-accent='violet'] {
+  --accent: var(--p-violet);
+}
+:root[data-accent='magenta'] {
+  --accent: var(--p-magenta);
+}
+:root[data-accent='yellow'] {
+  --accent: var(--p-yellow);
+  --on-accent: var(--t800);
+}
+:root[data-accent='gray'] {
+  --accent: var(--p-gray);
+}
+:root[data-accent='black'] {
+  --accent: var(--p-black);
+}

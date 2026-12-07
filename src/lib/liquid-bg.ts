@@ -47,70 +47,150 @@ void main(){
   col += (hash(gl_FragCoord.xy+fract(T))-.5)/255.;
   gl_FragColor = vec4(col, 1.);
 }`;
-  const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
+  const sh = (type: number, src: string) => {
+    const s = gl.createShader(type)!;
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+  };
   const vs = sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }');
   const fs = sh(gl.FRAGMENT_SHADER, FRAG);
   if (!vs || !fs) return null;
   const prog = gl.createProgram();
-  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
   gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(prog, 'a');
-  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const U: Record<string, WebGLUniformLocation | null> = {}; for (const n of ['R', 'T', 'C0', 'C1', 'C2', 'C3', 'C4', 'C5', 'BG']) U[n] = gl.getUniformLocation(prog, n);
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const NAMES = ['R', 'T', 'C0', 'C1', 'C2', 'C3', 'C4', 'C5', 'BG'] as const;
+  const U = Object.fromEntries(NAMES.map((n) => [n, gl.getUniformLocation(prog, n)])) as Record<
+    (typeof NAMES)[number],
+    WebGLUniformLocation | null
+  >;
 
   // Цвета токенов в RGB 0..1: браузер сам разбирает hex, rgb() и color-mix().
   const px = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
-  const rgb = (s: string): RGB => { px.clearRect(0, 0, 1, 1); px.fillStyle = '#fff'; px.fillStyle = s || '#fff'; px.fillRect(0, 0, 1, 1); const d = px.getImageData(0, 0, 1, 1).data; return [d[0] / 255, d[1] / 255, d[2] / 255]; };
-  const TOK: Record<keyof Cols, string> = { C0: '--blob-1', C1: '--blob-2', C2: '--blob-3', C3: '--blob-4', C4: '--blob-5', C5: '--blob-6', BG: '--page' };
-  const read = (): Cols => { const cs = getComputedStyle(root), o = {} as Cols; for (const k of Object.keys(TOK) as (keyof Cols)[]) o[k] = rgb(cs.getPropertyValue(TOK[k]).trim()); return o; };
-  let target = read(), cur = read();
+  const rgb = (s: string): RGB => {
+    px.clearRect(0, 0, 1, 1);
+    px.fillStyle = '#fff';
+    px.fillStyle = s || '#fff';
+    px.fillRect(0, 0, 1, 1);
+    const d = px.getImageData(0, 0, 1, 1).data;
+    return [(d[0] ?? 255) / 255, (d[1] ?? 255) / 255, (d[2] ?? 255) / 255];
+  };
+  const TOK: Record<keyof Cols, string> = {
+    C0: '--blob-1',
+    C1: '--blob-2',
+    C2: '--blob-3',
+    C3: '--blob-4',
+    C4: '--blob-5',
+    C5: '--blob-6',
+    BG: '--page',
+  };
+  const read = (): Cols => {
+    const cs = getComputedStyle(root),
+      o = {} as Cols;
+    for (const k of Object.keys(TOK) as (keyof Cols)[]) o[k] = rgb(cs.getPropertyValue(TOK[k]).trim());
+    return o;
+  };
+  let target = read();
+  const cur = read();
 
-  const SPEED = 6;   // выбор пользователя: ×6 к спокойной скорости демо
+  const SPEED = 6; // выбор пользователя: ×6 к спокойной скорости демо
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion === 'reduce';
-  let t = 40, last = 0, raf = 0;
+  let t = 40,
+    last = 0,
+    raf = 0;
   function size() {
-    const w = Math.max(1, Math.round(innerWidth / 2)), h = Math.max(1, Math.round(innerHeight / 2));
-    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const w = Math.max(1, Math.round(innerWidth / 2)),
+      h = Math.max(1, Math.round(innerHeight / 2));
+    if (cv.width !== w || cv.height !== h) {
+      cv.width = w;
+      cv.height = h;
+    }
   }
   function draw() {
     gl.viewport(0, 0, cv.width, cv.height);
-    gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.T, t);
+    gl.uniform2f(U.R, cv.width, cv.height);
+    gl.uniform1f(U.T, t);
     for (const k of Object.keys(cur) as (keyof Cols)[]) gl.uniform3fv(U[k], cur[k]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  function ease(k: number) { let moving = false; for (const n of Object.keys(cur) as (keyof Cols)[]) for (let i = 0; i < 3; i++) { const d = target[n][i] - cur[n][i]; if (Math.abs(d) > .002) { cur[n][i] += d * k; moving = true; } else cur[n][i] = target[n][i]; } return moving; }
+  function ease(k: number) {
+    let moving = false;
+    for (const n of Object.keys(cur) as (keyof Cols)[])
+      for (let i = 0; i < 3; i++) {
+        const tv = target[n][i as 0 | 1 | 2],
+          cv_ = cur[n][i as 0 | 1 | 2];
+        const d = tv - cv_;
+        if (Math.abs(d) > 0.002) {
+          cur[n][i as 0 | 1 | 2] = cv_ + d * k;
+          moving = true;
+        } else cur[n][i as 0 | 1 | 2] = tv;
+      }
+    return moving;
+  }
   function frame(now: number) {
     raf = 0;
     if (document.hidden) return;
     if (now - last >= 33) {
-      const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now;
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+      last = now;
       const st = still();
       if (!st) t += dt * SPEED;
-      const fading = ease(st ? 1 : .12);
+      const fading = ease(st ? 1 : 0.12);
       draw();
-      if (st && !fading) return;   // неподвижный кадр нарисован, ждём перемен
+      if (st && !fading) return; // неподвижный кадр нарисован, ждём перемен
     }
     raf = requestAnimationFrame(frame);
   }
-  const kick = () => { if (!raf && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } };
+  const kick = () => {
+    if (!raf && !document.hidden) {
+      last = 0;
+      raf = requestAnimationFrame(frame);
+    }
+  };
   function refresh() {
-    if (off()) { stop(); return; }
-    target = read(); kick();
+    if (off()) {
+      stop();
+      return;
+    }
+    target = read();
+    kick();
   }
-  function stop() { cancelAnimationFrame(raf); raf = 0; cv.remove(); root.classList.remove('has-liquid-bg'); mo.disconnect(); }
+  function stop() {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    cv.remove();
+    root.classList.remove('has-liquid-bg');
+    mo.disconnect();
+  }
 
   const mo = new MutationObserver(refresh);
-  mo.observe(root, { attributes: true, attributeFilter: ['data-group', 'data-motion', 'data-glass', 'style', 'class'] });
-  addEventListener('resize', () => { size(); kick(); });
+  mo.observe(root, {
+    attributes: true,
+    attributeFilter: ['data-group', 'data-motion', 'data-glass', 'style', 'class'],
+  });
+  addEventListener('resize', () => {
+    size();
+    kick();
+  });
   document.addEventListener('visibilitychange', kick);
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', kick);
-  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stop(); });
+  cv.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    stop();
+  });
 
   document.body.prepend(cv);
   root.classList.add('has-liquid-bg');
-  size(); draw(); kick();
+  size();
+  draw();
+  kick();
   return { refresh, stop };
 }
