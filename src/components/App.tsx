@@ -9,6 +9,7 @@ import { GuideScreen } from './GuideScreen';
 import { LibraryScreen } from './LibraryScreen';
 import { UnclearScreen } from './UnclearScreen';
 import { OfflineScreen } from './OfflineScreen';
+import { ProfileScreen } from './ProfileScreen';
 import { setTint, shuffleTints, type Tint } from '@/lib/tint';
 import { watchTextHalos } from '@/lib/text-halos';
 
@@ -26,7 +27,18 @@ type Stage =
       /** Follow-up round after a first guide: its answers, and the guide to go back to. */
       deeper?: { prior: Answer[]; from: SavedGuide };
     }
-  | { name: 'guide'; request: string; answers: Answer[]; saved?: SavedGuide; detailed?: boolean; key: number };
+  | {
+      name: 'guide';
+      request: string;
+      answers: Answer[];
+      saved?: SavedGuide;
+      detailed?: boolean;
+      key: number;
+      /** Back from filling in "About you": the guide says it was saved. */
+      profileSaved?: boolean;
+    }
+  /** "About you": from the menu (back to home) or from the offer at the end of a guide (back to that guide). */
+  | { name: 'profile'; from?: SavedGuide };
 
 const REFINE = 'Change to the previous version';
 
@@ -131,7 +143,30 @@ export function App() {
   function screen() {
     switch (stage.name) {
       case 'ask':
-        return <AskScreen onAsk={ask} busy={pending} saved={saved} onLibrary={() => setStage({ name: 'library' })} />;
+        return (
+          <AskScreen
+            onAsk={ask}
+            busy={pending}
+            saved={saved}
+            onLibrary={() => setStage({ name: 'library' })}
+            onProfile={() => setStage({ name: 'profile' })}
+          />
+        );
+      case 'profile': {
+        const from = stage.from;
+        const back = (profileSaved: boolean) =>
+          from
+            ? setStage({
+                name: 'guide',
+                request: from.request,
+                answers: from.answers,
+                saved: from,
+                key: from.at,
+                profileSaved,
+              })
+            : home();
+        return <ProfileScreen onBack={() => back(false)} onDone={() => back(true)} />;
+      }
       case 'unclear':
         return (
           <UnclearScreen
@@ -190,6 +225,8 @@ export function App() {
             saved={stage.saved}
             detailed={stage.detailed ?? stage.saved?.detailed ?? false}
             onHome={home}
+            profileSaved={stage.profileSaved ?? false}
+            onProfile={(from) => setStage({ name: 'profile', from })}
             onDeeper={(data, from) =>
               setStage({
                 name: 'questions',

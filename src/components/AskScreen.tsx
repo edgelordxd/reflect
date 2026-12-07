@@ -15,6 +15,7 @@ export function AskScreen({
   busy = false,
   saved,
   onLibrary,
+  onProfile,
 }: {
   onAsk: (r: string) => void;
   /** Questions are being prepared: the send button shows a spinner and the input waits. */
@@ -22,6 +23,7 @@ export function AskScreen({
   saved: SavedGuide[];
   /** Opens the archive of saved guides; its menu row shows only after the first guide is saved. */
   onLibrary: () => void;
+  onProfile: () => void;
 }) {
   const s = useT();
   const [text, setText] = useState('');
@@ -77,7 +79,7 @@ export function AskScreen({
       <header ref={hdr} className="hdr m-enter">
         <Logo size={36} />
         <h1>{APP_NAME}</h1>
-        <Menu guides={saved.length} onLibrary={onLibrary} />
+        <Menu guides={saved.length} onLibrary={onLibrary} onProfile={onProfile} />
       </header>
       {intro && <Intro onDone={introDone} />}
 

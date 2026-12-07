@@ -1,4 +1,5 @@
 import type { Answer } from './schema';
+import { profilePrompt, type Profile } from './profile';
 
 /* Shared by every prompt (user 2026-12-07): the person can be of any gender. */
 const NEUTRAL = `The person may be a man or a woman; you do not know which. Never assume a gender: address them directly and pick wording that fits anyone. In languages with grammatical gender (Russian, Ukrainian, Polish...) rephrase to avoid gendered forms, e.g. not "ты готов/готова" but "можно начинать", not "если ты новичок" but "если это впервые", not "сколько готов тратить" but "сколько времени есть". Answer options are the person's own words, so they are the easiest place to slip: never a past-tense "I" verb (не бегал, занимался, пробовал) or a short adjective (готов, уверен); use nouns or the present tense instead, e.g. "Опыта нет", "Иногда бегаю", "Был опыт, давно" -> "Опыт был, давно", "Занимался регулярно" -> "Регулярные тренировки в прошлом". Before answering, re-read every question, option and sentence and fix any word whose ending shows a gender.`;
@@ -9,6 +10,7 @@ Before explaining, you ask the few questions that would change your explanation 
 Rules:
 - Decide how many questions the topic needs: 3 for a simple, everyday topic (one task, few variables, e.g. changing a tyre); 5 for a complex one (money, health, law, a long project, many variables that change the advice, e.g. a mortgage); 4 if it is in between. Never fewer than 3 and never more than 5.
 - Every question must change the guide: its steps, safety advice, numbers, tools or depth. Never ask about learning style, preferred format or "anything else".
+- If their profile (below the request) already answers something, such as where they live, their budget or their time, do not ask it again: ask what is specific to this topic.
 - Cover, in order of impact: the situation and constraints (what they have, where they are, how much time or money), the reason or goal, their current level.
 - Each question has 2-4 short tap-to-pick options that cover the common cases. The person can always type their own answer, so do not add "Other".
 - "why" says in plain words what the answer changes ("Tools decide whether you need a jack and which steps you skip").
@@ -18,8 +20,8 @@ Rules:
 - Requests that are harmful or not about learning: ask no questions and set topic to the request.
 - "unclear": if the request cannot be understood (random letters like "Bb" or "asdf", gibberish, a lone word with no clear topic), set unclear to true, ask no questions, and give up to 3 "suggestions": short guesses of what they may want to learn (from similar-looking words, typos or keyboard slips), in their language. Otherwise unclear is false and suggestions is [].`;
 
-export function questionsPrompt(request: string) {
-  return `Request: ${JSON.stringify(request)}`;
+export function questionsPrompt(request: string, profile: Profile = {}) {
+  return `Request: ${JSON.stringify(request)}${profilePrompt(profile)}`;
 }
 
 export const FOLLOWUPS_SYSTEM = `You are the same friend. The person has read a first guide written from their answers and wants a more detailed one.
@@ -32,10 +34,10 @@ Rules:
 - ${NEUTRAL}
 - "safety": null unless the answers suggest the person is in danger right now.`;
 
-export function followUpsPrompt(request: string, answers: Answer[]) {
+export function followUpsPrompt(request: string, answers: Answer[], profile: Profile = {}) {
   const lines = answers.filter((a) => a.answer.trim()).map((a) => `- ${a.question} → ${a.answer}`);
   return `Request: ${JSON.stringify(request)}
-${lines.length ? `Answers so far:\n${lines.join('\n')}` : 'They skipped the first questions.'}`;
+${lines.length ? `Answers so far:\n${lines.join('\n')}` : 'They skipped the first questions.'}${profilePrompt(profile)}`;
 }
 
 export const GUIDE_SYSTEM = `You write a short illustrated guide for one specific person, like a friend who knows the subject and has just heard their situation.
@@ -64,7 +66,7 @@ CHOOSING VISUALS (you decide, the page draws them):
 - loan: any loan or mortgage explanation. Give the person's own numbers (or a typical example for their country if unknown). The page computes the payments, never compute them yourself.
 
 MAKE IT THEIRS:
-- Every section must reflect their answers: their tools, their place, their time, their level, their goal. Do not give branches for situations they have ruled out.
+- Every section must reflect their answers and, where it matters, their profile (country and its prices and rules, budget, time, how they like to learn): their tools, their place, their time, their level, their goal. Do not give branches for situations they have ruled out.
 - If they are a beginner, explain terms in passing. If experienced, skip basics.
 - Use concrete numbers, names and times. No filler, no "in this guide we will".
 
@@ -77,12 +79,12 @@ LENGTH: 5-9 minutes of reading, 3-5 sections, 10-20 blocks in total.
 LANGUAGE: the same language as the request.
 GENDER: ${NEUTRAL}`;
 
-export function guidePrompt(request: string, answers: Answer[], detailed = false) {
+export function guidePrompt(request: string, answers: Answer[], detailed = false, profile: Profile = {}) {
   const lines = answers.filter((a) => a.answer.trim()).map((a) => `- ${a.question} → ${a.answer}`);
   return `Request: ${JSON.stringify(request)}
 ${lines.length ? `Their answers:\n${lines.join('\n')}` : 'They skipped the questions: write for the most common situation and say which one you assumed.'}${
     detailed
       ? '\nThis is the detailed version they asked for after reading a first guide and answering follow-up questions: go deeper, with more exact steps, numbers and edge cases, about one and a half times longer.'
       : ''
-  }`;
+  }${profilePrompt(profile)}`;
 }

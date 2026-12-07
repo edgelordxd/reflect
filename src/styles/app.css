@@ -1510,3 +1510,17 @@ button.menu-row:hover {
     display: none;
   }
 }
+
+/* "About you" (user 2026-12-07): the offer at the end of a guide reuses the fit panel's layout; after filling in,
+   one quiet line says it was saved. The profile screen itself is the questions screen (.qs). */
+.profile-offer .fit-head > .ic {
+  flex: none;
+  color: var(--ink);
+}
+.profile-saved {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink);
+}

@@ -1,5 +1,6 @@
 import type { Answer, GuideEvent, Questions, QuestionsEvent } from './schema';
 import { t } from '@/lib/i18n';
+import { loadProfile } from '@/lib/profile';
 
 /** Fired on window when a request fails because the device is offline; App shows the "connection lost" screen. */
 export const OFFLINE_EVENT = 'app:offline';
@@ -59,7 +60,7 @@ export async function fetchQuestions(
   const res = await send('/api/questions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ request, deeper, answers }),
+    body: JSON.stringify({ request, deeper, answers, profile: loadProfile() }),
     signal,
   });
   if (!res.ok) {
@@ -90,7 +91,7 @@ export async function streamGuide(
   const res = await send('/api/guide', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ request, answers, detailed }),
+    body: JSON.stringify({ request, answers, detailed, profile: loadProfile() }),
     signal,
   });
   if (!res.ok || !res.body) {

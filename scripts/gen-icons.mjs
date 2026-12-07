@@ -34,6 +34,7 @@ const names = [
   'books', // menu: your guides
   'waves', // menu: animated background
   'globe', // menu: language
+  'user-circle', // menu and guide offer: about you
 ];
 // 'name' is the duotone icon; 'name:weight' takes another weight and is keyed 'name-weight'.
 const out = names.map((entry) => {

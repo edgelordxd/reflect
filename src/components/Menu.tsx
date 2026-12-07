@@ -4,8 +4,16 @@ import { LANGS, DICT, setLang, useLang, useT } from '@/lib/i18n';
 import { setBgAnimated, useBgAnimated } from '@/lib/prefs';
 import { Icon } from './Icon';
 
-/** Burger menu, top right of home (design system: Menu): saved guides, animated background, interface language. */
-export function Menu({ guides, onLibrary }: { guides: number; onLibrary: () => void }) {
+/** Burger menu, top right of home (design system: Menu): saved guides, about you, animated background, language. */
+export function Menu({
+  guides,
+  onLibrary,
+  onProfile,
+}: {
+  guides: number;
+  onLibrary: () => void;
+  onProfile: () => void;
+}) {
   const s = useT();
   const lang = useLang();
   const animated = useBgAnimated();
@@ -57,6 +65,17 @@ export function Menu({ guides, onLibrary }: { guides: number; onLibrary: () => v
               <div className="menu-sep" />
             </>
           )}
+          <button
+            className="menu-row"
+            onClick={() => {
+              setOpen(false);
+              onProfile();
+            }}
+          >
+            <Icon name="user-circle" size={22} />
+            <span className="grow">{s.aboutYou}</span>
+          </button>
+          <div className="menu-sep" />
           <label className="menu-row">
             <Icon name="waves" size={22} />
             <span className="grow">{s.animatedBg}</span>
