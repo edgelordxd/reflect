@@ -39,7 +39,7 @@ export function AskScreen({
   return (
     <main className="wrap ask">
       <header ref={hdr} className="hdr m-enter">
-        <Logo size={56} />
+        <Logo size={36} />
         <h1>{APP_NAME}</h1>
       </header>
       {intro && <Intro onDone={introDone} />}
