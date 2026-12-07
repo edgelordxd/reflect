@@ -1529,3 +1529,51 @@ button.menu-row:hover {
   margin: 0;
   color: var(--ink);
 }
+
+/* "About you" overview (user 2026-12-07): one glass list, each line = short label over the answer, pencil on the right.
+   The menu row shows how many answers are saved, or "Not filled in". */
+.pv-intro {
+  margin: 0 0 4px;
+}
+.pv-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+}
+.pv-list li + li {
+  border-top: 1px solid var(--glass-edge);
+}
+.pv-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 20px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 500 17px/1.35 var(--font);
+  text-align: left;
+}
+.pv-row .grow {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.pv-row small {
+  color: var(--muted);
+  font: 500 14px var(--font);
+}
+.pv-row .pv-none {
+  color: var(--muted);
+}
+.pv-row > .ic {
+  flex: none;
+  color: var(--muted);
+}
+.menu-row small.menu-hint {
+  color: var(--muted);
+  font-weight: 500;
+}
