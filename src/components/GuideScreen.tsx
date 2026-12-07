@@ -8,6 +8,7 @@ import { GuideIdContext } from './guide-context';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
 import { useT } from '@/lib/i18n';
+import { dismissProfileOffer, hasProfile, profileOfferSeen } from '@/lib/profile';
 
 type Phase = 'loading' | 'streaming' | 'done' | 'error';
 
@@ -17,6 +18,8 @@ export function GuideScreen({
   saved,
   detailed,
   onHome,
+  profileSaved,
+  onProfile,
   onRefine,
   onDeeper,
 }: {
@@ -26,6 +29,10 @@ export function GuideScreen({
   /** This is already the detailed version (after the follow-up round): no further round is offered. */
   detailed: boolean;
   onHome: () => void;
+  /** Just back from "About you": say it was saved instead of offering it. */
+  profileSaved: boolean;
+  /** Opens "About you" with this guide to come back to. */
+  onProfile: (from: SavedGuide) => void;
   onRefine: (note: string) => void;
   /** Opens the follow-up round with its questions and this guide to come back to. */
   onDeeper: (data: Questions, from: SavedGuide) => void;
@@ -37,6 +44,11 @@ export function GuideScreen({
   const [status, setStatus] = useState(0);
   const [run, setRun] = useState(0);
   const [gid] = useState(() => saved?.id ?? crypto.randomUUID());
+  // "About you" is offered at the end of a guide until it is filled in or put off (design system: ProfileOffer).
+  const [offerProfile, setOfferProfile] = useState(false);
+  useEffect(() => {
+    setOfferProfile(!hasProfile() && !profileOfferSeen()); // eslint-disable-line react-hooks/set-state-in-effect -- localStorage exists only in the browser
+  }, []);
 
   // A fresh stream starts from empty blocks and 'loading': the initial state, or retry() below resets it.
   const retry = () => {
@@ -129,6 +141,37 @@ export function GuideScreen({
             {wantMore ? <span className="spin" aria-hidden="true" /> : <Icon name="sparkle" />}
             {more && typeof more === 'object' ? s.answerMore(more.questions.length) : s.askMore}
           </button>
+        </section>
+      )}
+
+      {phase === 'done' && profileSaved && (
+        <p className="cap profile-saved m-enter" role="status">
+          <Icon name="check-bold" size={18} /> {s.profileSaved}
+        </p>
+      )}
+      {phase === 'done' && !profileSaved && offerProfile && (
+        <section className="panel profile-offer m-enter">
+          <div className="fit-head">
+            <Icon name="user-circle" size={32} />
+            <div>
+              <b>{s.profileOfferTitle}</b>
+              <p className="cap">{s.profileOfferText(s.profileQs.length)}</p>
+            </div>
+          </div>
+          <div className="row">
+            <button className="btn" onClick={() => onProfile(snapshot())}>
+              {s.fillIn}
+            </button>
+            <button
+              className="btn sec"
+              onClick={() => {
+                dismissProfileOffer();
+                setOfferProfile(false);
+              }}
+            >
+              {s.notNow}
+            </button>
+          </div>
         </section>
       )}
 

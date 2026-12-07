@@ -5,6 +5,7 @@ import { GUIDE_MAX_TOKENS, guideModel, isMock } from '@/lib/model';
 import { limited, MAX_REQUEST, readAnswers } from '@/lib/limit';
 import { mockGuideText } from '@/lib/mock';
 import type { GuideEvent } from '@/lib/schema';
+import { cleanProfile } from '@/lib/profile';
 
 export const maxDuration = 180;
 
@@ -30,7 +31,7 @@ export async function POST(req: Request) {
     : streamText({
         model: guideModel(),
         system: GUIDE_SYSTEM,
-        prompt: guidePrompt(request, answers, body?.detailed === true),
+        prompt: guidePrompt(request, answers, body?.detailed === true, cleanProfile(body?.profile)),
         abortSignal: req.signal,
         timeout: { firstChunkMs: 30_000, chunkMs: 20_000, totalMs: 170_000 },
         maxRetries: 1,

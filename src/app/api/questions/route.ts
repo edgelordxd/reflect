@@ -4,6 +4,7 @@ import { FOLLOWUPS_SYSTEM, followUpsPrompt, QUESTIONS_SYSTEM, questionsPrompt } 
 import { isMock, QUESTION_MAX_TOKENS, questionModel } from '@/lib/model';
 import { limited, MAX_REQUEST, readAnswers } from '@/lib/limit';
 import { mockFollowUps, mockQuestions } from '@/lib/mock';
+import { cleanProfile, type Profile } from '@/lib/profile';
 
 /* If the model is slow or returns something odd, the person still gets three useful generic
    questions instead of an error: the guide matters more than perfect questions. */
@@ -63,6 +64,7 @@ export async function POST(req: Request) {
   // deeper: the follow-up round after the first guide, built on the answers given so far.
   const deeper = body?.deeper === true;
   const answers = readAnswers(body?.answers);
+  const profile = cleanProfile(body?.profile);
   const enc = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
@@ -79,7 +81,7 @@ export async function POST(req: Request) {
         controller.close();
         return;
       }
-      await streamQuestions(req, request, deeper, answers, send);
+      await streamQuestions(req, request, deeper, answers, profile, send);
       controller.close();
     },
   });
@@ -95,6 +97,7 @@ async function streamQuestions(
   request: string,
   deeper: boolean,
   answers: ReturnType<typeof readAnswers>,
+  profile: Profile,
   send: (data: Questions, done: boolean) => void,
 ) {
   const schema = deeper ? FollowUpsSchema : QuestionsSchema;
@@ -120,7 +123,7 @@ async function streamQuestions(
     const result = streamText({
       model: questionModel(),
       system: deeper ? FOLLOWUPS_SYSTEM : QUESTIONS_SYSTEM,
-      prompt: deeper ? followUpsPrompt(request, answers) : questionsPrompt(request),
+      prompt: deeper ? followUpsPrompt(request, answers, profile) : questionsPrompt(request, profile),
       output: Output.object({ schema }),
       abortSignal: req.signal,
       timeout: { firstChunkMs: 10_000, totalMs: 20_000 },

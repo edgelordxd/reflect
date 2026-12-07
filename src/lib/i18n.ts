@@ -5,6 +5,14 @@ import { useSyncExternalStore } from 'react';
    Ukrainian texts are gender-neutral (informal "ти", no past-tense forms that show gender). */
 
 export type Lang = 'en' | 'uk';
+/** A question of the "About you" profile; key is how the answer is stored and sent (src/lib/profile.ts). */
+export type ProfileQuestion = {
+  key: import('./profile').ProfileKey;
+  text: string;
+  why: string;
+  options: string[];
+  placeholder?: string;
+};
 export const LANGS: Lang[] = ['en', 'uk'];
 const KEY = 'lang:v1';
 
@@ -80,6 +88,61 @@ const en = {
   errGuideStart: 'Could not start the guide. Try again.',
   errDroppedShort: 'The connection dropped.',
   errOffline: 'No internet connection.',
+  aboutYou: 'About you',
+  profileOfferTitle: 'Make the next guides fit you',
+  profileOfferText: (n: number) =>
+    `${n} short questions about you, about a minute. Next time there is less to ask. Kept only on this device.`,
+  fillIn: 'Fill in',
+  notNow: 'Not now',
+  skip: 'Skip',
+  profileSaved: 'Saved. The next guides will take it into account.',
+  profileQs: [
+    {
+      key: 'place',
+      text: 'Where do you live?',
+      why: 'Prices, laws and shops differ by country and city.',
+      options: [],
+      placeholder: 'Country and city',
+    },
+    {
+      key: 'learn',
+      text: 'How do you like to learn?',
+      why: 'Decides how long the guides are and how much they show.',
+      options: ['Short, step by step', 'In depth, with the why', 'As many visuals as possible'],
+    },
+    {
+      key: 'age',
+      text: 'How old are you?',
+      why: 'Changes the examples, and the advice on money and health.',
+      options: ['Under 25', '25–34', '35–44', '45 or older'],
+    },
+    {
+      key: 'work',
+      text: 'What do you do?',
+      why: 'Examples and terms come from your world.',
+      options: ['Studying', 'Office work', 'Hands-on work', 'Own business'],
+      placeholder: 'Your job or field',
+    },
+    {
+      key: 'budget',
+      text: 'What budget usually suits you?',
+      why: 'Decides which tools, products and services the guides suggest.',
+      options: ['Save where possible', 'Middle ground', 'Not a concern'],
+    },
+    {
+      key: 'time',
+      text: 'How much time do you usually have?',
+      why: 'Decides how a guide is split up.',
+      options: ['About 15 minutes', 'An hour or so', 'A whole weekend'],
+    },
+    {
+      key: 'limits',
+      text: 'Anything guides should keep in mind?',
+      why: 'Optional. Health, diet, kids or pets at home: only if you want to share.',
+      options: ['Health limits', 'A special diet', 'Kids at home', 'Pets at home'],
+      placeholder: 'In your own words',
+    },
+  ] as ProfileQuestion[],
 };
 export type Dict = typeof en;
 
@@ -155,6 +218,61 @@ const uk: Dict = {
   errGuideStart: 'Не вдалося почати гайд. Спробуй ще.',
   errDroppedShort: "З'єднання обірвалося.",
   errOffline: 'Немає інтернету.',
+  aboutYou: 'Про тебе',
+  profileOfferTitle: 'Наступні гайди — під тебе',
+  profileOfferText: (n: number) =>
+    `${n} коротких запитань про тебе, приблизно хвилина. Наступного разу питати доведеться менше. Зберігається лише на цьому пристрої.`,
+  fillIn: 'Заповнити',
+  notNow: 'Не зараз',
+  skip: 'Пропустити',
+  profileSaved: 'Збережено. Наступні гайди це врахують.',
+  profileQs: [
+    {
+      key: 'place',
+      text: 'Де ти живеш?',
+      why: 'Ціни, закони й магазини залежать від країни та міста.',
+      options: [],
+      placeholder: 'Країна і місто',
+    },
+    {
+      key: 'learn',
+      text: 'Як тобі зручніше вчитися?',
+      why: 'Від цього залежить довжина гайдів і скільки в них візуалу.',
+      options: ['Коротко, по кроках', 'Детально, з поясненнями', 'Якомога більше візуалу'],
+    },
+    {
+      key: 'age',
+      text: 'Скільки тобі років?',
+      why: "Змінює приклади й поради щодо грошей та здоров'я.",
+      options: ['До 25', '25–34', '35–44', '45 і більше'],
+    },
+    {
+      key: 'work',
+      text: 'Чим ти займаєшся?',
+      why: 'Приклади й терміни будуть з твого світу.',
+      options: ['Навчання', 'Офісна робота', 'Робота руками', 'Свій бізнес'],
+      placeholder: 'Твоя робота чи сфера',
+    },
+    {
+      key: 'budget',
+      text: 'Який бюджет тобі зазвичай підходить?',
+      why: 'Від цього залежить, які інструменти, товари й послуги радять гайди.',
+      options: ['Економити, де можна', 'Щось середнє', 'Не важливо'],
+    },
+    {
+      key: 'time',
+      text: 'Скільки часу зазвичай є?',
+      why: 'Від цього залежить, як гайд ділиться на частини.',
+      options: ['Близько 15 хвилин', 'Десь година', 'Цілі вихідні'],
+    },
+    {
+      key: 'limits',
+      text: 'Що гайдам варто враховувати?',
+      why: "Необов'язково. Здоров'я, дієта, діти чи тварини вдома: лише якщо хочеш.",
+      options: ["Обмеження зі здоров'ям", 'Особлива дієта', 'Діти вдома', 'Тварини вдома'],
+      placeholder: 'Своїми словами',
+    },
+  ],
 };
 
 export const DICT: Record<Lang, Dict> = { en, uk };
