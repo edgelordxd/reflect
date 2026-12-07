@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { LANGS, DICT, setLang, useLang, useT } from '@/lib/i18n';
 import { setBgAnimated, useBgAnimated } from '@/lib/prefs';
 import { Icon } from './Icon';
+import { loadProfile } from '@/lib/profile';
 
 /** Burger menu, top right of home (design system: Menu): saved guides, about you, animated background, language. */
 export function Menu({
@@ -18,6 +19,11 @@ export function Menu({
   const lang = useLang();
   const animated = useBgAnimated();
   const [open, setOpen] = useState(false);
+  // How many "About you" answers are saved, read each time the menu opens.
+  const [filled, setFilled] = useState(0);
+  useEffect(() => {
+    if (open) setFilled(Object.keys(loadProfile()).length); // eslint-disable-line react-hooks/set-state-in-effect -- localStorage exists only in the browser
+  }, [open]);
   const box = useRef<HTMLDivElement>(null);
 
   // Closes on a tap outside and on Escape.
@@ -74,6 +80,9 @@ export function Menu({
           >
             <Icon name="user-circle" size={22} />
             <span className="grow">{s.aboutYou}</span>
+            <small className={filled ? '' : 'menu-hint'}>
+              {filled ? s.profileCount(filled, s.profileQs.length) : s.profileEmpty}
+            </small>
           </button>
           <div className="menu-sep" />
           <label className="menu-row">

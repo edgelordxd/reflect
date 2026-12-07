@@ -10,6 +10,8 @@ import { LibraryScreen } from './LibraryScreen';
 import { UnclearScreen } from './UnclearScreen';
 import { OfflineScreen } from './OfflineScreen';
 import { ProfileScreen } from './ProfileScreen';
+import { ProfileView } from './ProfileView';
+import { hasProfile } from '@/lib/profile';
 import { setTint, shuffleTints, type Tint } from '@/lib/tint';
 import { watchTextHalos } from '@/lib/text-halos';
 
@@ -38,7 +40,9 @@ type Stage =
       profileSaved?: boolean;
     }
   /** "About you": from the menu (back to home) or from the offer at the end of a guide (back to that guide). */
-  | { name: 'profile'; from?: SavedGuide };
+  | { name: 'profile'; from?: SavedGuide; edit?: number }
+  /** The overview of "About you" answers, from the menu once something is filled in. */
+  | { name: 'profileView' };
 
 const REFINE = 'Change to the previous version';
 
@@ -150,7 +154,7 @@ export function App() {
             busy={pending}
             saved={saved}
             onLibrary={() => setStage({ name: 'library' })}
-            onProfile={() => setStage({ name: 'profile' })}
+            onProfile={() => setStage(hasProfile() ? { name: 'profileView' } : { name: 'profile' })}
           />
         );
       case 'profile': {
@@ -166,8 +170,21 @@ export function App() {
                 profileSaved,
               })
             : home();
+        // One answer changed from the overview goes back to the overview.
+        if (stage.edit !== undefined)
+          return (
+            <ProfileScreen
+              key={stage.edit}
+              start={stage.edit}
+              single
+              onBack={() => setStage({ name: 'profileView' })}
+              onDone={() => setStage({ name: 'profileView' })}
+            />
+          );
         return <ProfileScreen onBack={() => back(false)} onDone={() => back(true)} />;
       }
+      case 'profileView':
+        return <ProfileView onBack={home} onEdit={(edit) => setStage({ name: 'profile', edit })} />;
       case 'unclear':
         return (
           <UnclearScreen

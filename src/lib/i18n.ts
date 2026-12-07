@@ -8,6 +8,8 @@ export type Lang = 'en' | 'uk';
 /** A question of the "About you" profile; key is how the answer is stored and sent (src/lib/profile.ts). */
 export type ProfileQuestion = {
   key: import('./profile').ProfileKey;
+  /** Short name of the answer in the "About you" overview. */
+  label: string;
   text: string;
   why: string;
   options: string[];
@@ -96,9 +98,17 @@ const en = {
   notNow: 'Not now',
   skip: 'Skip',
   profileSaved: 'Saved. The next guides will take it into account.',
+  profileCount: (n: number, total: number) => `${n} of ${total}`,
+  profileEmpty: 'Not filled in',
+  profileIntro: 'Every guide takes this into account. Kept only on this device. Tap a line to change it.',
+  notAnswered: 'Not answered',
+  keepAsIs: 'Keep as it is',
+  removeAnswer: 'Remove this answer',
+  change: 'Change',
   profileQs: [
     {
       key: 'place',
+      label: 'Where you live',
       text: 'Where do you live?',
       why: 'Prices, laws and shops differ by country and city.',
       options: [],
@@ -106,18 +116,21 @@ const en = {
     },
     {
       key: 'learn',
+      label: 'How you like to learn',
       text: 'How do you like to learn?',
       why: 'Decides how long the guides are and how much they show.',
       options: ['Short, step by step', 'In depth, with the why', 'As many visuals as possible'],
     },
     {
       key: 'age',
+      label: 'Age',
       text: 'How old are you?',
       why: 'Changes the examples, and the advice on money and health.',
       options: ['Under 25', '25–34', '35–44', '45 or older'],
     },
     {
       key: 'work',
+      label: 'What you do',
       text: 'What do you do?',
       why: 'Examples and terms come from your world.',
       options: ['Studying', 'Office work', 'Hands-on work', 'Own business'],
@@ -125,18 +138,21 @@ const en = {
     },
     {
       key: 'budget',
+      label: 'Usual budget',
       text: 'What budget usually suits you?',
       why: 'Decides which tools, products and services the guides suggest.',
       options: ['Save where possible', 'Middle ground', 'Not a concern'],
     },
     {
       key: 'time',
+      label: 'Usual time',
       text: 'How much time do you usually have?',
       why: 'Decides how a guide is split up.',
       options: ['About 15 minutes', 'An hour or so', 'A whole weekend'],
     },
     {
       key: 'limits',
+      label: 'Keep in mind',
       text: 'Anything guides should keep in mind?',
       why: 'Optional. Health, diet, kids or pets at home: only if you want to share.',
       options: ['Health limits', 'A special diet', 'Kids at home', 'Pets at home'],
@@ -226,9 +242,17 @@ const uk: Dict = {
   notNow: 'Не зараз',
   skip: 'Пропустити',
   profileSaved: 'Збережено. Наступні гайди це врахують.',
+  profileCount: (n: number, total: number) => `${n} з ${total}`,
+  profileEmpty: 'Не заповнено',
+  profileIntro: 'Кожен гайд це враховує. Зберігається лише на цьому пристрої. Торкнись рядка, щоб змінити.',
+  notAnswered: 'Без відповіді',
+  keepAsIs: 'Залишити як є',
+  removeAnswer: 'Прибрати цю відповідь',
+  change: 'Змінити',
   profileQs: [
     {
       key: 'place',
+      label: 'Де живеш',
       text: 'Де ти живеш?',
       why: 'Ціни, закони й магазини залежать від країни та міста.',
       options: [],
@@ -236,18 +260,21 @@ const uk: Dict = {
     },
     {
       key: 'learn',
+      label: 'Як зручніше вчитися',
       text: 'Як тобі зручніше вчитися?',
       why: 'Від цього залежить довжина гайдів і скільки в них візуалу.',
       options: ['Коротко, по кроках', 'Детально, з поясненнями', 'Якомога більше візуалу'],
     },
     {
       key: 'age',
+      label: 'Вік',
       text: 'Скільки тобі років?',
       why: "Змінює приклади й поради щодо грошей та здоров'я.",
       options: ['До 25', '25–34', '35–44', '45 і більше'],
     },
     {
       key: 'work',
+      label: 'Чим займаєшся',
       text: 'Чим ти займаєшся?',
       why: 'Приклади й терміни будуть з твого світу.',
       options: ['Навчання', 'Офісна робота', 'Робота руками', 'Свій бізнес'],
@@ -255,18 +282,21 @@ const uk: Dict = {
     },
     {
       key: 'budget',
+      label: 'Звичний бюджет',
       text: 'Який бюджет тобі зазвичай підходить?',
       why: 'Від цього залежить, які інструменти, товари й послуги радять гайди.',
       options: ['Економити, де можна', 'Щось середнє', 'Не важливо'],
     },
     {
       key: 'time',
+      label: 'Звичний час',
       text: 'Скільки часу зазвичай є?',
       why: 'Від цього залежить, як гайд ділиться на частини.',
       options: ['Близько 15 хвилин', 'Десь година', 'Цілі вихідні'],
     },
     {
       key: 'limits',
+      label: 'Що враховувати',
       text: 'Що гайдам варто враховувати?',
       why: "Необов'язково. Здоров'я, дієта, діти чи тварини вдома: лише якщо хочеш.",
       options: ["Обмеження зі здоров'ям", 'Особлива дієта', 'Діти вдома', 'Тварини вдома'],
