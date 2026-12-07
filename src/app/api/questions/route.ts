@@ -78,6 +78,8 @@ export async function POST(req: Request) {
     return Response.json(output);
   } catch (err) {
     console.error('questions failed', err);
-    return Response.json({ ...(deeper ? followUpsFallback(request) : fallback(request)), fallback: true });
+    // Short reason for debugging from the browser (provider error text only, never request data or keys).
+    const reason = `${(err as Error)?.name ?? 'Error'}: ${String((err as Error)?.message ?? err).slice(0, 300)}`;
+    return Response.json({ ...(deeper ? followUpsFallback(request) : fallback(request)), fallback: true, reason });
   }
 }
