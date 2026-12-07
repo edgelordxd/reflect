@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
+import { Onest } from 'next/font/google';
 import '@/styles/tokens.css';
 import '@/styles/glass.css';
 import '@/styles/accent.css';
@@ -7,7 +7,7 @@ import '@/styles/motion.css';
 import '@/styles/components.css';
 import '@/styles/app.css';
 
-const inter = Inter({ subsets: ['latin', 'cyrillic'], weight: ['400', '500', '600', '700'], variable: '--font-inter' });
+const onest = Onest({ subsets: ['latin', 'cyrillic'], weight: ['400', '500', '600', '700'], variable: '--font-main' });
 
 export const metadata: Metadata = {
   title: 'reflect',
@@ -25,7 +25,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" data-accent="violet" className={inter.variable}>
+    <html lang="en" data-accent="violet" className={onest.variable}>
       <body>{children}</body>
     </html>
   );
