@@ -89,7 +89,7 @@ export function GuideScreen({
       <ReadProgress />
       <div className="topbar">
         <button className="navbtn" aria-label="New guide" onClick={onHome}>
-          <Icon name="arrow-left" size={22} />
+          <Icon name="arrow-left-bold" size={22} />
         </button>
         <p className="topbar-req" title={request}>
           {request}

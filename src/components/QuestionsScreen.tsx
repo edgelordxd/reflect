@@ -55,7 +55,7 @@ export function QuestionsScreen({
       {/* Same model as the home screen: a slim top row, the question in the main area, the input at the bottom. */}
       <div className="topbar m-enter">
         <button className="navbtn" aria-label="Back" onClick={() => (i > 0 ? setI(i - 1) : onBack())}>
-          <Icon name="arrow-left" size={22} />
+          <Icon name="arrow-left-bold" size={22} />
         </button>
         <p className="topbar-req" title={request}>
           {request}
@@ -116,7 +116,7 @@ export function QuestionsScreen({
                   onClick={() => answer(o)}
                 >
                   {o}
-                  <Icon name="check" size={18} />
+                  <Icon name="check-bold" size={18} />
                 </button>
               ))}
             </div>

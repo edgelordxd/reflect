@@ -14,9 +14,16 @@ export function shuffleTints(random: () => number = Math.random): Tint[] {
   return a;
 }
 
-/** Sets the background colour (html[data-tint], see app.css); null brings back the home screen's mixed colours. */
+/** The accent of screens without a step colour (home, guide); the layout starts with it too. */
+export const HOME_ACCENT = 'violet';
+
+/**
+ * Sets the step colour: the background (html[data-tint], see app.css) and the accent (html[data-accent], accent.css)
+ * follow it, so buttons, picked answers and links match the background. null brings back the home colours.
+ */
 export function setTint(tint: Tint | null | undefined) {
   const root = document.documentElement;
   if (tint) root.dataset.tint = tint;
   else delete root.dataset.tint;
+  root.dataset.accent = tint ?? HOME_ACCENT;
 }

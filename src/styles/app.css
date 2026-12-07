@@ -148,6 +148,20 @@ html[data-tint='magenta'] {
   color: var(--ink);
   overflow-y: auto;
 }
+/* Input focus from the design system (glass.css «кольцо»): border in the accent and a soft 4px ring around it. */
+.ask-bar textarea {
+  transition:
+    border-color var(--dur-quick) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+.ask-bar textarea:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow:
+    var(--glass-hi),
+    var(--glass-shadow),
+    0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
+}
 .ask-bar textarea::placeholder {
   white-space: nowrap;
   text-overflow: ellipsis;
