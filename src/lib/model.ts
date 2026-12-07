@@ -12,14 +12,16 @@ const routerKey = env.OPENROUTER_API_KEY?.trim()
   .replace(/^Bearer\s+/i, '');
 const openrouter = routerKey ? createOpenRouter({ apiKey: routerKey }) : null;
 
-const pick = (direct: string, routed: string) =>
+type Effort = 'none' | 'minimal';
+const pick = (direct: string, routed: string, effort: Effort) =>
   env.ANTHROPIC_API_KEY || !openrouter
     ? anthropic(direct)
-    : // No extended thinking: on OpenRouter it was on by default and cost ~10 s before the first word of a guide.
-      openrouter(routed, { reasoning: { enabled: false, effort: 'none' } });
+    : // Thinking before writing cost ~10 s before the first word of a guide. Haiku can turn it off; Sonnet on
+      // OpenRouter cannot ("reasoning is mandatory"), so it gets the smallest effort.
+      openrouter(routed, { reasoning: effort === 'none' ? { enabled: false, effort } : { effort } });
 
-export const questionModel = () => pick(env.QUESTION_MODEL, env.OPENROUTER_QUESTION_MODEL);
-export const guideModel = () => pick(env.GUIDE_MODEL, env.OPENROUTER_GUIDE_MODEL);
+export const questionModel = () => pick(env.QUESTION_MODEL, env.OPENROUTER_QUESTION_MODEL, 'none');
+export const guideModel = () => pick(env.GUIDE_MODEL, env.OPENROUTER_GUIDE_MODEL, 'minimal');
 
 /* Output caps: a guide is ~2-4k tokens and questions well under 1k, so these only stop a runaway answer from
    eating a small prepaid budget. */
