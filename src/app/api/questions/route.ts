@@ -1,7 +1,7 @@
 import { generateText, Output } from 'ai';
 import { FollowUpsSchema, QuestionsSchema, type Questions } from '@/lib/schema';
 import { FOLLOWUPS_SYSTEM, followUpsPrompt, QUESTIONS_SYSTEM, questionsPrompt } from '@/lib/prompts';
-import { isMock, keyShape, QUESTION_MAX_TOKENS, questionModel } from '@/lib/model';
+import { isMock, QUESTION_MAX_TOKENS, questionModel } from '@/lib/model';
 import { limited, MAX_REQUEST, readAnswers } from '@/lib/limit';
 import { mockFollowUps, mockQuestions } from '@/lib/mock';
 
@@ -78,8 +78,6 @@ export async function POST(req: Request) {
     return Response.json(output);
   } catch (err) {
     console.error('questions failed', err);
-    // Short reason for debugging from the browser (provider error text only, never request data or keys).
-    const reason = `${(err as Error)?.name ?? 'Error'}: ${String((err as Error)?.message ?? err).slice(0, 300)} (${keyShape()})`;
-    return Response.json({ ...(deeper ? followUpsFallback(request) : fallback(request)), fallback: true, reason });
+    return Response.json({ ...(deeper ? followUpsFallback(request) : fallback(request)), fallback: true });
   }
 }

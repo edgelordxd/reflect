@@ -12,13 +12,6 @@ const routerKey = env.OPENROUTER_API_KEY?.trim()
   .replace(/^Bearer\s+/i, '');
 const openrouter = routerKey ? createOpenRouter({ apiKey: routerKey }) : null;
 
-/** Shape of the configured key for debugging (never the key itself). */
-export const keyShape = () =>
-  routerKey
-    ? `openrouter key: ${routerKey.length} chars, ${routerKey.startsWith('sk-or-') ? 'sk-or- prefix' : 'no sk-or- prefix'}, raw ${env.OPENROUTER_API_KEY!.length} chars`
-    : env.ANTHROPIC_API_KEY
-      ? 'anthropic key'
-      : 'no key';
 const pick = (direct: string, routed: string) =>
   env.ANTHROPIC_API_KEY || !openrouter ? anthropic(direct) : openrouter(routed);
 
