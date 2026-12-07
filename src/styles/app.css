@@ -97,14 +97,22 @@ html[data-tint='magenta'] {
 .rb::before {
   content: '';
   position: absolute;
-  inset: -14px -16px;
+  inset: -14px -18px;
   z-index: -1;
   pointer-events: none;
   background: color-mix(in srgb, white var(--rb-lift), transparent);
   -webkit-backdrop-filter: blur(var(--rb-blur));
   backdrop-filter: blur(var(--rb-blur));
-  -webkit-mask-image: radial-gradient(farthest-side, #000 50%, transparent);
-  mask-image: radial-gradient(farthest-side, #000 50%, transparent);
+  /* Full strength along the whole line from the first to the last letter; it fades out only beyond the text edges
+     (18px at the sides, 14px above and below). Two linear masks, intersected. */
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent),
+    linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent),
+    linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  mask-composite: intersect;
 }
 :root[data-blur='off'] .rb::before {
   display: none;
