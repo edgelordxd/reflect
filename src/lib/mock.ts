@@ -1,0 +1,50 @@
+import type { Block, Questions } from './schema';
+
+/* Fixtures for mock mode (MOCK=1 or no API key): the whole UI works offline,
+   and every block type can be checked by eye. */
+
+export function mockQuestions(request: string): Questions {
+  return {
+    topic: 'Replace a tyre',
+    safety: /motorway|highway|road|трас|дорог/i.test(request)
+      ? 'If you are on a motorway now: hazard lights on, everyone out on the side away from traffic and behind the barrier, then call roadside assistance.'
+      : null,
+    questions: [
+      { id: 'where', text: 'Where is the car right now?', why: 'On a road the first steps are about safety, at home they are about tools.', options: ['On a motorway', 'On a quiet street', 'At home or in a garage'] },
+      { id: 'kit', text: 'What do you have in the boot?', why: 'Decides whether you change the wheel or use a repair kit.', options: ['Spare wheel and jack', 'Only a repair kit', 'Not sure'] },
+      { id: 'level', text: 'Have you done this before?', why: 'Decides how much each step is explained.', options: ['Never', 'Watched someone', 'Yes, a few times'] },
+    ],
+  };
+}
+
+const tyre: (Block | string)[] = [
+  { type: 'meta', title: 'Changing your tyre on a quiet street', subtitle: 'Swap the flat for the spare in about 30 minutes, even the first time.', forYou: ['Quiet street, not a motorway', 'Spare wheel and jack in the boot', 'First time'], minutes: 6, sections: ['Before you start', 'Change the wheel', 'After the change'] },
+  { type: 'callout', tone: 'safety', title: 'Safe first, then the wheel', md: 'Park on **flat, firm ground**, handbrake on, hazard lights on. If the car is on a slope or soft verge, move it slowly a few metres first: a jack on a slope can slip.' },
+  { type: 'heading', text: 'Before you start' },
+  { type: 'text', md: 'You have a spare and a jack, so this is a full wheel change, not a repair kit job. Most of the effort is loosening the nuts; the rest is careful, not hard.' },
+  { type: 'checklist', title: 'What you need', items: [{ label: 'Spare wheel', note: 'Under the boot floor' }, { label: 'Jack and wheel brace', note: 'Usually next to the spare' }, { label: 'Locking wheel nut key', note: 'Glovebox or with the tools' }, { label: 'Gloves and a torch', note: 'Optional, but nice' }] },
+  { type: 'diagram', title: 'Which fix fits your flat', mermaid: 'flowchart TD\n  A[Flat tyre] --> B{Sidewall damaged?}\n  B -- yes --> C[Change to spare]\n  B -- no --> D{Have a spare?}\n  D -- yes --> C\n  D -- no --> E[Repair kit, max 80 km/h]\n  C --> F[Drive to a tyre shop]\n  E --> F', caption: 'With a spare in the boot you are on the left path.' },
+  { type: 'heading', text: 'Change the wheel' },
+  { type: 'steps', title: 'Step by step', items: [{ title: 'Loosen the nuts first', md: 'With the wheel still on the ground, turn each nut **half a turn anticlockwise**. Stand on the brace if it is tight.', minutes: 5 }, { title: 'Jack up the car', md: 'Put the jack under the **jacking point** nearest the flat (a notch in the sill, see the manual). Raise until the tyre is 3 cm off the ground.', minutes: 5, warning: 'Never put any part of your body under the car.' }, { title: 'Swap the wheels', md: 'Remove the nuts, pull the wheel towards you, lift the spare on and thread the nuts by hand.', minutes: 10 }, { title: 'Lower and tighten', md: 'Lower the car, then tighten the nuts **in a star pattern**, as hard as you can by hand.', minutes: 5 }] },
+  '{"type":"text","md": broken line on purpose: the parser skips it}',
+  { type: 'table', title: 'Spare wheel limits', columns: ['Spare type', 'Max speed', 'How far'], rows: [['Full-size', 'Normal', 'Any distance'], ['Space-saver (thin)', '80 km/h', 'About 80 km'], ['Repair kit', '80 km/h', 'To the nearest shop']], caption: 'Check the sticker on your spare: it shows the exact limit.' },
+  { type: 'heading', text: 'After the change' },
+  { type: 'chart', title: 'Tyre pressure: typical values', kind: 'bar', unit: 'bar', points: [{ label: 'City car', value: 2.2 }, { label: 'Family car', value: 2.4 }, { label: 'SUV', value: 2.6 }, { label: 'Space-saver', value: 4.2 }], caption: 'A space-saver needs much higher pressure: check it at the first petrol station.' },
+  { type: 'callout', tone: 'tip', title: 'Within 50 km', md: 'Re-tighten the nuts after about 50 km and take the flat to a tyre shop: many punctures are repaired for little money.' },
+];
+
+const mortgage: Block[] = [
+  { type: 'meta', title: 'How your mortgage really works', subtitle: 'See where each payment goes and what changes the total.', forYou: ['Buying a first flat', 'About $200,000', 'Want the basics'], minutes: 5, sections: ['The idea', 'Your numbers', 'What changes the total'] },
+  { type: 'heading', text: 'The idea' },
+  { type: 'text', md: 'A mortgage is a loan for a home, paid back **monthly** over many years. Each payment covers interest first, and the rest lowers the debt.' },
+  { type: 'heading', text: 'Your numbers' },
+  { type: 'loan', title: '$200,000 over 25 years at 4.5%', principal: 200000, ratePct: 4.5, years: 25, currency: '$', caption: 'Early payments are mostly interest, so overpaying early saves the most.' },
+  { type: 'heading', text: 'What changes the total' },
+  { type: 'table', title: 'Same loan, different choices', columns: ['Choice', 'Effect'], rows: [['15 years instead of 25', 'Higher payment, far less interest'], ['Rate 1% lower', 'Saves tens of thousands'], ['Overpay $100 a month', 'Ends years earlier']] },
+  { type: 'callout', tone: 'note', title: 'Get advice before signing', md: 'Ask a broker or the bank for the **APR** and all fees: they change the real cost.' },
+];
+
+export function mockGuideText(request: string): string {
+  const blocks = /mortgage|ипотек|іпотек|loan/i.test(request) ? mortgage : tyre;
+  return blocks.map((b) => (typeof b === 'string' ? b : JSON.stringify(b))).join('\n');
+}

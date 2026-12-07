@@ -1,0 +1,105 @@
+import { z } from 'zod';
+
+/* ---------- Clarifying questions ---------- */
+
+export const QuestionSchema = z.object({
+  id: z.string().describe('short slug, e.g. "situation"'),
+  text: z.string().describe('the question, one short sentence, in the user language'),
+  why: z.string().describe('one short line: what changes in the guide depending on the answer'),
+  options: z.array(z.string()).min(2).max(4).describe('2-4 tap-to-pick answers, each under 40 characters'),
+});
+
+export const QuestionsSchema = z.object({
+  topic: z.string().describe('the request restated as a 2-5 word topic, in the user language'),
+  safety: z
+    .string()
+    .nullable()
+    .describe('null, unless the person may be in danger right now: then one or two sentences of what to do first'),
+  questions: z.array(QuestionSchema).max(3),
+});
+
+export type Question = z.infer<typeof QuestionSchema>;
+export type Questions = z.infer<typeof QuestionsSchema>;
+
+export type Answer = { question: string; answer: string };
+
+/* ---------- Guide blocks ----------
+   The model writes one JSON block per line (JSONL). Each line is validated on the server on its own,
+   so one broken block is dropped and the rest of the guide still arrives. */
+
+const text = z.string().min(1);
+
+export const BlockSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('meta'),
+    title: text,
+    subtitle: text,
+    forYou: z.array(text).max(4),
+    minutes: z.number().int().positive().max(120),
+    sections: z.array(text).max(8),
+  }),
+  z.object({ type: z.literal('heading'), text }),
+  z.object({ type: z.literal('text'), md: text }),
+  z.object({
+    type: z.literal('callout'),
+    tone: z.enum(['safety', 'tip', 'note']),
+    title: text,
+    md: text,
+  }),
+  z.object({
+    type: z.literal('checklist'),
+    title: text,
+    items: z.array(z.object({ label: text, note: z.string().optional() })).min(1).max(14),
+  }),
+  z.object({
+    type: z.literal('steps'),
+    title: text,
+    items: z
+      .array(
+        z.object({
+          title: text,
+          md: text,
+          minutes: z.number().positive().optional(),
+          warning: z.string().optional(),
+        }),
+      )
+      .min(1)
+      .max(14),
+  }),
+  z.object({
+    type: z.literal('table'),
+    title: text,
+    columns: z.array(text).min(2).max(5),
+    rows: z.array(z.array(z.string())).min(1).max(12),
+    caption: z.string().optional(),
+  }),
+  z.object({
+    type: z.literal('chart'),
+    title: text,
+    kind: z.enum(['bar', 'line']),
+    unit: z.string(),
+    points: z.array(z.object({ label: text, value: z.number() })).min(2).max(16),
+    caption: text,
+  }),
+  z.object({
+    type: z.literal('diagram'),
+    title: text,
+    mermaid: text,
+    caption: text,
+  }),
+  z.object({
+    type: z.literal('loan'),
+    title: text,
+    principal: z.number().positive(),
+    ratePct: z.number().min(0).max(40),
+    years: z.number().int().min(1).max(40),
+    currency: z.string().max(4),
+    caption: text,
+  }),
+]);
+
+export type Block = z.infer<typeof BlockSchema>;
+export type BlockOf<T extends Block['type']> = Extract<Block, { type: T }>;
+
+/** What the guide endpoint streams to the browser, one JSON object per line. */
+export type GuideEvent = { kind: 'block'; block: Block } | { kind: 'error'; message: string } | { kind: 'done' };

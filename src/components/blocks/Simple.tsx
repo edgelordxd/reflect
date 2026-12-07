@@ -1,0 +1,131 @@
+'use client';
+import { useState } from 'react';
+import type { BlockOf } from '@/lib/schema';
+import { Icon, type IconName } from '../Icon';
+import { Md } from '../Md';
+
+const CHECK = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" />
+  </svg>
+);
+
+export function TextBlock({ b }: { b: BlockOf<'text'> }) {
+  return (
+    <div className="prose">
+      <Md text={b.md} />
+    </div>
+  );
+}
+
+const TONE: Record<BlockOf<'callout'>['tone'], IconName> = { safety: 'shield-warning', tip: 'lightbulb', note: 'info' };
+
+export function Callout({ b }: { b: BlockOf<'callout'> }) {
+  return (
+    <aside className={`callout ${b.tone}`} role={b.tone === 'safety' ? 'alert' : undefined}>
+      <Icon name={TONE[b.tone]} size={22} />
+      <div className="prose">
+        <b className="callout-title">{b.title}</b>
+        <Md text={b.md} />
+      </div>
+    </aside>
+  );
+}
+
+export function Checklist({ b }: { b: BlockOf<'checklist'> }) {
+  const [done, setDone] = useState<boolean[]>([]);
+  return (
+    <figure className="panel vis">
+      <figcaption className="vis-head">
+        <Icon name="list-checks" size={18} />
+        {b.title}
+      </figcaption>
+      <div className="list">
+        {b.items.map((it, i) => (
+          <button
+            key={i}
+            className={`item${done[i] ? ' on' : ''}`}
+            aria-pressed={!!done[i]}
+            onClick={() => setDone((d) => Object.assign([...d], { [i]: !d[i] }))}
+          >
+            <span className={`box${done[i] ? ' m-check' : ''}`}>{CHECK}</span>
+            <span className="txt">
+              <b>{it.label}</b>
+              {it.note && <small>{it.note}</small>}
+            </span>
+          </button>
+        ))}
+      </div>
+    </figure>
+  );
+}
+
+export function Steps({ b }: { b: BlockOf<'steps'> }) {
+  const total = b.items.reduce((s, it) => s + (it.minutes ?? 0), 0);
+  return (
+    <figure className="panel vis">
+      <figcaption className="vis-head">
+        <Icon name="footprints" size={18} />
+        {b.title}
+        {total > 0 && (
+          <span className="vis-meta">
+            <Icon name="clock" size={16} />~{Math.round(total)} min
+          </span>
+        )}
+      </figcaption>
+      <ol className="steps">
+        {b.items.map((it, i) => (
+          <li key={i} className="step">
+            <span className="step-n">{i + 1}</span>
+            <div className="step-body prose">
+              <b className="step-title">
+                {it.title}
+                {it.minutes ? <span className="xp">{it.minutes} min</span> : null}
+              </b>
+              <Md text={it.md} />
+              {it.warning && (
+                <p className="step-warn">
+                  <Icon name="warning" size={18} />
+                  {it.warning}
+                </p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </figure>
+  );
+}
+
+export function Table({ b }: { b: BlockOf<'table'> }) {
+  return (
+    <figure className="panel vis">
+      <figcaption className="vis-head">
+        <Icon name="table" size={18} />
+        {b.title}
+      </figcaption>
+      {/* Wide screens: a real table. Phones: each row becomes a small card, no sideways scrolling. */}
+      <table className="tbl">
+        <thead>
+          <tr>
+            {b.columns.map((c, i) => (
+              <th key={i}>{c}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {b.rows.map((r, i) => (
+            <tr key={i}>
+              {b.columns.map((c, j) => (
+                <td key={j} data-col={c}>
+                  {r[j] ?? ''}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {b.caption && <p className="vis-cap">{b.caption}</p>}
+    </figure>
+  );
+}

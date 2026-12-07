@@ -1,0 +1,102 @@
+/* Стекло — общие классы дизайн-системы Aspect (glass.md). Вид — макет «Linear в стекле», правила Apple Liquid Glass поверх.
+   Копируй файл целиком в <style> сразу после tokens.css, ничего в нём не меняя: всё берётся из токенов.
+   Два слоя, как у Apple: .glass — навигация и управление (нижняя панель, боковая панель, док, кнопки, меню, лист),
+   .material — содержимое (карточки, сгруппированные списки). Стекло на стекло не кладём, строки списков без размытия:
+   размытие дорогое для видеокарты, поэтому не больше 6–8 размытых поверхностей на экран. */
+
+/* 1. Фон страницы: стекло видно только поверх цвета, на белом оно превращается в серые карточки.
+   Пятна — отдельный слой position: fixed: при прокрутке он не перерисовывается. */
+body { background: var(--page); }
+body::before {
+  content: ""; position: fixed; inset: -10%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38% 30% at 18% 12%, var(--blob-1), transparent 70%),
+    radial-gradient(34% 28% at 88% 30%, var(--blob-2), transparent 70%),
+    radial-gradient(40% 30% at 30% 78%, var(--blob-3), transparent 70%),
+    radial-gradient(30% 26% at 85% 88%, var(--blob-4), transparent 70%),
+    radial-gradient(30% 24% at 60% 50%, var(--blob-5), transparent 70%),
+    radial-gradient(28% 24% at 12% 50%, var(--blob-6), transparent 70%);
+}
+/* Жидкий фон «Шёлк» (liquid-bg.js, выбор пользователя 04.12.2026): те же пятна плывут и перетекают.
+   Пока он работает, неподвижные пятна прячутся; без WebGL и в запасных режимах остаются они. */
+.liquid-bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; display: block; }
+:root.has-liquid-bg body::before, :root.has-liquid-bg body::after { display: none; }
+
+/* 2. Поверхности. Слой управления — стекло: блик по кромке, мягкая тень, размытие. */
+.glass, .glass-strong {
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-hi), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.glass-strong { background: var(--glass-strong); }
+/* Слой содержимого — материал. В макете он выглядит как стекло (блик и тень), но другое стекло в него не кладут. */
+.material { background: var(--material); border: 1px solid var(--material-edge); box-shadow: var(--glass-hi), var(--glass-shadow); -webkit-backdrop-filter: var(--material-blur); backdrop-filter: var(--material-blur); }
+/* Нажимаемое стекло светлеет под пальцем (у Apple стекло «загорается» при касании). */
+button.glass:not(:disabled):active, a.glass:active, .glass[role="button"]:active { background: var(--glass-strong); }
+/* Плотная поверхность без размытия: строки, длинные списки, всё, что повторяется. */
+.glass-dense { background: var(--glass-dense); border: 1px solid var(--glass-edge); box-shadow: var(--glass-hi); }
+
+/* 3. Запасные варианты (у Apple стекло тоже меняется от «Уменьшить прозрачность» и «Увеличить контраст»):
+   без размытия поверхности становятся почти белыми, чтобы текст читался.
+   а) браузер не умеет backdrop-filter; б) системная настройка «уменьшить прозрачность» (macOS, iOS, Windows
+   «Эффекты прозрачности» — где браузер её передаёт); в) data-glass="off" на <html> — настройка в самом приложении
+   (например, для слабого телефона). */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass: var(--glass-solid); --glass-strong: var(--glass-solid); --glass-dense: var(--glass-solid); --material: var(--glass-solid); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass: var(--glass-solid); --glass-strong: var(--glass-solid); --glass-dense: var(--glass-solid); --material: var(--glass-solid); --glass-blur: none; --material-blur: none; }
+}
+:root[data-glass="off"] { --glass: var(--glass-solid); --glass-strong: var(--glass-solid); --glass-dense: var(--glass-solid); --material: var(--glass-solid); --glass-blur: none; --material-blur: none; }
+
+/* «Увеличить контраст» (prefers-contrast: more): поверхности плотные, рамки и подписи темнее. */
+@media (prefers-contrast: more) {
+  :root { --glass: var(--glass-solid); --glass-strong: #fff; --glass-dense: #fff; --material: #fff; --glass-blur: none; --material-blur: none;
+    --glass-edge: color-mix(in srgb, var(--ink) 35%, transparent); --material-edge: color-mix(in srgb, var(--ink) 35%, transparent);
+    --glass-sep: color-mix(in srgb, var(--ink) 25%, transparent); --muted: #3c3c4a;
+    --ctl-edge: color-mix(in srgb, var(--ink) 45%, transparent); --field-edge: color-mix(in srgb, var(--ink) 45%, transparent);
+    --row-sep: color-mix(in srgb, var(--ink) 30%, transparent); }
+}
+
+/* 4. Высокая контрастность Windows (forced-colors): стекло и пятна убираются, рамки становятся системными. */
+@media (forced-colors: active) {
+  body::before, .liquid-bg { display: none; }
+  .glass, .glass-strong, .glass-dense, .material { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border-color: CanvasText; }
+}
+
+/* 5. Полосы прокрутки: на Windows они не прячутся, как на телефоне и Mac, поэтому тонкие и в цвет проекта.
+   scrollbar-gutter держит место под полосу: содержимое не прыгает, когда страница становится длиннее экрана. */
+html { scrollbar-gutter: stable; scrollbar-color: color-mix(in srgb, var(--accent) 35%, transparent) transparent; }
+* { scrollbar-width: thin; }
+/* Safari и старые Chromium не знают scrollbar-color: там тонкая полоса через ::-webkit-scrollbar. */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+
+/* 6. Кнопки и поля в карточке. Карточка (.panel, .material, список) на светлом фоне почти белая, и стеклянная
+   кнопка на ней сливается: стекло на стекло. Поэтому внутри содержимого вторичные кнопки не стеклянные,
+   а с лёгкой заливкой цветом проекта и рамкой (--ctl, --ctl-edge), поля — белые с нейтральной рамкой (--field-edge).
+   Основная кнопка (.btn без .sec) не меняется. Селекторы с контейнером сильнее правил компонентов,
+   поэтому порядок подключения файлов неважен. */
+:is(.panel, .material, .glist, .list, .glass-dense, .sheet) :is(.mini, .btn.sec, .navbtn, .ibtn, .dd-btn, .stepper button) {
+  background: var(--ctl); border-color: var(--ctl-edge); box-shadow: var(--glass-hi); color: var(--ink);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+:is(.panel, .material, .glist, .list, .glass-dense, .sheet) :is(.mini, .btn.sec, .navbtn, .ibtn, .dd-btn, .stepper button):not(:disabled):is(:hover, :active) { background: var(--ctl-hover); }
+:is(.panel, .material, .glist, .list, .glass-dense, .sheet) :is(.inp, .a-in, input:not([type]), input[type="text"], input[type="number"], input[type="search"], input[type="date"], input[type="time"], textarea, select) {
+  background: var(--field); border: 1px solid var(--field-edge);
+  box-shadow: inset 0 1px 2px rgba(40, 40, 90, .06), 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent);
+  transition: border-color var(--dur-quick) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+}
+/* Фокус поля — «кольцо» (выбор пользователя 03.12.2026): рамка цветом проекта, вокруг мягко раскрывается кольцо 4px. */
+:is(.panel, .material, .glist, .list, .glass-dense, .sheet) :is(.inp, .a-in, input:not([type]), input[type="text"], input[type="number"], input[type="search"], input[type="date"], input[type="time"], textarea, select):focus-visible {
+  border-color: var(--accent); outline: none;
+  box-shadow: inset 0 1px 2px rgba(40, 40, 90, .06), 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+@media (forced-colors: active) {
+  :is(.panel, .material, .glist, .list, .glass-dense, .sheet) :is(.mini, .btn.sec, .navbtn, .ibtn, .dd-btn, .stepper button, .inp, .a-in, input, textarea, select) { border-color: ButtonText; }
+}
+/* Состояния поверх: «Точно?», открытое меню, ошибка в поле — рамкой цвета проекта. */
+:is(.panel, .material, .glist, .list, .glass-dense, .sheet) :is(.mini.sure, .dd-btn[aria-expanded="true"], .inp.err) { border-color: var(--accent); }

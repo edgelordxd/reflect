@@ -1,0 +1,155 @@
+/* Токены дизайн-системы (скилл project-color-artifact-style).
+   Копируй этот файл целиком в <style> артефакта и поменяй одну строку --accent на цвет проекта.
+   Только светлая тема: без light-dark(), без prefers-color-scheme: dark, без :root[data-theme].
+   Переменные задаются обычными значениями на :root.
+   Основа — макет «Linear в стекле» (решение 02.12.2026, https://claude.ai/artifact/KMQYeyHxq8TFSy76vish9F):
+   его вид сохраняется, правила Apple Liquid Glass (HIG: Liquid Glass, Materials) лежат поверх. Токены ниже,
+   правила — glass.md, готовые классы, фон страницы и запасные варианты — glass.css.
+   Движение: токены --dur-*, --ease-*, --rise и др. в конце :root; правила — motion.md, готовые классы — motion.css.
+   Порядок в <style>: tokens.css, glass.css, motion.css.
+
+   Шрифт: Inter везде, как в макете и у Linear. Подключай в <head> (Google Fonts):
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+*/
+
+:root {
+  color-scheme: light;
+
+  /* Палитра цветов проектов Claude: значения accent. Русские названия в скобках. */
+  --p-red: #dc3c3d;     /* красный */
+  --p-orange: #e2742b;  /* оранжевый */
+  --p-green: #2f9e5b;   /* зелёный */
+  --p-aqua: #1fa5b8;    /* бирюзовый */
+  --p-blue: #3b6fe0;    /* синий */
+  --p-violet: #7c5ce0;  /* фиолетовый */
+  --p-magenta: #d6457a; /* пурпурный */
+  --p-yellow: #dba514;  /* жёлтый: на заливке --t500 текст и иконки --t800, а не белые (белый на жёлтом не читается) */
+  --p-gray: #6b7280;    /* серый */
+  --p-black: #141414;   /* чёрный («без цвета» в Claude): шкала t50–t800 выходит нейтрально-серой */
+
+  /* Цвет проекта: единственная строка, которая меняется от проекта к проекту. */
+  --accent: var(--p-magenta);
+  /* Текст и иконки на заливке --t500 (выбранная вкладка, основная кнопка, бейдж опыта): белый.
+     Для yellow поменяй на var(--t800): белый на жёлтом не читается. */
+  --on-accent: #fff;
+
+  /* Шкала оттенков из того же цвета (больше цвета без новых цветов). */
+  --t50: color-mix(in srgb, var(--accent) 3%, #fff);
+  --t100: color-mix(in srgb, var(--accent) 7%, #fff);
+  --t200: color-mix(in srgb, var(--accent) 15%, #fff);
+  --t300: color-mix(in srgb, var(--accent) 30%, #fff);
+  --t400: color-mix(in srgb, var(--accent) 60%, #fff);
+  --t500: var(--accent);
+  --t600: color-mix(in srgb, var(--accent) 82%, #000);
+  --t700: color-mix(in srgb, var(--accent) 64%, #000);
+  --t800: color-mix(in srgb, var(--accent) 45%, #000);
+
+  /* Акцент и оттенки. */
+  --accent-soft: var(--t200);                          /* ~15% цвета на белом: фон выполненных пунктов и уведомлений */
+  --bg: var(--t50);                                    /* ~3% цвета на белом */
+  --line: color-mix(in srgb, var(--accent) 10%, #fff); /* ~10% */
+  --sunk: color-mix(in srgb, var(--accent) 6%, #fff);  /* ~6%: подложка прогресса */
+  /* Пример (мягкий красный): accent #dc3c3d, accent-soft #f9e0e0, bg #fcf7f7, line #efdede, sunk #f6ecec.
+     Пример (magenta, трекер «Привычек»): accent #d6457a, accent-soft #f9e0ea, bg #fcf6f9, line #f0dde5, sunk #f7ebf0. */
+
+  /* Нейтральные. Текст лежит на стекле, поэтому --muted темнее прежнего: контраст от 4.5:1 на светлых пятнах. */
+  --ink: #14142a;
+  --muted: #55566e;
+  --surface: var(--glass-dense); /* плотная поверхность строк и списков без размытия (glass.md) */
+
+  /* Шрифт: Inter (400, 500, 600, 700) везде, как в макете; пока он грузится — системный (SF Pro, Segoe UI). */
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+
+  /* Стекло (glass.md) — только слой навигации и управления, вариант Apple «regular»:
+     нижняя панель вкладок, боковая панель, док, кнопки и сегмент, меню, лист. Не у содержимого. */
+  --glass: rgba(255, 255, 255, .42);        /* нижняя панель, док, кнопки-капсулы на стекле */
+  --glass-strong: rgba(255, 255, 255, .62); /* боковая панель, меню, лист, поле: в них читают и вводят (у Apple плотнее панели вкладок) */
+  --glass-dense: rgba(255, 255, 255, .72);  /* строки внутри карточек: без размытия */
+  /* Материал — слой содержимого: карточки, сгруппированные списки, KPI. В макете карточки из того же стекла
+     (блик по кромке и мягкая тень), поэтому значения совпадают со стеклом; роль другая — см. glass.md. */
+  --material: rgba(255, 255, 255, .42);
+  --material-edge: rgba(255, 255, 255, .75);
+  --material-blur: blur(22px) saturate(1.8);
+  --glass-solid: rgba(255, 255, 255, .9);   /* запасной вариант без размытия (glass.css) */
+  --glass-edge: rgba(255, 255, 255, .75);   /* рамка стекла */
+  --glass-sep: rgba(255, 255, 255, .55);    /* разделитель строк на стекле */
+  --glass-blur: blur(22px) saturate(1.8);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -1px 0 rgba(255, 255, 255, .25); /* блик по кромке */
+  --glass-shadow: 0 8px 24px rgba(40, 40, 90, .08);  /* мягкая тень стекла */
+  --glow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent); /* свечение отмеченного и заливки прогресса */
+
+  /* Управление внутри содержимого (glass.md, «Кнопки и поля в карточке»). Карточка почти белая, поэтому белая кнопка
+     и белое поле на ней не видны: вторичные кнопки получают лёгкую заливку цветом проекта и рамку,
+     поля — белую заливку и нейтральную волосяную рамку. Решение 03.12.2026 (пользователь: «белые кнопки не видно»). */
+  --ctl: color-mix(in srgb, var(--accent) 9%, #fff);        /* заливка вторичной кнопки в карточке */
+  --ctl-hover: color-mix(in srgb, var(--accent) 16%, #fff); /* она же при наведении и нажатии */
+  --ctl-edge: color-mix(in srgb, var(--accent) 32%, transparent); /* её рамка */
+  --field: #fff;                                            /* заливка поля в карточке */
+  --field-edge: rgba(20, 20, 42, .18);                      /* рамка поля: видна на белом, не спорит с текстом */
+  --row-sep: rgba(20, 20, 42, .09);                         /* разделитель записей длинного списка (раскрывающаяся строка): светлая линия на белой карточке не видна */
+
+  /* Радиусы. Кнопки, вкладки и сегмент — капсулы (999px). Вложенные формы концентричны: радиус внутренней =
+     радиус внешней − отступ между ними (например, список 18px с padding 4px → строка 14px). */
+  --r-card: 18px;  /* карточка, док, меню, сгруппированный список, боковая панель (как в макете) */
+  --r-row: 14px;   /* строка, KPI, уведомление */
+  --r-ctl: 12px;   /* поле, пункт меню */
+  --r-sheet: 32px; /* нижний лист: у Apple радиус листа увеличен */
+
+  /* Фон страницы из макета: светлая основа и шесть пастельных пятен — сиреневое, голубое, розовое, мятное, жёлтое, оранжевое.
+     Одинаковые у всех проектов: стекло берёт цвет у фона, а цвет проекта остаётся у прогресса, отметок
+     и основной кнопки. Рисует glass.css. */
+  --page: #eef0fb;
+  --blob-1: #b9b2ff;
+  --blob-2: #9fd8ff;
+  --blob-3: #ffc9e4;
+  --blob-4: #c6f0d8;
+  --blob-5: #ffe7a3; /* жёлтое (выбор пользователя 07.12.2026: «шесть пятен») */
+  --blob-6: #ffcaa0; /* персиково-оранжевое */
+
+  /* Высота шапки главной страницы: h1 + подзаголовок (см. components.md, «Шапка главной страницы»). */
+  --hdr: calc(clamp(32px, 5vw, 46px) * 1.05 + 4px + 21px);
+
+  /* Движение, характер «Мягкий поток» (решение 02.12.2026; правила — motion.md, классы — motion.css).
+     Плавное замедление без перелёта и пружины, двигаем только transform и opacity. */
+  --dur-press: 90ms;       /* отклик на нажатие */
+  --dur-quick: 160ms;      /* цвет, рамка, мелкая смена состояния */
+  --dur-base: 260ms;       /* появление, исчезновение, раскрытие */
+  --dur-screen: 380ms;     /* смена вкладки и экрана, нижний лист, полоса прогресса */
+  --dur-reward: 700ms;     /* награда за действие: отметка, опыт, счётчик */
+  --dur-celebrate: 1400ms; /* праздник: закрытый день, новый уровень */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);     /* вход и награда: быстро начинается, долго и мягко садится */
+  --ease-in: cubic-bezier(.4, 0, 1, 1);        /* уход: разгоняется и исчезает */
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1); /* перемещение на месте: индикатор вкладки, перестановка */
+  --stagger: 35ms;         /* шаг каскада строк, не больше 8 шагов */
+  --rise: 10px;            /* путь появления снизу */
+  --press-scale: .97;      /* сжатие при нажатии */
+  --reward-scale: 1.08;    /* увеличение награды */
+}
+
+/* Меньше движения: те же длительности, но без пути и масштаба — остаётся только прозрачность.
+   Системная настройка или атрибут data-motion="reduce" на <html> (настройка в самом приложении). */
+@media (prefers-reduced-motion: reduce) {
+  :root { --rise: 0px; --press-scale: 1; --reward-scale: 1; --stagger: 0ms; }
+}
+:root[data-motion="reduce"] { --rise: 0px; --press-scale: 1; --reward-scale: 1; --stagger: 0ms; }
+
+/* Типографика. */
+body {
+  margin: 0;
+  background: var(--page); /* пятна поверх рисует glass.css */
+  color: var(--ink);
+  font: 400 16px/1.5 var(--font); /* текст 16px/1.5 */
+  font-variant-numeric: tabular-nums; /* цифры tabular-nums */
+}
+h1 { font-weight: 600; font-size: clamp(32px, 5vw, 46px); letter-spacing: -0.02em; line-height: 1.05; }
+.sub { font-size: 15px; color: var(--muted); } /* подзаголовок под h1 */
+h2 { font-weight: 600; font-size: 20px; letter-spacing: -0.01em; }
+.cap { font-size: 13px; font-weight: 500; color: var(--muted); } /* подписи, без капса */
+.kpi { font-weight: 600; font-size: 28px; letter-spacing: -0.02em; } /* KPI 600, 26–30px */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } /* фокус везде */
+
+/* Иконки Phosphor (icons.md): у элемента ph-* внутри :host { display: contents }, а svg рисуется размером
+   атрибута size, по умолчанию 1em. Поэтому width/height на ph-элементе не меняют рисунок: размер задаём
+   font-size (svg = 1em), центрируем flex. Атрибут size, если стоит, должен совпадать с font-size. */
+[weight="duotone"] { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1em; height: 1em; font-size: var(--ic, 20px); line-height: 0; vertical-align: middle; }

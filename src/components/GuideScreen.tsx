@@ -1,0 +1,202 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import type { Answer, Block, BlockOf } from '@/lib/schema';
+import { streamGuide } from '@/lib/client';
+import { saveGuide, type SavedGuide } from '@/lib/store';
+import { BlockView } from './blocks';
+import { Icon } from './Icon';
+import { Mascot } from './Mascot';
+
+/* What the person reads while the first words are on their way: proof that their answers are being used. */
+const STATUS = ['Reading your answers', 'Choosing what to explain with pictures', 'Planning the sections', 'Writing'];
+
+type Phase = 'loading' | 'streaming' | 'done' | 'error';
+
+export function GuideScreen({ request, answers, saved, onHome, onRefine }: { request: string; answers: Answer[]; saved?: SavedGuide; onHome: () => void; onRefine: (note: string) => void }) {
+  const [blocks, setBlocks] = useState<Block[]>(saved?.blocks ?? []);
+  const [phase, setPhase] = useState<Phase>(saved ? 'done' : 'loading');
+  const [error, setError] = useState('');
+  const [status, setStatus] = useState(0);
+  const [run, setRun] = useState(0);
+  const id = useRef(saved?.id ?? crypto.randomUUID());
+
+  useEffect(() => {
+    if (saved && run === 0) return;
+    const ctrl = new AbortController();
+    const got: Block[] = [];
+    setBlocks([]);
+    setPhase('loading');
+    setError('');
+    streamGuide(
+      request,
+      answers,
+      (e) => {
+        if (e.kind === 'block') {
+          got.push(e.block);
+          setBlocks([...got]);
+          setPhase('streaming');
+        } else if (e.kind === 'done') {
+          setPhase('done');
+          saveGuide({ id: id.current, request, answers, blocks: got, at: Date.now() });
+        } else {
+          setError(e.message);
+          setPhase('error');
+          if (got.length > 3) saveGuide({ id: id.current, request, answers, blocks: got, at: Date.now() });
+        }
+      },
+      ctrl.signal,
+    ).catch((err) => {
+      if (ctrl.signal.aborted) return;
+      setError((err as Error).message);
+      setPhase('error');
+    });
+    return () => ctrl.abort();
+  }, [request, answers, saved, run]);
+
+  useEffect(() => {
+    if (phase !== 'loading') return;
+    const t = setInterval(() => setStatus((s) => Math.min(s + 1, STATUS.length - 1)), 1800);
+    return () => clearInterval(t);
+  }, [phase]);
+
+  const meta = blocks.find((b): b is BlockOf<'meta'> => b.type === 'meta');
+  const body = blocks.filter((b) => b.type !== 'meta');
+  const headings = body.filter((b) => b.type === 'heading').map((b) => (b as BlockOf<'heading'>).text);
+  const forYou = meta?.forYou.length ? meta.forYou : answers.filter((a) => a.question !== 'Change to the previous version').map((a) => a.answer);
+  const writing = phase === 'loading' || phase === 'streaming';
+
+  return (
+    <main className="wrap guide">
+      <ReadProgress />
+      <div className="topbar">
+        <button className="navbtn" aria-label="New guide" onClick={onHome}>
+          <Icon name="arrow-left" size={22} />
+        </button>
+        <p className="topbar-req" title={request}>{request}</p>
+      </div>
+
+      <header className="g-head m-enter">
+        {forYou.length > 0 && (
+          <div className="for-you">
+            <span className="cap">
+              <Icon name="user-focus" size={16} /> Written for you
+            </span>
+            <div className="chips">
+              {forYou.map((f, i) => (
+                <span key={i} className="chip static">{f}</span>
+              ))}
+            </div>
+          </div>
+        )}
+        {meta ? (
+          <>
+            <h1 className="g-title">{meta.title}</h1>
+            <p className="sub">{meta.subtitle}</p>
+            <p className="cap g-time">
+              <Icon name="clock" size={16} /> {meta.minutes} min read
+            </p>
+          </>
+        ) : (
+          <>
+            <div className="m-skel" style={{ height: 40, width: '85%', marginTop: 8 }} />
+            <div className="m-skel" style={{ height: 18, width: '65%', marginTop: 12 }} />
+          </>
+        )}
+      </header>
+
+      {writing && (
+        <section className="panel writing m-fade" aria-live="polite">
+          <Mascot mood={phase === 'loading' ? 'think' : 'write'} size={52} />
+          <div className="writing-body">
+            {meta?.sections.length ? (
+              <>
+                <b>Writing your guide</b>
+                <ol className="outline">
+                  {meta.sections.map((s, i) => {
+                    const done = headings.length > i + 1;
+                    const now = Math.max(headings.length, 1) === i + 1;
+                    return (
+                      <li key={i} className={done ? 'done' : now ? 'cur' : ''}>
+                        <span className="o-dot" />
+                        {s}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </>
+            ) : (
+              <>
+                <b key={status} className="m-fade">{STATUS[status]}…</b>
+                <span className="cap">Usually 20–40 seconds. Sections appear as they are written.</span>
+              </>
+            )}
+          </div>
+        </section>
+      )}
+
+      <article className="g-body">
+        {body.map((b, i) => (
+          <div key={i} className="blk m-enter">
+            <BlockView b={b} />
+          </div>
+        ))}
+        {phase === 'streaming' && <div className="m-skel blk" style={{ height: 96 }} aria-hidden="true" />}
+      </article>
+
+      {phase === 'error' && (
+        <div className="panel notice m-enter" role="alert">
+          <Icon name="warning" size={22} />
+          <div>
+            <b>{error}</b>
+            <p className="cap">{blocks.length ? 'What arrived is kept above.' : 'Your answers are kept, so retrying takes one tap.'}</p>
+          </div>
+          <button className="btn" onClick={() => setRun((r) => r + 1)}>
+            <Icon name="arrow-clockwise" /> Try again
+          </button>
+        </div>
+      )}
+
+      {phase === 'done' && (
+        <section className="panel fit m-enter">
+          <div className="fit-head">
+            <Mascot mood="happy" size={48} />
+            <div>
+              <b>Did this fit your situation?</b>
+              <p className="cap">Ask for a different take. Your answers stay the same.</p>
+            </div>
+          </div>
+          <div className="row">
+            <button className="btn sec" onClick={() => onRefine('Make it simpler and shorter, fewer terms')}>Simpler</button>
+            <button className="btn sec" onClick={() => onRefine('Go deeper, more detail and numbers')}>More detail</button>
+            <button className="btn sec has-ic" onClick={onHome}>
+              <Icon name="pencil-simple" /> New guide
+            </button>
+          </div>
+          <p className="cap disclaimer">Written by AI from your answers. For anything risky, double-check with a professional.</p>
+        </section>
+      )}
+    </main>
+  );
+}
+
+/** Thin reading progress line at the very top: on a phone it tells how much of a long guide is left. */
+function ReadProgress() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    const on = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const h = document.documentElement.scrollHeight - innerHeight;
+        ref.current?.style.setProperty('--p', String(h > 0 ? Math.min(scrollY / h, 1) : 0));
+      });
+    };
+    addEventListener('scroll', on, { passive: true });
+    return () => removeEventListener('scroll', on);
+  }, []);
+  return (
+    <div className="readbar m-bar" ref={ref} aria-hidden="true">
+      <i />
+    </div>
+  );
+}
