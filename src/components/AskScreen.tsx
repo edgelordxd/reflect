@@ -44,14 +44,22 @@ export function AskScreen({
   }, []);
   // The offer leaves by itself after 5 s, as if kept: the ring in its corner shows the time left.
   const showOffer = offer && !intro;
+  const [leaving, setLeaving] = useState(false);
   useEffect(() => {
     if (!showOffer) return;
     const t = setTimeout(() => {
-      dismissOffer();
-      setOffer(false);
+      setLeaving(true); // sinks away (m-leave, dur-quick), then unmounts
     }, 5000);
     return () => clearTimeout(t);
   }, [showOffer]);
+  useEffect(() => {
+    if (!leaving) return;
+    const t = setTimeout(() => {
+      dismissOffer();
+      setOffer(false);
+    }, 200);
+    return () => clearTimeout(t);
+  }, [leaving]);
   const introDone = useCallback(() => {
     hdr.current?.classList.add('dissolve-in'); // the header appears with the same dissolve the intro ended with
     delete document.documentElement.dataset.intro;
@@ -80,23 +88,6 @@ export function AskScreen({
         <p className="cap rb">{s.askCaption}</p>
       </section>
 
-      {showOffer && !offerSeen() && (
-        <div className="bg-offer m-enter" role="region" aria-label={s.animatedBg}>
-          <Icon name="waves" size={20} />
-          <span className="grow">{s.stillBgOffer}</span>
-          <button className="btn sec" onClick={() => closeOffer(true)}>
-            {s.turnOff}
-          </button>
-          {/* 5 s countdown ring instead of a cross (user 2026-12-07); a tap on it also keeps the motion. */}
-          <button className="close timer" aria-label={s.keepMoving} onClick={() => closeOffer(false)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle className="track" cx="12" cy="12" r="10" />
-              <circle className="run" cx="12" cy="12" r="10" pathLength="1" />
-            </svg>
-          </button>
-        </div>
-      )}
-
       {/* Only the input and the button sit at the bottom, where the thumb reaches them. */}
       <Composer
         value={text}
@@ -106,6 +97,25 @@ export function AskScreen({
         placeholder={s.askPlaceholder}
         sendLabel={s.continue}
         busy={busy}
+        above={
+          showOffer &&
+          !offerSeen() && (
+            <div className={`bg-offer ${leaving ? 'm-leave' : 'm-enter'}`} role="region" aria-label={s.animatedBg}>
+              <Icon name="waves" size={20} />
+              <span className="grow">{s.stillBgOffer}</span>
+              <button className="btn sec" onClick={() => closeOffer(true)}>
+                {s.turnOff}
+              </button>
+              {/* 5 s countdown ring instead of a cross (user 2026-12-07); a tap on it also keeps the motion. */}
+              <button className="close timer" aria-label={s.keepMoving} onClick={() => closeOffer(false)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle className="track" cx="12" cy="12" r="10" />
+                  <circle className="run" cx="12" cy="12" r="10" pathLength="1" />
+                </svg>
+              </button>
+            </div>
+          )
+        }
       />
     </main>
   );

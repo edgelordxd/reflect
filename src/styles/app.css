@@ -595,7 +595,7 @@ html[data-tint='magenta'] {
 .callout-title {
   display: block;
   font-weight: 600;
-  margin-bottom: 4px;
+  margin-bottom: 12px;
 }
 .callout.safety {
   background: var(--t700);
@@ -691,7 +691,7 @@ html[data-tint='magenta'] {
   justify-content: space-between;
   gap: 8px;
   font-weight: 600;
-  margin-bottom: 4px;
+  margin-bottom: 12px;
 }
 .step-warn {
   display: flex;
@@ -1463,4 +1463,12 @@ button.menu-row:hover {
   to {
     stroke-dashoffset: 1;
   }
+}
+/* What floats above the composer (the still-background offer) is out of the flow: the hero never jumps. */
+.ask-above {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  margin-bottom: 12px;
 }

@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Icon } from './Icon';
 import { useT } from '@/lib/i18n';
 
@@ -23,6 +23,7 @@ export function Composer({
   sendLabel,
   maxLength = 300,
   busy = false,
+  above,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -36,6 +37,8 @@ export function Composer({
   maxLength?: number;
   /** Waiting for the answer: a spinner replaces the arrow, the input is read-only. */
   busy?: boolean;
+  /** Floats just above the input, out of the page flow, so showing or hiding it never moves the screen. */
+  above?: ReactNode;
 }) {
   const field = useRef<HTMLTextAreaElement>(null);
   const grow = (el: HTMLTextAreaElement) => {
@@ -88,6 +91,7 @@ export function Composer({
         send();
       }}
     >
+      {above && <div className="ask-above">{above}</div>}
       <div className="ask-lift">
         <textarea
           ref={field}
