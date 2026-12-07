@@ -76,7 +76,7 @@ export function GuideScreen({
       setPhase('error');
     });
     return () => ctrl.abort();
-  }, [request, answers, saved, run, detailed]);
+  }, [request, answers, saved, run, detailed, gid]);
 
   useEffect(() => {
     if (phase !== 'loading') return;
