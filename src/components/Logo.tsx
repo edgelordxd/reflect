@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef } from 'react';
 
 /* The logo: left half solid; the right half is the same shape cut by four thin waves (2 in the head, 2 in the shoulders).
-   The waves breathe together: peaks rise and fall and drift a little, softly; busy only speeds up the colour flow.
+   The waves breathe together: peaks rise and fall and drift a little, softly.
    A small blur + alpha threshold filter keeps every corner where a wave meets the edge rounded, as in the app icon.
    Reduced motion shows the still icon. Geometry matches scripts/gen-wave-rounded.py. */
 
@@ -35,7 +35,6 @@ export function Logo({ size = 48, busy = false }: { size?: number; busy?: boolea
       document.documentElement.dataset.motion === 'reduce';
     if (still) return;
     // All four waves move together: one breath of the peaks (6 s) and a gentle sideways flow, the same pace always.
-    // While a guide is being written only the colour flow behind speeds up (app.css, .logo.busy).
     let raf = 0,
       last = performance.now(),
       phase = 0;
@@ -69,7 +68,6 @@ export function Logo({ size = 48, busy = false }: { size?: number; busy?: boolea
       style={{ '--s': `${size}px` } as React.CSSProperties}
       aria-hidden="true"
     >
-      <div className="logo-flow" />
       <svg viewBox="0 0 220 220">
         <defs>
           <mask id={`m${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width="220" height="220">

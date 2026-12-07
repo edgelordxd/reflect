@@ -25,9 +25,15 @@ export const viewport: Viewport = {
   themeColor: '#eef0fb',
 };
 
+const INTRO_FLAG = `try{if(!localStorage.getItem('intro:v1')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.dataset.intro='1'}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" data-accent="violet" className={onest.variable}>
+    <html lang="en" data-accent="violet" className={onest.variable} suppressHydrationWarning>
+      <head>
+        {/* First visit: mark the page before it paints, so the home screen starts hidden and AskScreen plays the intro. */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_FLAG }} />
+      </head>
       <body>{children}</body>
     </html>
   );

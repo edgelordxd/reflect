@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { removeGuide, type SavedGuide } from '@/lib/store';
 import { APP_NAME, TAGLINE } from '@/lib/brand';
 import { Icon } from './Icon';
@@ -17,11 +17,13 @@ export function AskScreen({
   onChange: () => void;
 }) {
   const [text, setText] = useState('');
+  const hdr = useRef<HTMLElement>(null);
+  useIntro(hdr);
   const go = () => text.trim() && onAsk(text.trim());
 
   return (
     <main className="wrap ask">
-      <header className="hdr m-enter">
+      <header ref={hdr} className="hdr m-enter">
         <Logo size={56} />
         <div className="hdr-text">
           <h1>{APP_NAME}</h1>
@@ -97,4 +99,54 @@ export function AskScreen({
       </form>
     </main>
   );
+}
+
+/**
+ * First visit only: the logo with name and tagline appears large in the middle of the screen, waits,
+ * then glides to its place in the top-left corner while shrinking; the rest of the screen fades in after.
+ * The layout script sets html[data-intro] before paint (so nothing flashes); reduced motion skips it.
+ */
+function useIntro(ref: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const root = document.documentElement;
+    const el = ref.current;
+    if (!el || root.dataset.intro !== '1') return;
+    // The header row is full width: centre and scale by its content (logo + text), not by the row.
+    const kids = [...el.querySelectorAll('.logo, h1, .sub')].map((c) => {
+      // Text boxes stretch to the row; measure the text itself.
+      const range = document.createRange();
+      range.selectNodeContents(c);
+      return c.classList.contains('logo') ? c.getBoundingClientRect() : range.getBoundingClientRect();
+    });
+    const left = Math.min(...kids.map((k) => k.left));
+    const right = Math.max(...kids.map((k) => k.right));
+    const top = Math.min(...kids.map((k) => k.top));
+    const bottom = Math.max(...kids.map((k) => k.bottom));
+    const box = el.getBoundingClientRect();
+    const scale = Math.min(1.9, (window.innerWidth - 40) / (right - left));
+    const dx = window.innerWidth / 2 - (left + right) / 2;
+    const dy = window.innerHeight / 2 - (top + bottom) / 2;
+    const center = `translate(${dx}px, ${dy}px) scale(${scale})`;
+    el.style.transformOrigin = `${(left + right) / 2 - box.left}px ${(top + bottom) / 2 - box.top}px`;
+    const anim = el.animate(
+      [
+        { transform: center, opacity: 0, easing: 'cubic-bezier(.2,.7,.2,1)' },
+        { transform: center, opacity: 1, offset: 0.2 },
+        { transform: center, opacity: 1, offset: 0.55, easing: 'cubic-bezier(.65,0,.25,1)' },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: 2600, fill: 'backwards' },
+    );
+    anim.onfinish = () => {
+      el.style.transformOrigin = '';
+      el.style.animation = 'none'; // keep the header's entry animation from replaying
+      delete root.dataset.intro;
+      try {
+        localStorage.setItem('intro:v1', '1');
+      } catch (err) {
+        console.error('[intro] could not save the seen flag', err);
+      }
+    };
+    return () => anim.cancel();
+  }, [ref]);
 }

@@ -784,41 +784,12 @@ p {
   width: auto;
 }
 
-/* ---------- Logo: solid half + wave half (waves animated in Logo.tsx) ---------- */
+/* ---------- Logo: the bare glyph, waves animated in Logo.tsx ---------- */
 .logo {
   position: relative;
   width: var(--s);
   height: var(--s);
   flex: none;
-  border-radius: calc(var(--s) * 0.225);
-  overflow: hidden;
-  isolation: isolate;
-  background: #e9e8fb;
-  box-shadow: var(--glass-hi), var(--glass-shadow);
-}
-/* The flowing colours: one oversized layer of the six icon blobs, drifting slowly (transform only). */
-.logo-flow {
-  position: absolute;
-  inset: -50%;
-  background:
-    radial-gradient(26% 26% at 30% 28%, #a396ff, transparent 70%),
-    radial-gradient(24% 24% at 72% 34%, #77c8ff, transparent 70%),
-    radial-gradient(26% 26% at 36% 72%, #ffa8d3, transparent 70%),
-    radial-gradient(22% 22% at 72% 74%, #9be6bc, transparent 70%),
-    radial-gradient(18% 18% at 54% 50%, #ffdc78, transparent 70%),
-    radial-gradient(18% 18% at 24% 50%, #ffb27e, transparent 70%);
-  animation: logo-drift 18s var(--ease-in-out) infinite alternate;
-}
-@keyframes logo-drift {
-  0% {
-    transform: translate(0, 0) rotate(0deg) scale(1);
-  }
-  50% {
-    transform: translate(6%, -5%) rotate(25deg) scale(1.08);
-  }
-  100% {
-    transform: translate(-5%, 4%) rotate(-15deg) scale(1.02);
-  }
 }
 .logo svg {
   position: absolute;
@@ -826,14 +797,12 @@ p {
   width: 100%;
   height: 100%;
 }
-.logo.busy .logo-flow {
-  animation-duration: 6s;
+
+/* First-visit intro (AskScreen useIntro): until it ends only the header shows; then the rest rises in (m-enter replays). */
+html[data-intro] .ask > :not(.hdr) {
+  animation: none;
+  opacity: 0;
 }
-@media (prefers-reduced-motion: reduce) {
-  .logo-flow {
-    animation: none;
-  }
-}
-:root[data-motion='reduce'] .logo-flow {
+html[data-intro] .ask > .hdr {
   animation: none;
 }
