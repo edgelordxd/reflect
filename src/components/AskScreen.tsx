@@ -5,6 +5,7 @@ import { APP_NAME } from '@/lib/brand';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
 import { Intro } from './Intro';
+import { Composer } from './Composer';
 
 export function AskScreen({
   onAsk,
@@ -19,53 +20,10 @@ export function AskScreen({
 }) {
   const [text, setText] = useState('');
   const hdr = useRef<HTMLElement>(null);
-  const field = useRef<HTMLTextAreaElement>(null);
-  // The input starts as one line and grows with the text, up to the CSS max-height.
-  const grow = (el: HTMLTextAreaElement) => {
-    el.style.height = 'auto';
-    el.style.height = `${el.scrollHeight + 2}px`;
-  };
   // html[data-intro] is set before paint by the layout script on the first visit.
   const [intro, setIntro] = useState(false);
   useEffect(() => {
     if (document.documentElement.dataset.intro === '1') setIntro(true); // eslint-disable-line react-hooks/set-state-in-effect -- reads a flag only the browser has
-  }, []);
-  // Keyboard: only the input row moves, with a GPU transform, so the input ends 12px above the keyboard; the lift eases
-  // back down on close.
-  useEffect(() => {
-    const vv = window.visualViewport;
-    if (!vv) return;
-    const debug = new URLSearchParams(location.search).get('kb') === 'debug';
-    let raf = 0;
-    const measure = () => {
-      const form = field.current?.form;
-      if (!form) return;
-      // An overlay keyboard (iOS) is detected when the visible height is smaller than the page. iOS itself already
-      // shifts the whole page so the focused input sits right on the keyboard, and that shift is invisible to JS
-      // (seen on a real iPhone: ih 658, vvh 376, vvt 0, sy 0). So we only add the 12px gap on top of it.
-      // Browsers that shrink the page instead (Android, interactive-widget=resizes-content) need no lift at all.
-      const pad = parseFloat(getComputedStyle(form).paddingBottom) || 0;
-      const hidden = innerHeight - (vv.offsetTop + vv.height);
-      const lift = hidden > 80 ? 12 : 0;
-      form.style.setProperty('--lift', `${lift}px`);
-      if (debug)
-        form.setAttribute(
-          'data-debug',
-          `ih ${innerHeight} vvh ${Math.round(vv.height)} vvt ${Math.round(vv.offsetTop)} sy ${Math.round(scrollY)} pad ${pad} lift ${lift}`,
-        );
-    };
-    const update = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(measure);
-    };
-    update();
-    vv.addEventListener('resize', update);
-    vv.addEventListener('scroll', update);
-    return () => {
-      cancelAnimationFrame(raf);
-      vv.removeEventListener('resize', update);
-      vv.removeEventListener('scroll', update);
-    };
   }, []);
   const introDone = useCallback(() => {
     hdr.current?.classList.add('dissolve-in'); // the header appears with the same dissolve the intro ended with
@@ -126,39 +84,14 @@ export function AskScreen({
         </section>
       )}
       {/* Only the input and the button sit at the bottom, where the thumb reaches them. */}
-      <form
-        className="ask-bar m-enter"
-        style={{ '--i': 3 } as React.CSSProperties}
-        onSubmit={(e) => {
-          e.preventDefault();
-          go();
-        }}
-      >
-        <div className="ask-lift">
-          <textarea
-            ref={field}
-            className="glass-strong"
-            aria-labelledby="ask-title"
-            value={text}
-            maxLength={300}
-            rows={1}
-            placeholder="e.g. change a flat tire"
-            onChange={(e) => {
-              setText(e.target.value);
-              grow(e.target);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                go();
-              }
-            }}
-          />
-          <button className="ask-send" aria-label="Continue" disabled={!text.trim()}>
-            <Icon name="arrow-right-bold" size={24} />
-          </button>
-        </div>
-      </form>
+      <Composer
+        value={text}
+        onChange={setText}
+        onSubmit={go}
+        labelledBy="ask-title"
+        placeholder="e.g. change a flat tire"
+        sendLabel="Continue"
+      />
     </main>
   );
 }

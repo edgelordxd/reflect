@@ -277,17 +277,33 @@ html[data-tint='magenta'] {
   text-overflow: ellipsis;
 }
 
-/* ---------- Questions ---------- */
-.q-card {
+/* ---------- Questions (same model as the home screen: .ask shell, .ask-hero main area, Composer at the bottom) */
+.qs .topbar {
+  margin-left: -4px; /* the back button sits in the corner, like the logo on home */
+}
+.q-main {
+  gap: 0;
+}
+.q-body,
+.q-load,
+.q-empty {
   display: grid;
   gap: 12px;
-  padding: 20px;
+}
+.q-body .cap {
+  margin: 0;
+}
+.q-empty {
+  justify-items: center;
+  text-align: center;
 }
 .q-think {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 4px;
+}
+.q-main .safety {
+  margin-bottom: 16px;
 }
 .dots {
   display: flex;
@@ -297,53 +313,43 @@ html[data-tint='magenta'] {
   width: 24px;
   height: 4px;
   border-radius: 2px;
-  background: var(--t200);
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
   transition: background-color var(--dur-base) var(--ease-out);
 }
 .dots i.done {
-  background: var(--t400);
+  background: color-mix(in srgb, var(--ink) 40%, transparent);
 }
 .dots i.cur {
-  background: var(--accent);
-}
-.q-text {
-  font-size: 24px;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-.q-why {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  font-size: 15px;
-  color: var(--muted);
-}
-.q-why .ic {
-  color: var(--t600);
-  margin-top: 2px;
+  background: var(--ink);
 }
 .opts {
   display: grid;
   gap: 8px;
-  margin-top: 4px;
+  margin-top: 8px;
 }
+/* Answer options are Liquid Glass pills, like the input. */
 .opt {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   min-height: 52px;
-  padding: 0 18px;
-  border-radius: 999px;
-  border: 1px solid var(--ctl-edge);
-  background: var(--ctl);
-  box-shadow: var(--glass-hi);
-  font: 500 16px var(--font);
+  padding: 0 20px;
+  border-radius: 26px;
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-strong);
+  box-shadow: var(--glass-hi), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  font: 500 17px var(--font);
   color: var(--ink);
   text-align: left;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-quick);
 }
-.opt:hover {
-  background: var(--ctl-hover);
+.opt:active {
+  transform: scale(0.98);
 }
 .opt .ic {
   color: var(--on-accent);
@@ -359,28 +365,9 @@ html[data-tint='magenta'] {
 .opt.on .ic {
   opacity: 1;
 }
-.own {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin-top: 4px;
-}
-.own input {
-  flex: 1;
-  min-width: 0;
-  height: 48px;
-  padding: 0 16px;
-  border-radius: 999px;
-  font: 400 16px var(--font);
-  color: var(--ink);
-}
-.panel .own .ibtn:not(:disabled) {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-}
 .skip {
-  justify-self: center;
+  justify-self: start;
+  margin-left: -16px;
   min-height: 44px;
   padding: 0 16px;
   border: 0;

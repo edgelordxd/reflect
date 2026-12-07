@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Answer, Questions } from '@/lib/schema';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
+import { Composer } from './Composer';
 import { setTint, type Tint } from '@/lib/tint';
 
 /* One question per screen: a tap answers and moves on, typing is always possible, skipping is always possible. */
@@ -50,8 +51,9 @@ export function QuestionsScreen({
   }
 
   return (
-    <main className="wrap qs">
-      <div className="topbar">
+    <main className="wrap ask qs">
+      {/* Same model as the home screen: a slim top row, the question in the main area, the input at the bottom. */}
+      <div className="topbar m-enter">
         <button className="navbtn" aria-label="Back" onClick={() => (i > 0 ? setI(i - 1) : onBack())}>
           <Icon name="arrow-left" size={22} />
         </button>
@@ -65,86 +67,76 @@ export function QuestionsScreen({
         )}
       </div>
 
-      {data?.safety && (
-        <aside className="callout safety m-enter" role="alert">
-          <Icon name="shield-warning" size={22} />
-          <div className="prose">
-            <b className="callout-title">First, stay safe</b>
-            <p>{data.safety}</p>
-          </div>
-        </aside>
-      )}
+      <section className="ask-hero q-main" aria-live="polite">
+        {data?.safety && (
+          <aside className="callout safety m-enter" role="alert">
+            <Icon name="shield-warning" size={22} />
+            <div className="prose">
+              <b className="callout-title">First, stay safe</b>
+              <p>{data.safety}</p>
+            </div>
+          </aside>
+        )}
 
-      {error ? (
-        <div className="panel empty m-enter">
-          <Logo size={64} />
-          <p>{error}</p>
-          <button className="btn" onClick={onRetry}>
-            Try again
-          </button>
-        </div>
-      ) : !q ? (
-        <div className="panel q-card" aria-busy="true">
-          <div className="q-think">
-            <Logo size={48} busy />
-            <span className="cap">Thinking what matters for your situation…</span>
-          </div>
-          <div className="m-skel" style={{ height: 28, width: '80%' }} />
-          <div className="m-skel" style={{ height: 16, width: '60%', marginTop: 10 }} />
-          {[0, 1, 2].map((k) => (
-            <div key={k} className="m-skel" style={{ height: 52, marginTop: 10, borderRadius: 999 }} />
-          ))}
-        </div>
-      ) : (
-        <section key={q.id + i} className="panel q-card m-swap" aria-live="polite">
-          <div className="dots" aria-hidden="true">
-            {qs.map((_, k) => (
-              <i key={k} className={k < i ? 'done' : k === i ? 'cur' : ''} />
-            ))}
-          </div>
-          <h2 className="q-text">{q.text}</h2>
-          <p className="q-why">
-            <Icon name="lightbulb" size={18} />
-            {q.why}
-          </p>
-          <div className="opts">
-            {q.options.map((o, k) => (
-              <button
-                key={o}
-                className={`opt m-enter${picked === o || answers[i]?.answer === o ? ' on' : ''}`}
-                style={{ '--i': k } as React.CSSProperties}
-                onClick={() => answer(o)}
-              >
-                {o}
-                <Icon name="check" size={18} />
-              </button>
-            ))}
-          </div>
-          <form
-            className="own"
-            onSubmit={(e) => {
-              e.preventDefault();
-              answer(own);
-            }}
-          >
-            <input
-              value={own}
-              maxLength={200}
-              onChange={(e) => setOwn(e.target.value)}
-              placeholder="Or in your own words"
-              aria-label="Your own answer"
-            />
-            <button className="ibtn" aria-label="Send answer" disabled={!own.trim()}>
-              <Icon name="arrow-right" size={22} />
+        {error ? (
+          <div className="q-empty m-enter">
+            <Logo size={64} />
+            <p>{error}</p>
+            <button className="btn" onClick={onRetry}>
+              Try again
             </button>
-          </form>
-        </section>
-      )}
+          </div>
+        ) : !q ? (
+          <div className="q-load" aria-busy="true">
+            <div className="q-think">
+              <Logo size={48} busy />
+              <span className="cap">Thinking what matters for your situation…</span>
+            </div>
+            <div className="m-skel" style={{ height: 34, width: '85%' }} />
+            <div className="m-skel" style={{ height: 16, width: '60%' }} />
+            {[0, 1, 2].map((k) => (
+              <div key={k} className="m-skel" style={{ height: 52, borderRadius: 999 }} />
+            ))}
+          </div>
+        ) : (
+          <div key={q.id + i} className="q-body m-swap">
+            <div className="dots" aria-hidden="true">
+              {qs.map((_, k) => (
+                <i key={k} className={k < i ? 'done' : k === i ? 'cur' : ''} />
+              ))}
+            </div>
+            <h2 id="q-title">{q.text}</h2>
+            <p className="cap">{q.why}</p>
+            <div className="opts">
+              {q.options.map((o, k) => (
+                <button
+                  key={o}
+                  className={`opt m-enter${picked === o || answers[i]?.answer === o ? ' on' : ''}`}
+                  style={{ '--i': k } as React.CSSProperties}
+                  onClick={() => answer(o)}
+                >
+                  {o}
+                  <Icon name="check" size={18} />
+                </button>
+              ))}
+            </div>
+            <button className="skip" onClick={() => onDone(answers)}>
+              {i === 0 ? 'Skip questions, write a general guide' : 'Enough questions, write my guide'}
+            </button>
+          </div>
+        )}
+      </section>
 
       {q && (
-        <button className="skip" onClick={() => onDone(answers)}>
-          {i === 0 ? 'Skip questions, write a general guide' : 'Enough questions, write my guide'}
-        </button>
+        <Composer
+          value={own}
+          onChange={setOwn}
+          onSubmit={() => answer(own)}
+          label="Your own answer"
+          placeholder="Or in your own words"
+          sendLabel="Send answer"
+          maxLength={200}
+        />
       )}
     </main>
   );
