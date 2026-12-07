@@ -801,10 +801,23 @@ p {
 /* Home header: logo and name in one row (the tagline lives in the intro and the page description). */
 .ask .hdr {
   gap: 10px;
+  align-items: center;
 }
 .ask .hdr h1 {
   width: fit-content;
   font-size: 34px;
+  transform: translateY(0.08em); /* optical centre: lowercase ink (no descenders) sits above the box centre */
+  padding-bottom: 0.08em; /* optical centre: lowercase name without descenders sits low otherwise */
+}
+.hdr.dissolve-in {
+  animation: dissolve-in 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes dissolve-in {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: scale(0.97);
+  }
 }
 
 /* First-visit intro (Intro.tsx): the home screen stays hidden until the intro hands over to the header. */
@@ -828,14 +841,9 @@ html[data-intro] .ask > :not(.intro) {
   text-align: center;
 }
 .intro h1 {
-  width: fit-content;
   margin: 0;
   font-size: 46px;
   line-height: 1.05;
-  transform-origin: 0 0;
-}
-.intro-logo {
-  transform-origin: 0 0;
 }
 .intro .sub {
   margin: 0;

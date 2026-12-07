@@ -25,7 +25,7 @@ export function AskScreen({
     if (document.documentElement.dataset.intro === '1') setIntro(true); // eslint-disable-line react-hooks/set-state-in-effect -- reads a flag only the browser has
   }, []);
   const introDone = useCallback(() => {
-    hdr.current?.style.setProperty('animation', 'none'); // the header is already in place; do not replay its entry
+    hdr.current?.classList.add('dissolve-in'); // the header appears with the same dissolve the intro ended with
     delete document.documentElement.dataset.intro;
     setIntro(false);
     try {
@@ -42,7 +42,7 @@ export function AskScreen({
         <Logo size={56} />
         <h1>{APP_NAME}</h1>
       </header>
-      {intro && <Intro target={hdr} onDone={introDone} />}
+      {intro && <Intro onDone={introDone} />}
 
       {saved.length > 0 && (
         <section className="m-enter" style={{ '--i': 1 } as React.CSSProperties}>
