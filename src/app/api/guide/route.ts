@@ -31,7 +31,13 @@ export async function POST(req: Request) {
     : streamText({
         model: guideModel(),
         system: GUIDE_SYSTEM,
-        prompt: guidePrompt(request, answers, body?.detailed === true, cleanProfile(body?.profile)),
+        prompt: guidePrompt(
+          request,
+          answers,
+          body?.detailed === true,
+          cleanProfile(body?.profile),
+          body?.urgent === true,
+        ),
         abortSignal: req.signal,
         timeout: { firstChunkMs: 30_000, chunkMs: 20_000, totalMs: 170_000 },
         maxRetries: 1,

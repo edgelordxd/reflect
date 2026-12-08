@@ -87,11 +87,12 @@ export async function streamGuide(
   onEvent: (e: GuideEvent) => void,
   signal?: AbortSignal,
   detailed = false,
+  urgent = false,
 ) {
   const res = await send('/api/guide', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ request, answers, detailed, profile: loadProfile() }),
+    body: JSON.stringify({ request, answers, detailed, urgent, profile: loadProfile() }),
     signal,
   });
   if (!res.ok || !res.body) {

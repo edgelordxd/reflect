@@ -69,25 +69,38 @@ export function mockQuestions(request: string): Questions {
       unclear: true,
       suggestions: ['Change a flat tyre', 'Understand a mortgage', 'Bake my first sourdough'],
       topic: t,
+      risk: 'none',
       safety: null,
       questions: [],
     };
+  // Mock stand-ins for the model's risk class: a cut or burn is urgent, a mortgage is safe, a tyre depends.
+  if (/\bcut\b|burn|bleed|порізав|порезал|поріз|порез|опік|ожог/i.test(request))
+    return {
+      unclear: false,
+      suggestions: [],
+      topic: 'Treat a cut',
+      risk: 'urgent',
+      safety:
+        'Press a clean cloth firmly on the cut for 10 minutes without lifting it. If blood soaks through or spurts, keep pressing and call 112 (103 in Ukraine).',
+      questions: [],
+    };
   if (/mortgage|ипотек|іпотек|loan/i.test(request))
-    return { unclear: false, suggestions: [], topic: 'Understand a mortgage', safety: null, questions: MORTGAGE_QS };
+    return {
+      unclear: false,
+      suggestions: [],
+      topic: 'Understand a mortgage',
+      risk: 'none',
+      safety: null,
+      questions: MORTGAGE_QS,
+    };
   return {
     unclear: false,
     suggestions: [],
     topic: 'Replace a tyre',
-    safety: /motorway|highway|road|трас|дорог/i.test(request)
-      ? 'If you are on a motorway now: hazard lights on, everyone out on the side away from traffic and behind the barrier, then call roadside assistance.'
-      : null,
+    risk: 'depends',
+    safety:
+      'If you are on a motorway now: hazard lights on, everyone out on the side away from traffic and behind the barrier, then call 112 or roadside assistance.',
     questions: [
-      {
-        id: 'where',
-        text: 'Where is the car right now?',
-        why: 'On a road the first steps are about safety, at home they are about tools.',
-        options: ['On a motorway', 'On a quiet street', 'At home or in a garage'],
-      },
       {
         id: 'kit',
         text: 'What do you have in the boot?',

@@ -2,6 +2,10 @@ import { z } from 'zod';
 
 /* ---------- Clarifying questions ---------- */
 
+/** How dangerous the request may be for the person; see src/lib/risk.ts for what each one changes. */
+export const RISKS = ['urgent', 'depends', 'none'] as const;
+export type Risk = (typeof RISKS)[number];
+
 export const QuestionSchema = z.object({
   id: z.string().describe('short slug, e.g. "situation"'),
   text: z.string().describe('the question, one short sentence, in the user language'),
@@ -20,10 +24,18 @@ export const QuestionsSchema = z.object({
     .max(3)
     .describe('only when unclear: up to 3 short guesses of what they might want to learn, in their language; else []'),
   topic: z.string().describe('the request restated as a 2-5 word topic, in the user language'),
+  /* The model only classifies; the app decides what the person sees for each class (src/lib/risk.ts). */
+  risk: z
+    .enum(RISKS)
+    .describe(
+      'urgent: an injury, poisoning, burn or other harm happening to them now. depends: risky only in some situations (a car on a road, gas, electricity, heights). none: no physical risk (baking, a mortgage, a language)',
+    ),
   safety: z
     .string()
     .nullable()
-    .describe('null, unless the person may be in danger right now: then one or two sentences of what to do first'),
+    .describe(
+      'urgent or depends: one or two sentences of what to do first if it is happening now, with the emergency number; none: null',
+    ),
   count: z
     .number()
     .int()
@@ -37,7 +49,7 @@ export const QuestionsSchema = z.object({
 });
 
 /** Follow-up round after the first guide: the model decides how many (1-3) by what the first answers left open. */
-export const FollowUpsSchema = QuestionsSchema.extend({
+export const FollowUpsSchema = QuestionsSchema.omit({ risk: true }).extend({
   count: z.number().int().min(1).max(3).describe('how many follow-up questions you will ask (decide first)'),
   questions: z
     .array(QuestionSchema)
@@ -47,8 +59,9 @@ export const FollowUpsSchema = QuestionsSchema.extend({
 });
 
 export type Question = z.infer<typeof QuestionSchema>;
-/** count is the model's plan, known before the questions arrive; fixtures and fallbacks may leave it out. */
-export type Questions = Omit<z.infer<typeof QuestionsSchema>, 'count'> & { count?: number };
+/** count is the model's plan, known before the questions arrive; fixtures and fallbacks may leave it out.
+    risk is only in the first round; a missing one counts as 'depends' (src/lib/risk.ts). */
+export type Questions = Omit<z.infer<typeof QuestionsSchema>, 'count' | 'risk'> & { count?: number; risk?: Risk };
 
 export type Answer = { question: string; answer: string };
 
