@@ -73,8 +73,11 @@ export function GuideSections({
   body,
   writing,
   end,
+  onTab,
 }: {
   body: Block[];
+  /** Called with the open tab's number (the guide's title shows on the first tab only). */
+  onTab?: (n: number) => void;
   /** Still streaming: the last section is growing. */
   writing: boolean;
   /** Panels after the guide (follow-up offer, fit check). */
@@ -88,7 +91,7 @@ export function GuideSections({
     <>
       {safety}
       {sections.length ? (
-        <Tabs sections={sections} skel={skel} end={end} live={writing} />
+        <Tabs sections={sections} skel={skel} end={end} live={writing} onTab={onTab} />
       ) : writing ? (
         <TabsLoading />
       ) : null}
@@ -108,7 +111,19 @@ function TabsLoading() {
 }
 
 /* One section at a time (user's pick 2026-12-07): sticky tab row, "Next" at the bottom, end panels on the last tab. */
-function Tabs({ sections, skel, end, live }: { sections: Section[]; skel: ReactNode; end: ReactNode; live: boolean }) {
+function Tabs({
+  sections,
+  skel,
+  end,
+  live,
+  onTab,
+}: {
+  sections: Section[];
+  skel: ReactNode;
+  end: ReactNode;
+  live: boolean;
+  onTab?: (n: number) => void;
+}) {
   const tr = useT();
   const [cur, setCur] = useState(0);
   const [arrived] = useState(() => new Map<number, 'reveal' | 'shown'>());
@@ -116,6 +131,7 @@ function Tabs({ sections, skel, end, live }: { sections: Section[]; skel: ReactN
   const s = sections[i];
   const go = (n: number) => {
     setCur(n);
+    onTab?.(n);
     document
       .querySelector('.g-tabs')
       ?.children[n]?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
