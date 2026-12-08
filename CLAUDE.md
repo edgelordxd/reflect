@@ -9,7 +9,7 @@ reflect: the user types what they want to learn, answers 3-5 clarifying question
 - Next.js 16.5 (App Router, Turbopack), React 19.3, TypeScript strict + `noUncheckedIndexedAccess`
 - AI SDK 7 + `@ai-sdk/anthropic` (or `@openrouter/ai-sdk-provider`); zod 4 for every model output and for env (`src/env.ts`)
 - Plain CSS design system copied from aspect-app (`src/styles/`), Onest font, Phosphor icons, Mermaid for diagrams. No Tailwind, no UI kit.
-- Vitest, ESLint 10 flat config + Prettier (single quotes, width 120), Node 26 (`.nvmrc`)
+- Vitest (unit, `src/**/*.test.ts`), Playwright (e2e, `e2e/`), ESLint 10 flat config + Prettier (single quotes, width 120), Node 26 (`.nvmrc`)
 
 ## How it works
 
@@ -49,4 +49,8 @@ reflect: the user types what they want to learn, answers 3-5 clarifying question
 ```bash
 npm run dev       # http://localhost:3000 (MOCK=1 npm run dev for fixtures)
 npm run check     # lint, format:check, typecheck, test, build: run before every commit
+npm run e2e       # Playwright: the app in a 390px Chrome, MOCK=1, flows + screenshots (builds and starts on :3100)
+npm run e2e:update  # after an intended UI change: new screenshot baselines; look at them before committing
 ```
+
+- A UI bug that was found by hand gets an e2e test first (`e2e/*.spec.ts`, steps in `e2e/fixtures.ts`). Select by role and visible text, as a person sees the screen; `aria-busy` on the guide screen says it is still writing.

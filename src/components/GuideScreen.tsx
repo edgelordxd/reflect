@@ -100,7 +100,7 @@ export function GuideScreen({
 
   return (
     <GuideIdContext.Provider value={guide.gid}>
-      <main className="wrap guide">
+      <main className="wrap guide" aria-busy={writing}>
         <ReadProgress />
         <div className="topbar">
           <button className="navbtn" aria-label={s.newGuide} onClick={onHome}>
