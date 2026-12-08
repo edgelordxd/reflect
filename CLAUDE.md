@@ -35,6 +35,7 @@ reflect: the user types what they want to learn, answers up to 3 clarifying ques
 ## Workflow
 
 - No direct commits to `main`: branch, PR, and the CI `automerge` job squash-merges it once the check passes (skip with the `no-automerge` label or a draft).
+- Vercel deploys `main` only (`vercel.json`: no branch previews), because the free plan allows 100 deployments a day. Batch related changes into one PR.
 
 ## Commands
 
