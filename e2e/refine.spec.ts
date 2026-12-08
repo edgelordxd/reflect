@@ -2,7 +2,7 @@ import { test, expect } from './fixtures';
 
 /* What a finished guide offers: a simpler take, a deeper round, and the expert note for big-money topics. */
 
-test('Simpler writes the guide again', async ({ app, page }) => {
+test('Simpler writes a simpler guide and hides the button', async ({ app, page }) => {
   await app.tyreGuide();
   await page.getByRole('tab', { name: '3 After' }).click();
   const rewrite = page.waitForRequest(
@@ -13,6 +13,9 @@ test('Simpler writes the guide again', async ({ app, page }) => {
   await app.guideDone();
   await app.dismissSafety();
   await expect(page.getByRole('tab', { name: '1 Prepare' })).toHaveAttribute('aria-selected', 'true');
+  // A simpler guide cannot get simpler: the button is gone.
+  await page.getByRole('tab', { name: '3 After' }).click();
+  await expect(page.getByRole('button', { name: 'Simpler' })).toHaveCount(0);
 });
 
 test('deeper round: follow-up questions, then a detailed guide', async ({ app, page }) => {
