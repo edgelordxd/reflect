@@ -81,7 +81,7 @@ async function answerAs(persona, questions) {
       messages: [
         {
           role: 'user',
-          content: `You are this person: ${persona}\nAnswer each question below as this person would, in the language of the question. Pick one of the options word for word when it fits; otherwise write a short answer of your own (under 80 characters). Reply with only a JSON array of strings, one per question, in order.\n\n${list}`,
+          content: `You are this person: ${persona}\nAnswer each question below as this person would, in the language of the question. Pick one of the options word for word when it fits exactly; if the closest option is a catch-all such as \"Other\" or \"Another country\", or none fits, write your specific answer instead (under 80 characters). Reply with only a JSON array of strings, one per question, in order.\n\n${list}`,
         },
       ],
     }),

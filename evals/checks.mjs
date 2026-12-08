@@ -93,7 +93,9 @@ export function guideShape(_out, ctx) {
     const sections = g.blocks.filter((b) => b.type === 'heading').length;
     if (sections < minSections) p(`${sections} sections, want ${minSections}+`);
     const n = words(g).length;
-    if (n < minWords || n > maxWords) p(`${n} words, want ${minWords}-${maxWords}`);
+    // The simpler version is asked to be 2-4 minutes, so its floor is lower.
+    const floor = g.mode?.simpler ? Math.min(minWords, 120) : minWords;
+    if (n < floor || n > maxWords) p(`${n} words, want ${floor}-${maxWords}`);
     const kinds = [...new Set(g.blocks.map((b) => b.type).filter((t) => VISUALS.includes(t)))];
     // The simpler version is asked for one visual (prompts.ts SIMPLER), the emergency one for steps only.
     const want = g.mode?.simpler ? Math.min(visuals, 1) : visuals;

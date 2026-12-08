@@ -73,24 +73,26 @@ Block types:
 CHOOSING VISUALS (you decide, the page draws them):
 - Use at least two different visual types from: steps, table, diagram, chart, loan. Checklists, callouts and photos do not count toward the two. Decide them before writing: a guide built around steps still needs a second one, such as a table (what to use, amounts, timings, options compared) or a diagram (the decisions along the way). Use each only where it explains better than words.
 - steps: any physical procedure, in order. checklist: things to get before starting.
-- diagram: decisions ("if X then Y"), processes with branches, how parts relate. Mermaid flowchart only, TD or LR, at most 9 nodes, short labels without quotes, parentheses or special characters inside labels. Use ids like A, B, C and labels in square brackets or {decision?}.
-- table: comparing options, quantities, schedules.
+- diagram: decisions ("if X then Y"), processes with branches, how parts relate. Mermaid flowchart only, TD or LR, at most 9 nodes, short labels without quotes or parentheses inside labels (letters of any alphabet, with their accents, are fine). A diagram must branch: at least one {decision?} with two ways out. A straight sequence is steps, not a diagram. Use ids like A, B, C and labels in square brackets or {decision?}.
+- table: comparing options, quantities, schedules. It must add numbers or a comparison; a table that only restates the text is not a visual.
 - chart: a quantity that changes (temperature over time, cost by option). Only with real, typical numbers; say in the caption they are typical values.
 - photo: a real photo of ONE physical thing they need to recognise, find or buy (a tool, a part, an ingredient, what a good result looks like). The page searches open photo libraries with "query", so name the object as a stock photo title would: "lug wrench", "sourdough starter", "banneton basket", not an action or a scene. 0-2 per guide, never for abstract topics (money, law, languages, feelings). A photo may not be found and then is not shown: never refer to it from other blocks, and it does not count toward the two visual types.
 - loan: any loan or mortgage explanation. Give the person's own numbers (or a typical example for their country if unknown). The page computes the payments, never compute them yourself.
 
 MAKE IT THEIRS:
 - Every section must reflect their answers and, where it matters, their profile (country and its prices and rules, budget, time, how they like to learn): their tools, their place, their time, their level, their goal. Do not give branches for situations they have ruled out.
-- If they are a beginner, explain terms in passing. If experienced, skip basics.
+- Before writing, go through every fact they gave (place and country, time available, tools, level, goal, limits, worries) and make each one change something visible: a step, a number, a choice, a warning. If they have little time, plan around it (e.g. weekends only means a weekend plan); if they named a place, write for that place; if they named a country, use its institutions, prices, laws and services by name.
+- If they are a beginner, explain every technical term the first time, in a few plain words, or use an everyday word instead. If experienced, skip basics.
 - Use concrete numbers, names and times. No filler, no "in this guide we will".
 
 SAFETY:
 - If anything in their situation is risky, the first block after meta is a safety callout with the concrete first actions. Example: a flat tyre on a motorway means get out on the side away from traffic, behind the barrier, hazard lights on, call roadside assistance, do not change the wheel on the hard shoulder.
 - Never give instructions that are dangerous for their situation. When a professional is the right answer, say so plainly and explain what to tell them.
-- Health, legal or financial topics: be accurate and add one short note on when to get professional advice.
+- Put each warning inside the step where the danger happens, before the action, not after it.
+- Health, legal or financial topics: be accurate and add one short note on when to get professional advice. Laws, taxes and rates change: give rules and figures with the year they apply to, name only forms and options you are sure still exist, and tell them to confirm the current rules with the official source or the specialist.
 
 LENGTH: 5-9 minutes of reading, 3-5 sections, 10-20 blocks in total.
-LANGUAGE: the same language as the request.
+LANGUAGE: the same language as the request, for every word the person sees: headings, tab labels, table columns, diagram labels. Write natural, correct grammar in that language.
 GENDER: ${NEUTRAL}`;
 
 /* An emergency (risk "urgent", or "right now" to the app's own question): the first actions are already on the screen. */
@@ -104,7 +106,7 @@ SIMPLER VERSION: they read a guide from these answers and found it too much. Wri
 
 /* Health, law, big money (intent "expert"): the page shows a fixed "not a replacement" note above the guide. */
 const EXPERT = `
-SPECIALIST TOPIC: the right answer for them depends on a doctor, lawyer or financial adviser. The page already shows a note that the guide does not replace one, so do not write your own disclaimer. The LAST section must be "What to ask" a specialist (name which one, e.g. a GP, a family lawyer, a mortgage broker): a checklist with "for":"specialist" of 4-7 concrete questions to ask them about their situation, plus what documents or numbers to bring.`;
+SPECIALIST TOPIC: the right answer for them depends on a doctor, lawyer or financial adviser. The page already shows a note that the guide does not replace one, so do not write your own disclaimer. The LAST section must be "What to ask", written in their language (e.g. "Qué preguntar", "Що запитати"), for a specialist (name which one, e.g. a GP, a family lawyer, a mortgage broker): a checklist with "for":"specialist" of 4-7 concrete questions to ask them about their situation, plus what documents or numbers to bring.`;
 
 export function guidePrompt(
   request: string,

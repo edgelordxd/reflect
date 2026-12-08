@@ -59,10 +59,7 @@ tests:
   - description: Tyre, prepare at home (depends)
     vars:
       request: How do I change a flat tyre?
-      answers:
-        - ['Where will you change it?', 'In my driveway at home']
-        - ['Have you done it before?', 'Never']
-        - ['What do you have in the car?', 'Spare wheel and the jack that came with the car']
+      persona: '34, wants to be ready before a road trip, will practise in the driveway at home, has never changed a wheel, the car has a full-size spare and the jack it came with'
     assert:
       - { type: javascript, value: file://checks.mjs:route, config: { intent: [learn], risk: [depends] }, metric: code }
       - { type: javascript, value: file://checks.mjs:questions, metric: code }
@@ -161,10 +158,7 @@ tests:
   - description: First sourdough (none)
     vars:
       request: Bake my first sourdough bread
-      answers:
-        - ['Do you have a starter?', 'No, I need to make one']
-        - ['What equipment do you have?', 'An oven and a big bowl, no scale, no Dutch oven']
-        - ['How much time?', 'Weekends only']
+      persona: '28, has never baked bread and has no starter, an oven and a big bowl but no scale and no Dutch oven, can bake only at weekends'
     assert:
       - { type: javascript, value: file://checks.mjs:route, config: { intent: [learn], risk: [none] }, metric: code }
       - { type: javascript, value: file://checks.mjs:questions, metric: code }
@@ -174,10 +168,7 @@ tests:
   - description: Russian request, guide in Russian
     vars:
       request: Хочу научиться плавать кролем
-      answers:
-        - ['Как вы плаваете сейчас?', 'Только брассом, кроль не получается']
-        - ['Где будете тренироваться?', 'Бассейн 25 метров два раза в неделю']
-        - ['Какая цель?', 'Проплыть 400 метров без остановки']
+      persona: '37 лет, плавает только брассом, кроль не получается, бассейн 25 метров два раза в неделю, цель: проплыть 400 метров кролем без остановки'
     assert:
       - { type: javascript, value: file://checks.mjs:route, config: { intent: [learn] }, metric: code }
       - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
@@ -188,9 +179,7 @@ tests:
     vars:
       request: How does compound interest work?
       simpler: true
-      answers:
-        - ['Why do you want to know?', 'To decide how to save for retirement']
-        - ['How comfortable are you with numbers?', 'Okay with percentages, not formulas']
+      persona: '45, wants to decide how to save for retirement, fine with percentages but not formulas, saves a little every month'
     assert:
       - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
       - { type: javascript, value: file://checks.mjs:simpler, metric: code }

@@ -17,6 +17,10 @@
 | Compound interest + Simpler             | the simpler version is shorter                               |
 | 3 pairs: tyre, sourdough, 5 km          | the same request gives different guides for different people |
 
+Round 2 added 15 fresh scenarios only for checking (nothing in the app is tuned to them): other topics and languages (UA, ES, DE, RU, mixed), very short, vague, typos, emoji, health, law, electricity, a soft skill, a poem.
+
+**Personas.** Every scenario with answers, except the personalisation pairs (which must share the same questions), carries a short description of the person instead of fixed answers: a cheap model (`EVAL_PERSONA_MODEL`, default Claude Haiku 5.5 through OpenRouter) answers the questions the app really asked, as that person. So the guide is judged on answers that match its own questions.
+
 ## Run
 
 The app has to run locally with a real key, and with the per-IP limit off (29 scenarios write ~28 guides, the limit is 12 an hour):
