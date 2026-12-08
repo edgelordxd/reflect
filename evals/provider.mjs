@@ -71,26 +71,41 @@ async function answerAs(persona, questions) {
   const key = process.env.OPENROUTER_API_KEY;
   if (!key) throw new Error('persona scenarios need OPENROUTER_API_KEY (from .env.local)');
   const list = questions.map((q, i) => `${i + 1}. ${q.text} Options: ${q.options.join(' | ')}`).join('\n');
-  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    signal: AbortSignal.timeout(30_000),
-    body: JSON.stringify({
-      model: PERSONA_MODEL,
-      max_tokens: 600,
-      messages: [
-        {
-          role: 'user',
-          content: `You are this person: ${persona}\nAnswer each question below as this person would, in the language of the question. Pick one of the options word for word when it fits exactly; if the closest option is a catch-all such as \"Other\" or \"Another country\", or none fits, write your specific answer instead (under 80 characters). Reply with only a JSON array of strings, one per question, in order.\n\n${list}`,
-        },
-      ],
-    }),
-  });
-  const data = await res.json();
-  const text = data?.choices?.[0]?.message?.content ?? '';
-  const answers = JSON.parse(text.slice(text.indexOf('['), text.lastIndexOf(']') + 1));
-  if (!Array.isArray(answers)) throw new Error(`persona model returned no array: ${text.slice(0, 120)}`);
-  return questions.map((q, i) => ({ question: q.text, answer: String(answers[i] ?? q.options[0]) }));
+  const prompt = `You are this person: ${persona}\nAnswer each question below as this person would, in the language of the question. Pick one of the options word for word when it fits exactly; if the closest option is a catch-all such as "Other" or "Another country", or none fits, write your specific answer instead (under 80 characters). Reply with only a JSON array of strings, one per question, in order.\n\n${list}`;
+
+  // Two tries: a run once lost two scenarios to an empty answer (no array to parse).
+  let problem = '';
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(30_000),
+      body: JSON.stringify({
+        model: PERSONA_MODEL,
+        max_tokens: 1200,
+        reasoning: { enabled: false }, // thinking could use up the tokens and leave the answer empty
+        messages: [{ role: 'user', content: prompt }],
+      }),
+    });
+    const body = await res.text();
+    const text = res.ok ? (JSON.parse(body)?.choices?.[0]?.message?.content ?? '') : '';
+    const start = text.indexOf('[');
+    const end = text.lastIndexOf(']');
+    if (start >= 0 && end > start) {
+      try {
+        const answers = JSON.parse(text.slice(start, end + 1));
+        if (Array.isArray(answers))
+          return questions.map((q, i) => ({ question: q.text, answer: String(answers[i] ?? q.options[0]) }));
+      } catch {
+        // falls through to the next try; the reason is kept below
+      }
+    }
+    problem = res.ok
+      ? `no JSON array in: ${text.slice(0, 160) || '(empty)'}`
+      : `HTTP ${res.status}: ${body.slice(0, 160)}`;
+    console.warn(`persona answers, try ${attempt}: ${problem}`);
+  }
+  throw new Error(problem);
 }
 
 export default class ReflectProvider {
