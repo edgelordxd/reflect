@@ -52,7 +52,7 @@ function Blocks({
           e.currentTarget.classList.remove('reveal');
         }}
       >
-        <BlockView b={b} index={index} />
+        <BlockView b={b} />
       </div>
     );
   });
@@ -86,7 +86,7 @@ export function GuideSections({
   useT(); // re-render on a language change: splitSections names the first section
   const sections = splitSections(body);
   const skel = writing && <SkelCard />;
-  const safety = body.flatMap((b, index) => (isSafety(b) ? [<BlockView key={index} b={b} index={index} />] : []));
+  const safety = body.flatMap((b, index) => (isSafety(b) ? [<BlockView key={index} b={b} />] : []));
   return (
     <>
       {safety}

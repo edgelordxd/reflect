@@ -5,22 +5,7 @@ import { Icon, type IconName } from '../Icon';
 import { Md } from '../Md';
 import { SafetyPopup } from '../SafetyPopup';
 import { GuideIdContext } from '../guide-context';
-import { loadChecks, saveChecks } from '@/lib/store';
 import { useT } from '@/lib/i18n';
-
-const CHECK = (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="3"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" />
-  </svg>
-);
 
 export function TextBlock({ b }: { b: BlockOf<'text'> }) {
   return (
@@ -65,39 +50,25 @@ export function Callout({ b }: { b: BlockOf<'callout'> }) {
   );
 }
 
-export function Checklist({ b, index }: { b: BlockOf<'checklist'>; index?: number }) {
-  // Ticks are kept with the guide (localStorage), so they survive switching tabs and reopening it.
-  const guideId = useContext(GuideIdContext);
-  const keep = guideId != null && index != null;
-  const [done, setDoneState] = useState<boolean[]>(() => (keep ? loadChecks(guideId, index) : []));
-  const setDone = (f: (d: boolean[]) => boolean[]) =>
-    setDoneState((d) => {
-      const next = f(d);
-      if (keep) saveChecks(guideId, index, next);
-      return next;
-    });
+/** A plain numbered list (user 2026-12-08: ticking items gave nothing, so no checkboxes). */
+export function Checklist({ b }: { b: BlockOf<'checklist'> }) {
   return (
     <figure className="panel vis">
       <figcaption className="vis-head">
-        <Icon name="list-checks" size={18} />
+        <Icon name="list-numbers" size={18} />
         {b.title}
       </figcaption>
-      <div className="list">
+      <ol className="nlist">
         {b.items.map((it, i) => (
-          <button
-            key={i}
-            className={`item${done[i] ? ' on' : ''}`}
-            aria-pressed={!!done[i]}
-            onClick={() => setDone((d) => Object.assign([...d], { [i]: !d[i] }))}
-          >
-            <span className={`box${done[i] ? ' m-check' : ''}`}>{CHECK}</span>
-            <span className="txt">
-              <b>{it.label}</b>
+          <li key={i}>
+            <span className="nlist-n">{i + 1}</span>
+            <span className="nlist-txt">
+              {it.label}
               {it.note && <small>{it.note}</small>}
             </span>
-          </button>
+          </li>
         ))}
-      </div>
+      </ol>
     </figure>
   );
 }
