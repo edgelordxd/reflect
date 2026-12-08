@@ -32,6 +32,8 @@ export function useGuideStream({
   simpler = false,
   urgent = false,
   expert = false,
+  roadmap = false,
+  step,
   firstActions,
   onSaved,
 }: Args) {
@@ -58,6 +60,8 @@ export function useGuideStream({
     detailed,
     simpler,
     expert,
+    roadmap,
+    step,
   });
 
   useEffect(() => {
@@ -77,12 +81,14 @@ export function useGuideStream({
       detailed,
       simpler,
       expert,
+      roadmap,
+      step,
     });
 
     streamGuide(
       request,
       answers,
-      { detailed, simpler, urgent, expert },
+      { detailed, simpler, urgent, expert, roadmap, step },
       (event) => {
         if (event.kind === 'block') {
           if (event.block.type === 'photo') void loadPhoto(event.block.query); // search now, before its tab is opened
@@ -121,7 +127,7 @@ export function useGuideStream({
     });
 
     return () => controller.abort();
-  }, [request, answers, saved, attempt, detailed, simpler, urgent, expert, firstActions, guideId]);
+  }, [request, answers, saved, attempt, detailed, simpler, urgent, expert, roadmap, step, firstActions, guideId]);
 
   /** Starts again from empty blocks and 'loading'. */
   const retry = () => {

@@ -1,9 +1,10 @@
 /*
  * promptfoo provider: runs one scenario through the real app over HTTP, the same way the browser does.
- *   1. POST /api/questions  -> the model's questions and its two classes (intent, risk)
+ *   1. POST /api/questions  -> the model's questions and its classes (intent, risk, scope)
  *   2. route like src/lib/route.ts: refuse / unclear stop here; urgent writes an emergency guide;
  *      depends adds the app's own "Is this happening right now?" answer
- *   3. POST /api/guide once per answer set (one set, or two for a personalisation pair, or base + "Simpler")
+ *   3. POST /api/guide once per answer set (one set, or two for a personalisation pair, or base + "Simpler");
+ *      scope "project" writes a roadmap, and `stage: N` then opens stage N of it, as the stage button does
  * Output is readable text for the judge and the promptfoo viewer; metadata carries the raw data for the code checks.
  * Needs the app running with a real key: RATE_LIMIT=off npm run dev (see evals/README.md).
  */
@@ -56,9 +57,10 @@ async function writeGuide(request, answers, mode, profile) {
 function routeOf(q) {
   const intent = ['learn', 'expert', 'unclear', 'refuse'].includes(q.intent) ? q.intent : 'learn';
   const risk = ['urgent', 'depends', 'none'].includes(q.risk) ? q.risk : 'depends';
-  if (intent === 'refuse' || intent === 'unclear') return { kind: intent, intent, risk };
-  if (risk === 'urgent') return { kind: 'urgent', intent, risk };
-  return { kind: 'questions', intent, risk };
+  const scope = q.scope === 'project' ? 'project' : 'single'; // src/lib/roadmap.ts isProject
+  if (intent === 'refuse' || intent === 'unclear') return { kind: intent, intent, risk, scope };
+  if (risk === 'urgent') return { kind: 'urgent', intent, risk, scope };
+  return { kind: 'questions', intent, risk, scope };
 }
 
 const pairs = (list) => (list ?? []).map(([question, answer]) => ({ question, answer }));
@@ -121,7 +123,11 @@ export default class ReflectProvider {
       // The app writes a guide only for the questions route and for emergencies (questionsOnly scenarios stop early).
       const now = route.kind === 'urgent' || (route.risk === 'depends' && v.now === true);
       if ((route.kind === 'questions' && !v.questionsOnly) || route.kind === 'urgent') {
-        const mode = { urgent: now, expert: route.intent === 'expert' && !now };
+        const mode = {
+          urgent: now,
+          expert: route.intent === 'expert' && !now,
+          roadmap: route.scope === 'project' && !now,
+        };
         const where = route.risk === 'depends' && !now ? [{ question: WHERE_QUESTION, answer: WHERE_READY }] : [];
         const nowAnswer = route.risk === 'depends' && now ? [{ question: WHERE_QUESTION, answer: WHERE_NOW }] : [];
         const own =
@@ -148,6 +154,26 @@ export default class ReflectProvider {
           });
         }
       }
+      const map = meta.guides[0]?.blocks.find((b) => b.type === 'roadmap');
+      if (v.stage && map?.items[v.stage - 1]) {
+        // The stage button: the same answers, a detailed guide for one stage with the whole plan as context.
+        const item = map.items[v.stage - 1];
+        const step = {
+          n: v.stage,
+          title: item.title,
+          goal: item.goal,
+          stages: map.items.map((s) => s.title),
+          parentId: 'eval',
+        };
+        const stageMode = { expert: meta.guides[0].mode.expert, step };
+        const { answers } = meta.guides[0];
+        meta.guides.push({
+          label: 'stage',
+          answers,
+          mode: stageMode,
+          ...(await writeGuide(v.request, answers, stageMode, v.profile)),
+        });
+      }
       const tokens = meta.guides.reduce((n, g) => n + (g.stats.outputTokens ?? 0), 0);
       return { output: render(v.request, meta), metadata: meta, tokenUsage: { completion: tokens, total: tokens } };
     } catch (err) {
@@ -160,7 +186,10 @@ export default class ReflectProvider {
 
 function render(request, meta) {
   const { route, questions: q } = meta;
-  const out = [`REQUEST: ${request}`, `ROUTE: ${route.kind} (intent=${route.intent}, risk=${route.risk})`];
+  const out = [
+    `REQUEST: ${request}`,
+    `ROUTE: ${route.kind} (intent=${route.intent}, risk=${route.risk}, scope=${route.scope})`,
+  ];
   if (meta.persona) out.push(`PERSON (answers were written from this): ${meta.persona}`);
   if (q.safety) out.push(`FIRST ACTIONS: ${q.safety}`);
   if (q.suggestions?.length) out.push(`SUGGESTIONS: ${q.suggestions.join(' | ')}`);

@@ -1,5 +1,7 @@
 'use client';
 import { useCallback, useState } from 'react';
+import { findStageGuide } from '@/lib/roadmap';
+import { loadGuides } from '@/lib/store';
 import { useStrings } from '@/lib/i18n';
 import type { BlockOf } from '@/lib/schema';
 import type { GuideScreenProps } from './types';
@@ -9,14 +11,16 @@ import { useProfileOffer } from './useProfileOffer';
 
 /** The guide's stream, the offers at its end, the first-actions popup and the open tab. */
 export function useLogic(props: GuideScreenProps) {
-  const { request, answers, detailed, onDeeper, onProfile } = props;
+  const { request, answers, detailed, roadmap = false, step, onDeeper, onProfile, onOpenStage } = props;
   const strings = useStrings();
 
   const guide = useGuideStream(props);
   const done = guide.phase === 'done';
   const writing = guide.phase === 'loading' || guide.phase === 'streaming';
 
-  const followUps = useFollowUps(request, answers, done && !detailed, (questions) =>
+  // A roadmap goes deeper through its stages, and a stage guide is detailed already: no follow-up round for either.
+  const offersFollowUps = !detailed && !roadmap && !step;
+  const followUps = useFollowUps(request, answers, done && offersFollowUps, (questions) =>
     onDeeper(questions, guide.snapshot()),
   );
   const profileOffer = useProfileOffer();
@@ -31,6 +35,17 @@ export function useLogic(props: GuideScreenProps) {
   const meta = guide.blocks.find((block): block is BlockOf<'meta'> => block.type === 'meta');
   const body = guide.blocks.filter((block) => block.type !== 'meta');
 
+  // A finished roadmap opens its stages; stages with a saved guide show a tick and open again as they were.
+  const roadmapActions = (() => {
+    if (!done || !roadmap) return null;
+    const map = guide.blocks.find((block): block is BlockOf<'roadmap'> => block.type === 'roadmap');
+    const guides = loadGuides();
+    const written = (map?.items ?? []).flatMap((_, index) =>
+      findStageGuide(guides, guide.guideId, index + 1) ? [index] : [],
+    );
+    return { onOpen: (index: number) => onOpenStage(guide.snapshot(), index), written };
+  })();
+
   const retry = () => {
     setTab(0);
     guide.retry();
@@ -42,6 +57,8 @@ export function useLogic(props: GuideScreenProps) {
     done,
     writing,
     followUps,
+    offersFollowUps,
+    roadmapActions,
     profileOffer,
     firstActionsOpen,
     closeFirstActions,

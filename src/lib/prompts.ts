@@ -1,5 +1,5 @@
 import { profilePrompt } from './profile';
-import type { Answer } from '@/types/guide';
+import type { Answer, GuideMode, RoadmapStep } from '@/types/guide';
 import type { Profile } from '@/types/profile';
 
 /* Shared by every prompt: the person can be of any gender. */
@@ -25,6 +25,10 @@ Rules:
   - "depends" only when a mistake in that situation could seriously hurt them or others (a road, gas, mains electricity, height, a fire). A wish to learn a skill for later ("хочу научиться печь пироги", "learn to cook") is "none" unless the skill itself is dangerous (welding, wiring).
   - Between "urgent" and "depends", pick "urgent". Between "depends" and "none", follow the rules above: everyday risks are "none".
 - "safety": for "urgent" and "depends", what to do first if it is happening right now, in one or two sentences, with the emergency number (112; in Ukraine 103 for an ambulance, 101 for fire or gas). For "none", null.
+- "scope" (the app decides the shape of the guide from it):
+  - "project": a skill or a result built over weeks, in stages that depend on each other, usually by hand and with materials or tools to choose and buy: sewing shirts or clothes, building furniture, learning an instrument, renovating a room, a first garden. The app writes a roadmap of stages, and each stage opens its own detailed guide. Ask about what decides the stages: their experience, the tools and space they have, the time per week, the first result they want.
+  - "single": one task or one topic for one sitting, even if it is hard: sewing on a button, changing a tyre, understanding a mortgage, baking one loaf, a grammar rule. The app writes one guide.
+  - Between the two, pick "single" unless several separate sessions of practice are clearly needed before the result.
 - "intent" (the app decides what happens next from it):
   - "learn": something they want to learn or do. Ask the usual questions.
   - "expert": still something to learn, but the right answer for them depends on a professional: a doctor (symptoms, medicines, a diagnosis), a lawyer (a contract, a court case, a visa), a financial adviser (a mortgage, taxes, investing large sums). Ask the usual questions; the app adds a note that the guide does not replace the professional.
@@ -108,20 +112,38 @@ SIMPLER VERSION: they read a guide from these answers and found it too much. Wri
 const EXPERT = `
 SPECIALIST TOPIC: the right answer for them depends on a doctor, lawyer or financial adviser. The page already shows a note that the guide does not replace one, so do not write your own disclaimer. The LAST section must be "What to ask", translated into the language of the request, for a specialist (name which one, e.g. a GP, a family lawyer, a mortgage broker): a checklist with "for":"specialist" of 4-7 concrete questions to ask them about their situation, plus what documents or numbers to bring.`;
 
-export function guidePrompt(
-  request: string,
-  answers: Answer[],
-  detailed = false,
-  profile: Profile = {},
-  urgent = false,
-  expert = false,
-  simpler = false,
-) {
+/* A project (scope "project"): a map of stages instead of one long guide; each stage gets its own guide on request. */
+const ROADMAP = `
+PROJECT ROADMAP: this is a project of several weeks, not one sitting. Instead of the usual guide, write the map of the whole path: 3-4 minutes of reading, 2-3 sections, 6-10 blocks.
+- First section: one short text block on the whole plan for them (how long it takes in total at their pace, what they will have at the end), then ONE "roadmap" block:
+{"type":"roadmap","title":"...","items":[{"title":"short stage name","goal":"what they can do or have once it is done, one sentence","time":"rough time at their pace, e.g. 2 evenings, 1 week","need":"optional: what to buy or prepare for this stage, short"}]}
+- 4-10 stages in the order they must be done; each one depends on the one before (no pattern without measurements). Fit them to their answers: skip what they already can do, plan around their time.
+- Do NOT explain how to do each stage: the person opens any stage for its own detailed guide. Keep stage goals concrete and checkable.
+- Then a section with one more visual that helps plan the whole project: a table of materials and tools with typical prices in their country, or a diagram of the choices along the way. The roadmap block counts as one visual type, this as the second.
+- End with a short text "Start here": what to do this week for stage 1.`;
+
+/* One stage of a roadmap, opened from the map: a full detailed guide for that stage only. */
+function stagePrompt(step: RoadmapStep) {
+  const stages = step.stages.map((title, index) => `${index + 1}. ${title}`).join('\n');
+  return `
+ONE STAGE OF A PROJECT: they follow a roadmap for this request, stage by stage:
+${stages}
+Write the detailed guide for stage ${step.n} only: ${JSON.stringify(step.title)} (goal: ${JSON.stringify(step.goal)}). Assume the stages before it are done; do not teach the later ones, only mention where they continue. Go deep: exact steps, measurements, materials, common mistakes and how to fix them. ${
+    step.n < step.stages.length
+      ? `The last section says how to check the stage is done well before moving on to stage ${step.n + 1}.`
+      : 'This is the last stage: the last section says how to check the finished result.'
+  }`;
+}
+
+export function guidePrompt(request: string, answers: Answer[], mode: GuideMode = {}, profile: Profile = {}) {
+  const { detailed = false, simpler = false, urgent = false, expert = false, step } = mode;
+  // An emergency or a stage guide is never a map; a map is never "simpler" (it is short already).
+  const roadmap = !!mode.roadmap && !urgent && !step;
   const lines = answers.filter((item) => item.answer.trim()).map((item) => `- ${item.question} → ${item.answer}`);
   return `Request: ${JSON.stringify(request)}
 ${lines.length ? `Their answers:\n${lines.join('\n')}` : 'They skipped the questions: write for the most common situation and say which one you assumed.'}${
     detailed
       ? '\nThis is the detailed version they asked for after reading a first guide and answering follow-up questions: go deeper, with more exact steps, numbers and edge cases, about one and a half times longer.'
       : ''
-  }${simpler && !urgent ? SIMPLER : ''}${urgent ? URGENT : ''}${expert ? EXPERT : ''}${profilePrompt(profile)}`;
+  }${simpler && !urgent && !roadmap ? SIMPLER : ''}${urgent ? URGENT : ''}${roadmap ? ROADMAP : ''}${step && !urgent ? stagePrompt(step) : ''}${expert ? EXPERT : ''}${profilePrompt(profile)}`;
 }

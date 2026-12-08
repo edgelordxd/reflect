@@ -26,10 +26,33 @@ export type SavedGuide = {
   simpler?: boolean;
   /** Health, law, big money: written with the "does not replace a specialist" note (src/lib/route.ts). */
   expert?: boolean;
+  /** A project's map of stages instead of one guide (src/lib/roadmap.ts). */
+  roadmap?: boolean;
+  /** The detailed guide for one stage of a roadmap. */
+  step?: RoadmapStep;
+};
+
+/** One stage of a roadmap, opened as its own guide: which stage, and the whole plan for context. */
+export type RoadmapStep = {
+  /** Stage number, from 1. */
+  n: number;
+  title: string;
+  goal: string;
+  /** Titles of every stage in order, so the stage guide knows what comes before and after it. */
+  stages: string[];
+  /** The roadmap guide it belongs to: back goes there, and an opened stage is found again in the library. */
+  parentId: string;
 };
 
 /** How the guide is written: the detailed version, a simpler one, an emergency guide, a specialist topic (src/lib/route.ts). */
-export type GuideMode = { detailed?: boolean; simpler?: boolean; urgent?: boolean; expert?: boolean };
+export type GuideMode = {
+  detailed?: boolean;
+  simpler?: boolean;
+  urgent?: boolean;
+  expert?: boolean;
+  roadmap?: boolean;
+  step?: RoadmapStep;
+};
 
 /** A photo found for a photo block (src/lib/photo.ts). */
 export type Photo = {

@@ -1,4 +1,5 @@
 import type { Block, Questions } from './schema';
+import type { GuideMode } from '@/types/guide';
 
 /* Fixtures for mock mode (MOCK=1 or no API key): the whole UI works offline,
    and every block type can be checked by eye. */
@@ -60,6 +61,35 @@ const MORTGAGE_QS: Questions['questions'] = [
   },
 ];
 
+const SEWING = /shirt|sew|рубаш|сороч|шить|шити/i;
+
+const SEWING_QS: Questions['questions'] = [
+  {
+    id: 'level',
+    text: 'Have you sewn before?',
+    why: 'Decides whether the plan starts with machine basics.',
+    options: ['Never', 'Simple repairs', 'A few garments'],
+  },
+  {
+    id: 'machine',
+    text: 'Do you have a sewing machine?',
+    why: 'Decides the first purchase and the first stage.',
+    options: ['Yes', 'Not yet', 'Can borrow one'],
+  },
+  {
+    id: 'time',
+    text: 'How much time a week can you give it?',
+    why: 'Sets the pace of every stage.',
+    options: ['1-2 evenings', 'Weekends', 'Most days'],
+  },
+  {
+    id: 'goal',
+    text: 'What shirt do you want first?',
+    why: 'Decides the pattern and the fabric.',
+    options: ['Casual cotton shirt', 'Dress shirt', 'Linen summer shirt'],
+  },
+];
+
 export function mockQuestions(request: string): Questions {
   // Mock stand-in for the model's "unclear" judgement: very short or vowel-less input.
   const text = request.trim();
@@ -92,6 +122,17 @@ export function mockQuestions(request: string): Questions {
       safety:
         'Press a clean cloth firmly on the cut for 10 minutes without lifting it. If blood soaks through or spurts, keep pressing and call 112 (103 in Ukraine).',
       questions: [],
+    };
+  // Mock stand-in for the model's scope: sewing clothes is a project of stages (a roadmap).
+  if (SEWING.test(request))
+    return {
+      intent: 'learn',
+      suggestions: [],
+      topic: 'Sew your own shirts',
+      scope: 'project',
+      risk: 'none',
+      safety: null,
+      questions: SEWING_QS,
     };
   if (/mortgage|ипотек|іпотек|loan/i.test(request))
     return {
@@ -274,7 +315,123 @@ const mortgage: Block[] = [
   },
 ];
 
-export function mockGuideText(request: string): string {
-  const blocks = /mortgage|ипотек|іпотек|loan/i.test(request) ? mortgage : tyre;
+const roadmap: Block[] = [
+  {
+    type: 'meta',
+    title: 'Your path to a shirt that fits',
+    subtitle: 'From measurements to a finished cotton shirt in about two months of weekends.',
+    forYou: ['First garment', 'Weekends only', 'Casual cotton shirt'],
+    minutes: 3,
+    sections: ['The plan', 'What to buy', 'Start here'],
+  },
+  { type: 'heading', text: 'The plan', tab: 'Plan' },
+  {
+    type: 'text',
+    md: 'Seven stages, each building on the one before. Open any stage for its own detailed guide when you get to it.',
+  },
+  {
+    type: 'roadmap',
+    title: 'From measurements to a finished shirt',
+    items: [
+      {
+        title: 'Learn the machine',
+        goal: 'Sew straight seams and a neat corner on scrap fabric.',
+        time: '1 weekend',
+        need: 'Machine, scrap cotton',
+      },
+      {
+        title: 'Take your measurements',
+        goal: 'A sheet of 12 measurements you trust.',
+        time: '1 evening',
+        need: 'Tape measure',
+      },
+      {
+        title: 'Choose and adjust a pattern',
+        goal: 'A paper pattern in your size, with length and sleeves fixed.',
+        time: '1 weekend',
+        need: 'Beginner shirt pattern',
+      },
+      {
+        title: 'Make a test shirt',
+        goal: 'A cheap test version that shows what to change.',
+        time: '2 weekends',
+        need: 'Calico, 2 m',
+      },
+      {
+        title: 'Cut the real fabric',
+        goal: 'All pieces cut on grain, marked and ready.',
+        time: '1 evening',
+        need: 'Shirting cotton, 2.5 m',
+      },
+      { title: 'Sew the shirt', goal: 'Body, collar, sleeves and cuffs joined.', time: '3 weekends' },
+      {
+        title: 'Buttons and finishing',
+        goal: 'Buttonholes, hem and a final press.',
+        time: '1 weekend',
+        need: '9 buttons',
+      },
+    ],
+  },
+  { type: 'heading', text: 'What to buy', tab: 'Buy' },
+  {
+    type: 'table',
+    title: 'Materials for the first shirt',
+    columns: ['Item', 'Why', 'Typical price'],
+    rows: [
+      ['Shirting cotton, 2.5 m', 'Easy to sew, breathes, lasts', '€25-40'],
+      ['Calico, 2 m', 'For the test shirt', '€8'],
+      ['Beginner shirt pattern', 'Clear steps, one size range', '€12-18'],
+      ['Interfacing, 0.5 m', 'Keeps collar and cuffs crisp', '€4'],
+    ],
+    caption: 'Typical prices; good cotton costs more but lasts years.',
+  },
+  { type: 'heading', text: 'Start here', tab: 'Start' },
+  {
+    type: 'text',
+    md: 'This weekend: thread the machine and sew ten straight lines on scrap fabric. Open stage 1 for how.',
+  },
+];
+
+const stage: Block[] = [
+  {
+    type: 'meta',
+    title: 'Take your measurements',
+    subtitle: 'Twelve numbers that make the pattern fit you.',
+    forYou: ['First garment'],
+    minutes: 5,
+    sections: ['Get ready', 'Measure', 'Check'],
+  },
+  { type: 'heading', text: 'Get ready', tab: 'Prepare' },
+  { type: 'text', md: 'Wear a thin T-shirt, stand relaxed, and ask someone to help with the back.' },
+  { type: 'heading', text: 'Measure', tab: 'Measure' },
+  {
+    type: 'steps',
+    title: 'Measure in this order',
+    items: [
+      { title: 'Neck', md: 'Around the base of the neck, one finger under the tape.', minutes: 2 },
+      { title: 'Chest', md: 'Around the fullest part, tape level at the back.', minutes: 2 },
+      { title: 'Sleeve', md: 'From the shoulder point over the bent elbow to the wrist bone.', minutes: 2 },
+    ],
+  },
+  { type: 'heading', text: 'Check', tab: 'Check' },
+  {
+    type: 'table',
+    title: 'Compare with the pattern',
+    columns: ['Measure', 'Yours', 'Pattern'],
+    rows: [
+      ['Neck', '39 cm', '39 cm'],
+      ['Chest', '98 cm', '100 cm'],
+    ],
+  },
+];
+
+export function mockGuideText(request: string, mode: GuideMode = {}): string {
+  const blocks = mode.step
+    ? stage
+    : mode.roadmap
+      ? roadmap
+      : /mortgage|ипотек|іпотек|loan/i.test(request)
+        ? mortgage
+        : tyre;
   return blocks.map((block) => (typeof block === 'string' ? block : JSON.stringify(block))).join('\n');
 }

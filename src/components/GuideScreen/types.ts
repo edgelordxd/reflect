@@ -1,5 +1,5 @@
 import type { Questions } from '@/lib/schema';
-import type { Answer, SavedGuide } from '@/types/guide';
+import type { Answer, RoadmapStep, SavedGuide } from '@/types/guide';
 
 export type GuideScreenProps = {
   request: string;
@@ -9,7 +9,17 @@ export type GuideScreenProps = {
   detailed: boolean;
   /** Already the short, plain version: "Simpler" is not offered again. */
   simpler?: boolean;
+  /** A big project's map of stages (src/lib/roadmap.ts): no follow-up round and no "Simpler", it is short already. */
+  roadmap?: boolean;
+  /** One stage of a roadmap: written for that stage, back goes to the roadmap. */
+  step?: RoadmapStep;
   onHome: () => void;
+  /** The back arrow: to the roadmap from a stage guide, else home. */
+  onBack: () => void;
+  /** Opens stage `index` (from 0) of this roadmap guide. */
+  onOpenStage: (from: SavedGuide, index: number) => void;
+  /** The same answers in the other shape: a roadmap from a guide, or one guide from a roadmap. */
+  onSwitchShape: () => void;
   /** Just back from "About you": say it was saved instead of offering it. */
   profileSaved: boolean;
   /** Opens "About you" with this guide to come back to. */

@@ -1,6 +1,7 @@
 import type { Intent, Questions } from './schema';
 import type { Dict } from './i18n';
 import { firstActions, planQuestions } from './risk';
+import { isProject } from './roadmap';
 import { MAX_SUGGESTIONS, MAX_TOPIC } from './constants';
 
 /* Where a first request goes. The model classifies it on two axes, intent and risk; this file alone
@@ -9,12 +10,13 @@ import { MAX_SUGGESTIONS, MAX_TOPIC } from './constants';
    - unclear (asdf): "What did you mean?" with guesses.
    - urgent  (I cut my finger): no questions, first actions and a call button, a short emergency guide.
    - questions: the usual flow; for 'depends' the app asks "Is this happening right now?" first (src/lib/risk.ts);
-     for intent 'expert' (health, law, big money) the guide carries a fixed "does not replace a specialist" note. */
+     for intent 'expert' (health, law, big money) the guide carries a fixed "does not replace a specialist" note;
+     for scope 'project' (sew shirts) the guide is a roadmap of stages (src/lib/roadmap.ts). */
 
 export type Route =
   | { kind: 'refuse' | 'unclear'; suggestions: string[] }
   | { kind: 'urgent'; firstActions: string }
-  | { kind: 'questions'; data: Questions; expert: boolean };
+  | { kind: 'questions'; data: Questions; expert: boolean; roadmap: boolean };
 
 /** A missing or unknown intent counts as 'learn': the guide prompt keeps its own safety rules. */
 export function readIntent(value: unknown): Intent {
@@ -35,7 +37,7 @@ export function route(raw: Questions, strings: Dict): Route {
   const data = planQuestions(raw, strings);
   if (data.risk === 'urgent') return { kind: 'urgent', firstActions: firstActions(data, strings) };
 
-  return { kind: 'questions', data, expert: intent === 'expert' };
+  return { kind: 'questions', data, expert: intent === 'expert', roadmap: isProject(raw) };
 }
 
 /** The model declined to answer at all (a harmful request it refuses itself): no class and no questions came back,

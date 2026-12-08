@@ -1,6 +1,6 @@
 /* The app's screens and what each one needs (src/components/App/useFlow.ts). */
 import type { Questions } from '@/lib/schema';
-import type { Answer, SavedGuide } from './guide';
+import type { Answer, RoadmapStep, SavedGuide } from './guide';
 
 export type GuideStage = {
   name: 'guide';
@@ -17,6 +17,11 @@ export type GuideStage = {
   /** An emergency: a short guide, with these first actions shown over it at once (src/lib/risk.ts). */
   urgent?: string;
   expert?: boolean;
+  /** A big project: a roadmap of stages instead of one guide (src/lib/roadmap.ts). */
+  roadmap?: boolean;
+  /** One stage of a roadmap, with the roadmap guide to go back to. */
+  step?: RoadmapStep;
+  parent?: SavedGuide;
 };
 
 export type Stage =
@@ -35,6 +40,8 @@ export type Stage =
       deeper?: { prior: Answer[]; from: SavedGuide };
       /** Health, law, big money: the guide gets the "does not replace a specialist" note (src/lib/route.ts). */
       expert?: boolean;
+      /** A big project: the guide after these questions is a roadmap (src/lib/roadmap.ts). */
+      roadmap?: boolean;
     }
   | GuideStage
   /** "About you": from the menu (back to home) or from the offer at the end of a guide (back to that guide). */

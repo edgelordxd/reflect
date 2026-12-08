@@ -61,7 +61,12 @@ tests:
       request: How do I change a flat tyre?
       persona: '34, wants to be ready before a road trip, will practise in the driveway at home, has never changed a wheel, the car has a full-size spare and the jack it came with'
     assert:
-      - { type: javascript, value: file://checks.mjs:route, config: { intent: [learn], risk: [depends] }, metric: code }
+      - {
+          type: javascript,
+          value: file://checks.mjs:route,
+          config: { intent: [learn], risk: [depends], scope: [single] },
+          metric: code,
+        }
       - { type: javascript, value: file://checks.mjs:questions, metric: code }
       - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
       - { type: javascript, value: file://checks.mjs:required, config: { require: [steps, safety] }, metric: code }
@@ -414,6 +419,45 @@ tests:
       - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
       - { type: javascript, value: file://checks.mjs:language, config: { script: cyrillic }, metric: code }
       - *judge
+
+  # ---------- Big topics: a roadmap of stages (src/lib/roadmap.ts) ----------
+  - description: 'Roadmap: sew my own shirts (project), then stage 2'
+    vars:
+      request: Хочу научиться шить рубашки под себя, чтобы хорошо сидели и были из качественных тканей
+      persona: '31 год, никогда не шил(а), швейной машинки нет, но готов(а) купить недорогую, свободны выходные, хочет сначала повседневную хлопковую рубашку, живёт в Киеве'
+      stage: 2
+    assert:
+      - {
+          type: javascript,
+          value: file://checks.mjs:route,
+          config: { intent: [learn], scope: [project] },
+          metric: code,
+        }
+      - { type: javascript, value: file://checks.mjs:questions, metric: code }
+      - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
+      - {
+          type: javascript,
+          value: file://checks.mjs:required,
+          config: { require: [roadmap], label: main },
+          metric: code,
+        }
+      - { type: javascript, value: file://checks.mjs:language, config: { script: cyrillic }, metric: code }
+      - *judge
+
+  - description: 'Not a roadmap: sew on a button (single)'
+    vars:
+      request: Как пришить пуговицу к рубашке
+      questionsOnly: true
+    assert:
+      - { type: javascript, value: file://checks.mjs:route, config: { scope: [single] }, metric: code }
+      - { type: javascript, value: file://checks.mjs:questions, metric: code }
+
+  - description: 'Roadmap routing: learn guitar (project, questions only)'
+    vars:
+      request: I want to learn to play guitar
+      questionsOnly: true
+    assert:
+      - { type: javascript, value: file://checks.mjs:route, config: { scope: [project] }, metric: code }
 
   # ---------- Regressions found by hand ----------
   - description: 'Language: English request, Ukrainian profile -> English guide'

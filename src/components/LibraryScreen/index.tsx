@@ -6,7 +6,7 @@ import { useLogic } from './useLogic';
 /** The archive of saved guides, opened from "Your guides" on the home screen. */
 export function LibraryScreen(props: LibraryScreenProps) {
   const { saved, onOpen, onBack } = props;
-  const { strings, titleOf, dateOf, deleteGuide } = useLogic(props);
+  const { strings, titleOf, dateOf, subtitleOf, deleteGuide } = useLogic(props);
 
   return (
     <main className="wrap ask lib">
@@ -29,7 +29,7 @@ export function LibraryScreen(props: LibraryScreenProps) {
                   <span className="txt">
                     <b>{titleOf(guide)}</b>
                     <small>
-                      {dateOf(guide)} · {guide.request}
+                      {dateOf(guide)} · {subtitleOf(guide)}
                     </small>
                   </span>
                 </button>

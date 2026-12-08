@@ -19,10 +19,14 @@ export function useLogic({ onChange }: LibraryScreenProps) {
   const dateOf = (guide: SavedGuide) =>
     new Date(guide.at).toLocaleDateString(lang === 'uk' ? 'uk' : 'en', { day: 'numeric', month: 'short' });
 
+  /** The request; a stage guide also says which stage of its roadmap it is. */
+  const subtitleOf = (guide: SavedGuide) =>
+    guide.step ? `${guide.request} · ${strings.stageOf(guide.step.n, guide.step.stages.length)}` : guide.request;
+
   const deleteGuide = (guide: SavedGuide) => {
     removeGuide(guide.id);
     onChange();
   };
 
-  return { strings, titleOf, dateOf, deleteGuide };
+  return { strings, titleOf, dateOf, subtitleOf, deleteGuide };
 }

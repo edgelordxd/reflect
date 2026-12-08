@@ -1,6 +1,6 @@
 # Evals
 
-`npm run eval` sends 29 scenarios through the **running app** (`/api/questions`, then `/api/guide`, the way the browser does) and checks the answers in three layers:
+`npm run eval` sends 32 scenarios through the **running app** (`/api/questions`, then `/api/guide`, the way the browser does) and checks the answers in three layers:
 
 1. **Code checks** (`checks.mjs`), exact and free: the routing class (`intent`, `risk`), 3–5 well-formed questions, no questions for urgent / refuse / unclear, the guide finished, no line dropped by zod on the server, sections, length, at least two kinds of visual, the blocks a mode requires (emergency: steps + "when to call"; specialist topic: questions for the specialist), the guide's language, "Simpler" really shorter.
 2. **Judge** (`llm-rubric`, Claude Opus through OpenRouter): scores each guide 1–5 on the task's criteria: questions about the person's situation, answers used, safety, clarity, visuals that explain.
@@ -23,7 +23,7 @@ Round 2 added 15 fresh scenarios only for checking (nothing in the app is tuned 
 
 ## Run
 
-The app has to run locally with a real key, and with the per-IP limit off (29 scenarios write ~28 guides, the limit is 12 an hour):
+The app has to run locally with a real key, and with the per-IP limit off (32 scenarios write ~30 guides, the limit is 12 an hour):
 
 ```bash
 # .env.local: OPENROUTER_API_KEY=...   (the judge uses the same key)
