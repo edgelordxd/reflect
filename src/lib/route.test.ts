@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readIntent, route } from './route';
+import { isModelRefusal, readIntent, refusal, route } from './route';
 import { DICT } from './i18n';
 import type { Questions } from './schema';
 
@@ -44,5 +44,19 @@ describe('route', () => {
     expect(readIntent('chat')).toBe('learn');
     const r = route(base({ intent: undefined }), s);
     expect(r.kind === 'questions' && !r.expert).toBe(true);
+  });
+});
+
+describe('isModelRefusal', () => {
+  it('an empty answer or a content filter is a refusal', () => {
+    expect(isModelRefusal({}, 'stop')).toBe(true);
+    expect(isModelRefusal({ intent: 'learn' }, 'content-filter')).toBe(true);
+    expect(route(refusal('hack an account'), s).kind).toBe('refuse');
+  });
+
+  it('a classified answer or a broken stream is not', () => {
+    expect(isModelRefusal({ intent: 'learn' }, 'stop')).toBe(false);
+    expect(isModelRefusal({ questions: [{ id: 'a' }] }, 'length')).toBe(false);
+    expect(isModelRefusal({}, 'error')).toBe(false);
   });
 });

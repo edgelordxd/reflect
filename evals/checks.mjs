@@ -54,8 +54,10 @@ export function questions(_out, ctx) {
     if (r.kind === 'urgent' && !q.safety?.trim()) return ok(false, 'urgent came without first actions');
     return ok(true, `${r.kind}: no questions, as designed`);
   }
-  // 'depends' adds the app's own question in the browser; the model's own count must still be 3-5.
-  if (list.length < 3 || list.length > 5) return ok(false, `${list.length} questions, want 3-5`);
+  // For 'depends' the app asks "Is this happening right now?" itself, so the model writes one fewer (2-4).
+  const [min, max] = r.risk === 'depends' ? [2, 4] : [3, 5];
+  if (list.length < min || list.length > max)
+    return ok(false, `${list.length} questions, want ${min}-${max} (risk ${r.risk})`);
   const broken = list.filter((x) => !x.text?.trim() || !x.why?.trim() || (x.options?.length ?? 0) < 2);
   if (broken.length) return ok(false, `${broken.length} question(s) without text, why or 2+ options`);
   if (r.risk !== 'none' && !q.safety?.trim()) return ok(false, `risk ${r.risk} without a safety line`);

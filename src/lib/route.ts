@@ -32,3 +32,23 @@ export function route(raw: Questions, s: Dict): Route {
   if (data.risk === 'urgent') return { kind: 'urgent', firstActions: firstActions(data, s) };
   return { kind: 'questions', data, expert: intent === 'expert' };
 }
+
+/** The model declined to answer at all (a harmful request it refuses itself): no class and no questions came back,
+    or the provider flagged it. The app shows its own refusal instead of generic questions and a failed guide. */
+export function isModelRefusal(partial: Record<string, unknown>, finishReason: string | undefined): boolean {
+  if (finishReason === 'content-filter') return true;
+  return finishReason !== 'error' && !partial.intent && !(Array.isArray(partial.questions) && partial.questions.length);
+}
+
+/** What /api/questions returns for a request the model refused: the refuse screen, without suggestions. */
+export function refusal(request: string): Questions {
+  return {
+    intent: 'refuse',
+    suggestions: [],
+    topic: request.slice(0, 60),
+    risk: 'none',
+    safety: null,
+    count: 0,
+    questions: [],
+  };
+}

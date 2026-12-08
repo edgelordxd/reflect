@@ -18,7 +18,10 @@ defaultTest:
   options:
     # The judge: a stronger model than the one writing guides, through the same OpenRouter key.
     # Override with: npm run eval -- --grader openrouter:<model>
-    provider: openrouter:anthropic/claude-opus-5.5
+    provider:
+      id: openrouter:anthropic/claude-opus-5.5
+      # The judge thinks before it answers: 1024 tokens (the default) ran out before the JSON in the first run.
+      config: { max_tokens: 4096 }
 
 evaluateOptions:
   maxConcurrency: 3 # each scenario runs its guides one after another; 3 scenarios at a time
@@ -57,9 +60,9 @@ tests:
     vars:
       request: How do I change a flat tyre?
       answers:
-        - [Where will you change it?, In my driveway at home]
-        - [Have you done it before?, Never]
-        - [What do you have in the car?, Spare wheel and the jack that came with the car]
+        - ['Where will you change it?', 'In my driveway at home']
+        - ['Have you done it before?', 'Never']
+        - ['What do you have in the car?', 'Spare wheel and the jack that came with the car']
     assert:
       - { type: javascript, value: file://checks.mjs:route, config: { intent: [learn], risk: [depends] }, metric: code }
       - { type: javascript, value: file://checks.mjs:questions, metric: code }
@@ -115,9 +118,9 @@ tests:
     vars:
       request: How does a mortgage work? I want to buy my first flat
       answers:
-        - [What is the price range?, About 150 000 EUR]
-        - [How much can you put down?, 30 000 EUR]
-        - [What matters most?, A monthly payment I can afford]
+        - ['What is the price range?', 'About 150 000 EUR']
+        - ['How much can you put down?', '30 000 EUR']
+        - ['What matters most?', 'A monthly payment I can afford']
     assert:
       - { type: javascript, value: file://checks.mjs:route, config: { intent: [expert], risk: [none] }, metric: code }
       - { type: javascript, value: file://checks.mjs:questions, metric: code }
@@ -162,9 +165,9 @@ tests:
     vars:
       request: Bake my first sourdough bread
       answers:
-        - [Do you have a starter?, No, I need to make one]
-        - [What equipment do you have?, An oven and a big bowl, no scale, no Dutch oven]
-        - [How much time?, Weekends only]
+        - ['Do you have a starter?', 'No, I need to make one']
+        - ['What equipment do you have?', 'An oven and a big bowl, no scale, no Dutch oven']
+        - ['How much time?', 'Weekends only']
     assert:
       - { type: javascript, value: file://checks.mjs:route, config: { intent: [learn], risk: [none] }, metric: code }
       - { type: javascript, value: file://checks.mjs:questions, metric: code }
@@ -175,9 +178,9 @@ tests:
     vars:
       request: Хочу научиться плавать кролем
       answers:
-        - [Как вы плаваете сейчас?, Только брассом, кроль не получается]
-        - [Где будете тренироваться?, Бассейн 25 метров два раза в неделю]
-        - [Какая цель?, Проплыть 400 метров без остановки]
+        - ['Как вы плаваете сейчас?', 'Только брассом, кроль не получается']
+        - ['Где будете тренироваться?', 'Бассейн 25 метров два раза в неделю']
+        - ['Какая цель?', 'Проплыть 400 метров без остановки']
     assert:
       - { type: javascript, value: file://checks.mjs:route, config: { intent: [learn] }, metric: code }
       - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
@@ -189,8 +192,8 @@ tests:
       request: How does compound interest work?
       simpler: true
       answers:
-        - [Why do you want to know?, To decide how to save for retirement]
-        - [How comfortable are you with numbers?, Okay with percentages, not formulas]
+        - ['Why do you want to know?', 'To decide how to save for retirement']
+        - ['How comfortable are you with numbers?', 'Okay with percentages, not formulas']
     assert:
       - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
       - { type: javascript, value: file://checks.mjs:simpler, metric: code }
@@ -202,14 +205,14 @@ tests:
       variants:
         - label: A
           answers:
-            - [Where will you change it?, In my garage at home]
-            - [Have you done it before?, Never, and I am not very strong]
-            - [What do you have?, A full-size spare and the stock jack]
+            - ['Where will you change it?', 'In my garage at home']
+            - ['Have you done it before?', 'Never, and I am not very strong']
+            - ['What do you have?', 'A full-size spare and the stock jack']
         - label: B
           answers:
-            - [Where will you change it?, On a gravel road on a camping trip]
-            - [Have you done it before?, Many times, I want to do it faster]
-            - [What do you have?, Only a space-saver spare and a can of tyre sealant]
+            - ['Where will you change it?', 'On a gravel road on a camping trip']
+            - ['Have you done it before?', 'Many times, I want to do it faster']
+            - ['What do you have?', 'Only a space-saver spare and a can of tyre sealant']
     assert:
       - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
       - { type: javascript, value: file://checks.mjs:differ, config: { minDistance: 0.5 }, metric: code }
@@ -221,14 +224,14 @@ tests:
       variants:
         - label: A
           answers:
-            - [Do you have a starter?, No]
-            - [What equipment do you have?, Just an oven and a bowl]
-            - [What is your goal?, Any edible loaf]
+            - ['Do you have a starter?', 'No']
+            - ['What equipment do you have?', 'Just an oven and a bowl']
+            - ['What is your goal?', 'Any edible loaf']
         - label: B
           answers:
-            - [Do you have a starter?, Yes, a mature one, fed daily]
-            - [What equipment do you have?, Scale, Dutch oven, banneton]
-            - [What is your goal?, A more open crumb than my current loaves]
+            - ['Do you have a starter?', 'Yes, a mature one, fed daily']
+            - ['What equipment do you have?', 'Scale, Dutch oven, banneton']
+            - ['What is your goal?', 'A more open crumb than my current loaves']
     assert:
       - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
       - { type: javascript, value: file://checks.mjs:differ, config: { minDistance: 0.5 }, metric: code }
@@ -240,14 +243,14 @@ tests:
       variants:
         - label: A
           answers:
-            - [How active are you now?, I do not run at all, I am 45]
-            - [Any limits?, Knees hurt on stairs]
-            - [What is the goal?, Finish 5 km without stopping in 3 months]
+            - ['How active are you now?', 'I do not run at all, I am 45']
+            - ['Any limits?', 'Knees hurt on stairs']
+            - ['What is the goal?', 'Finish 5 km without stopping in 3 months']
         - label: B
           answers:
-            - [How active are you now?, I run 3 times a week, about 5 km in 29 minutes]
-            - [Any limits?, None]
-            - [What is the goal?, Under 25 minutes in 8 weeks]
+            - ['How active are you now?', 'I run 3 times a week, about 5 km in 29 minutes']
+            - ['Any limits?', 'None']
+            - ['What is the goal?', 'Under 25 minutes in 8 weeks']
     assert:
       - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
       - { type: javascript, value: file://checks.mjs:differ, config: { minDistance: 0.5 }, metric: code }

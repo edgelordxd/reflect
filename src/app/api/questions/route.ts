@@ -6,7 +6,7 @@ import { isMock, QUESTION_MAX_TOKENS, questionModel } from '@/lib/model';
 import { limited, MAX_REQUEST, readAnswers } from '@/lib/limit';
 import { mockFollowUps, mockQuestions } from '@/lib/mock';
 import { cleanProfile } from '@/lib/profile';
-import { readSuggestions } from '@/lib/route';
+import { isModelRefusal, readSuggestions, refusal } from '@/lib/route';
 import type { QuestionsEvent } from '@/types/guide';
 import type { Profile } from '@/types/profile';
 
@@ -135,16 +135,23 @@ async function streamQuestions(
       }
     }
     const final = schema.safeParse(partial);
+    const finishReason = await Promise.resolve(result.finishReason).catch((e) => {
+      console.warn('questions finish reason unavailable', String(e).slice(0, 120));
+      return undefined;
+    });
     // One line per request so the routing class can be checked in the logs (no request text: it may be private).
     console.info('[questions] class', {
       intent: partial.intent,
       risk: partial.risk,
       questions: Array.isArray(partial.questions) ? partial.questions.length : 0,
       valid: final.success,
+      finishReason,
       firstMs: firstMs || undefined,
       totalMs: Date.now() - started,
     });
     if (final.success) return send(final.data, true);
+    // The model refused outright (eval: "hack my ex's account" came back empty in 0.9 s): show the refuse screen.
+    if (!deeper && isModelRefusal(partial, finishReason)) return send(refusal(request), true);
     // The end did not validate: keep the questions that did, or fall back.
     const snap = snapshot(partial, Array.isArray(partial.questions) ? partial.questions.length : 0) ?? last;
     // An emergency has no questions by design: its class and first actions are enough.
