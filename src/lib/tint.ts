@@ -15,7 +15,7 @@ export function shuffleTints(random: () => number = Math.random): Tint[] {
 }
 
 /** The accent of screens without a step colour (home, guide); the layout starts with it too. */
-export const HOME_ACCENT = 'black'; // black on the mixed background (user, 2026-12-07)
+export const HOME_ACCENT = 'black'; // black on the mixed background
 
 /**
  * Sets the step colour: the background (html[data-tint], see app.css) and the accent (html[data-accent], accent.css)

@@ -1196,7 +1196,7 @@ html[data-intro] .ask > :not(.intro) {
   font-variant-numeric: tabular-nums;
 }
 .g-tabs {
-  /* Pinned to the bottom of the screen (user 2026-12-07), in thumb reach like the composer on the other screens. */
+  /* Pinned to the bottom of the screen, in thumb reach like the composer on the other screens. */
   position: fixed;
   left: 12px;
   right: 12px;
@@ -1258,7 +1258,7 @@ html[data-intro] .ask > :not(.intro) {
   scroll-margin-top: 16px;
 }
 
-/* Writing status: a slim glass pill instead of a big panel (user 2026-12-07). */
+/* Writing status: a slim glass pill instead of a big panel. */
 .writing-pill {
   display: inline-flex;
   align-items: center;
@@ -1288,6 +1288,30 @@ html[data-intro] .ask > :not(.intro) {
   backdrop-filter: var(--glass-blur);
 }
 .skel-line {
+  border-radius: 999px;
+}
+/* Guide header placeholders: the height of the title and subtitle they stand in for. */
+.skel-title {
+  height: 34px;
+  width: 85%;
+  margin-top: 8px;
+}
+.skel-sub {
+  height: 16px;
+  width: 60%;
+  margin-top: 14px;
+}
+/* Questions placeholders: question, its "why" line, and option pills. */
+.q-load .skel-q {
+  height: 34px;
+  width: 85%;
+}
+.q-load .skel-why {
+  height: 16px;
+  width: 60%;
+}
+.q-load .skel-opt {
+  height: 52px;
   border-radius: 999px;
 }
 .skel-card {
@@ -1355,7 +1379,7 @@ html[data-intro] .ask > :not(.intro) {
 }
 
 /* A block that arrives while the guide is being written unrolls from top to bottom behind a soft edge, like text
-   appearing in a chat (user 2026-12-07). --reveal runs 0% -> 100% plus the edge, so the end is fully clear. */
+   appearing in a chat. --reveal runs 0% -> 100% plus the edge, so the end is fully clear. */
 @property --reveal {
   syntax: '<length-percentage>';
   inherits: false;
@@ -1544,7 +1568,7 @@ button.menu-row:hover {
   --material-edge: rgba(20, 20, 42, 0.1);
 }
 :root[data-bg='still'][data-accent] {
-  /* calm mode: the accent is black on every screen, also on tinted question steps (user 2026-12-07) */
+  /* calm mode: the accent is black on every screen, also on tinted question steps */
   --accent: var(--p-black);
   --on-accent: #fff;
 }
@@ -1586,7 +1610,7 @@ button.menu-row:hover {
   margin-bottom: 12px;
 }
 
-/* Guide tabs still loading (user 2026-12-07): soft pills with the skeleton sheen hold the place of tabs yet to come,
+/* Guide tabs still loading: soft pills with the skeleton sheen hold the place of tabs yet to come,
    at the end of the tab row while the guide is written. */
 .g-tab-skel {
   position: relative;
@@ -1624,7 +1648,7 @@ button.menu-row:hover {
   }
 }
 
-/* "About you" (user 2026-12-07): the offer at the end of a guide reuses the fit panel's layout; after filling in,
+/* "About you": the offer at the end of a guide reuses the fit panel's layout; after filling in,
    one quiet line says it was saved. The profile screen itself is the questions screen (.qs). */
 .profile-offer .fit-head > .ic {
   flex: none;
@@ -1638,7 +1662,7 @@ button.menu-row:hover {
   color: var(--ink);
 }
 
-/* "About you" overview (user 2026-12-07): one glass list, each line = short label over the answer, pencil on the right.
+/* "About you" overview: one glass list, each line = short label over the answer, pencil on the right.
    The menu row shows how many answers are saved, or "Not filled in". */
 .pv-intro {
   margin: 0 0 4px;
@@ -1686,8 +1710,8 @@ button.menu-row:hover {
   font-weight: 500;
 }
 
-/* Safety popup (SafetyPopup): a clear liquid glass card over the page that fills almost the whole screen
-   (user 2026-12-08). The page behind is strongly blurred so its content never competes with the text; the card
+/* Safety popup (SafetyPopup): a clear liquid glass card over the page that fills almost the whole screen.
+   The page behind is strongly blurred so its content never competes with the text; the card
    itself stays transparent (edge highlight only), content centred, black accent whatever the step colour.
    The callout stays in the guide underneath for later. Closed only by its button or Escape. */
 .safety-pop {
@@ -1792,7 +1816,7 @@ button.menu-row:hover {
   min-height: 56px;
   font-size: 17px;
 }
-/* Emergency (user 2026-12-08): a one-tap tel: call above "Got it", which turns secondary. */
+/* Emergency: a one-tap tel: call above "Got it", which turns secondary. */
 .safety-acts {
   display: grid;
   gap: 10px;
@@ -1820,7 +1844,7 @@ button.menu-row:hover {
 :root[data-motion='reduce'] :is(.safety-pop, .safety-card) {
   animation: none;
 }
-/* Waiting for the questions (user 2026-12-08: smooth and relaxing): the caption's status lines dissolve into each
+/* Waiting for the questions (smooth and relaxing): the caption's status lines dissolve into each
    other every 3.6 s, and the send button breathes instead of spinning (design system: WaitingQuestions). */
 .wait-lines {
   display: grid;

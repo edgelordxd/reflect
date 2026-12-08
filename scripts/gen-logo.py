@@ -57,7 +57,7 @@ waves_svg(5.5, 13, 4, 30, 'profile-waves-2.svg')  # medium
 waves_svg(8, 18, 5, 36, 'profile-waves-3.svg')    # bold
 waves_svg(4, 12, 3.5, 28, 'profile-waves-4.svg', outline=4)  # medium-thin with outline
 
-# Big irregular waves (user, 2026-12-07): 3-5 thick waves, each with its own amplitude, length and thickness.
+# Big irregular waves: 3-5 thick waves, each with its own amplitude, length and thickness.
 import random
 def smooth(pts):
     # Catmull-Rom through points -> cubic Bezier path

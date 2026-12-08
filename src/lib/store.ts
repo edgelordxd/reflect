@@ -19,7 +19,8 @@ const MAX = 12;
 export function loadGuides(): SavedGuide[] {
   try {
     return JSON.parse(localStorage.getItem(KEY) ?? '[]');
-  } catch {
+  } catch (err) {
+    console.error('[store] load failed', err);
     return [];
   }
 }
@@ -28,8 +29,9 @@ export function saveGuide(g: SavedGuide) {
   try {
     const rest = loadGuides().filter((x) => x.id !== g.id);
     localStorage.setItem(KEY, JSON.stringify([g, ...rest].slice(0, MAX)));
-  } catch {
-    /* storage full or blocked: the guide still shows, it just is not kept */
+  } catch (err) {
+    // Storage full or blocked: the guide still shows, it just is not kept.
+    console.error('[store] save failed', err);
   }
 }
 
@@ -37,5 +39,7 @@ export function removeGuide(id: string) {
   try {
     localStorage.setItem(KEY, JSON.stringify(loadGuides().filter((x) => x.id !== id)));
     localStorage.removeItem(`checks:v1:${id}`); // ticks from the old checklist block
-  } catch {}
+  } catch (err) {
+    console.error('[store] remove failed', err);
+  }
 }

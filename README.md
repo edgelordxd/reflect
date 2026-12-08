@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# reflect
 
-## Getting Started
+**Learn it your way.** Write what you want to learn, answer 3–5 questions about your situation, and get a short illustrated guide written for you: steps, checklists, tables, charts and diagrams. Built for the phone first.
 
-First, run the development server:
+Live: https://reflect-kohl.vercel.app
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+nvm use            # Node 26
+npm ci
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+With no API key the app runs in **mock mode** on fixed sample questions and guides, so a fresh clone works with no setup. For real answers copy `.env.example` to `.env.local` and set `ANTHROPIC_API_KEY` (or `OPENROUTER_API_KEY`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run check      # lint, format, typecheck, tests, build (what CI runs)
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## How it works
 
-## Learn More
+One Next.js app, no database. The model classifies and writes; the code decides and draws.
 
-To learn more about Next.js, take a look at the following resources:
+```
+Browser                         Server                              Claude Sonnet 5.5
+ ask ──POST /api/questions──▶   limit, trim  ──streamText(schema)──▶
+     ◀── NDJSON snapshots ────  each question checked by zod  ◀──── partial JSON
+ route(): refuse | unclear | urgent | questions   (src/lib/route.ts)
+ answers ──POST /api/guide──▶   ──streamText(GUIDE_SYSTEM)────────▶
+     ◀── NDJSON blocks ───────  one JSON block per line, zod  ◀──── JSON Lines
+ draw blocks, output rails, save to localStorage
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Questions** (`/api/questions`): the model picks 3–5 questions and two classes, `intent` (learn, expert, unclear, refuse) and `risk` (urgent, depends, none). `src/lib/route.ts` alone decides the screen, so the safety branches are predictable and tested.
+- **Guide** (`/api/guide`): the model writes one JSON block per line (text, steps, checklist, table, chart, diagram, loan…). Each line is validated on its own: a broken block is dropped, the rest of the guide still arrives.
+- **Output rails** (`src/lib/rails.ts`): after an emergency or specialist guide, code adds any required block the model forgot. No second model call.
+- **Exact numbers** (loan payments) are computed in code, never by the model.
+- Guides, the optional "About you" profile and settings live in `localStorage`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Code map
 
-## Deploy on Vercel
+| Path                     | What is there                                                                               |
+| ------------------------ | ------------------------------------------------------------------------------------------- |
+| `src/app/api/`           | The two route handlers                                                                      |
+| `src/components/`        | Screens; each one only draws                                                                |
+| `src/components/blocks/` | One component per guide block type                                                          |
+| `src/hooks/`             | Screen logic: the app flow, guide streaming, the question flow, follow-ups                  |
+| `src/lib/`               | Pure logic and its tests: schemas, prompts, routing, rails, the JSONL parser, storage, i18n |
+| `src/styles/`            | Plain CSS from the design system: tokens, glass, motion                                     |
+| `scripts/`               | Icon and logo generators                                                                    |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The full write-up of the architecture: https://claude.ai/artifact/Hx7usD7WquoRP8jQPxS5S9

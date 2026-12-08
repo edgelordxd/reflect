@@ -1,7 +1,7 @@
 import type { Question, Questions, Risk } from './schema';
 import type { Dict } from './i18n';
 
-/* Three safety branches (user 2026-12-08). The model only says which class a request is in; this file decides what
+/* Three safety branches. The model only says which class a request is in; this file decides what
    the person sees, so the safety flow is predictable and testable:
    - urgent  (I cut my finger): no questions, the first actions open at once, the guide is a short emergency one.
    - depends (a flat tyre): the app itself asks first whether it is happening right now; "right now" = urgent.

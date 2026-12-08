@@ -2,19 +2,19 @@
 
 @AGENTS.md
 
-reflect: the user types what they want to learn, answers up to 3 clarifying questions, and gets a personalised illustrated guide. Rules that are not obvious from the code. Keep this file short.
+reflect: the user types what they want to learn, answers 3-5 clarifying questions, and gets a personalised illustrated guide. Rules that are not obvious from the code. Keep this file short.
 
 ## Stack
 
 - Next.js 16.5 (App Router, Turbopack), React 19.3, TypeScript strict + `noUncheckedIndexedAccess`
-- AI SDK 7 + `@ai-sdk/anthropic`; zod 4 for every model output and for env (`src/env.ts`)
+- AI SDK 7 + `@ai-sdk/anthropic` (or `@openrouter/ai-sdk-provider`); zod 4 for every model output and for env (`src/env.ts`)
 - Plain CSS design system copied from aspect-app (`src/styles/`), Onest font, Phosphor icons, Mermaid for diagrams. No Tailwind, no UI kit.
-- Vitest, ESLint 9 flat config + Prettier (single quotes, width 120), Node 26 (`.nvmrc`)
+- Vitest, ESLint 10 flat config + Prettier (single quotes, width 120), Node 26 (`.nvmrc`)
 
 ## How it works
 
-- `/api/questions`: Sonnet (was Haiku until 2026-12-08), structured output (`QuestionsSchema`), 3-5 questions plus the routing classes `intent` and `risk` (`src/lib/route.ts`); any failure returns generic questions so the flow never blocks.
-- `/api/guide`: stronger model writes JSONL, one block per line; `createBlockParser` validates each line with zod and streams NDJSON events. A broken line is skipped, the rest of the guide still arrives. Timeouts per chunk and in total.
+- `/api/questions`: Sonnet, structured output (`QuestionsSchema`), 3-5 questions plus the routing classes `intent` and `risk` (`src/lib/route.ts`); any failure returns generic questions so the flow never blocks.
+- `/api/guide`: Sonnet writes JSONL, one block per line; `createBlockParser` validates each line with zod and streams NDJSON events. A broken line is skipped, the rest of the guide still arrives. Timeouts per chunk and in total.
 - Numbers that must be exact (loan payments) are computed in code, never by the model.
 - Provider: `ANTHROPIC_API_KEY` if set, else `OPENROUTER_API_KEY` (same Claude models via `@openrouter/ai-sdk-provider`).
 - Mock mode (`MOCK=1` or neither key) serves fixtures from `src/lib/mock.ts`: the app works from a fresh clone and in CI.
@@ -23,6 +23,12 @@ reflect: the user types what they want to learn, answers up to 3 clarifying ques
 - Design source of truth: the design system page (https://claude.ai/artifact/LdE2NqecN2wxPJL6s6hKdJ). Change it first, then the app.
 - Interface text lives in `src/lib/i18n.ts` (English and Ukrainian, gender-neutral); use `useT()`, never hard-code UI strings. Guides follow the request's language.
 - Calm mode: `html[data-bg='still']` (`src/lib/prefs.ts`) freezes the liquid background and the logo waves.
+
+## Code layout
+
+- Components only draw. Screen logic lives in hooks in `src/hooks/` (`useAppFlow`, `useGuideStream`, `useFollowUps`, `useQuestionFlow`, ...); logic that needs no React lives in `src/lib/` with tests next to it.
+- Split by job, not by size: one hook per concern, a sub-component when a part has its own state or is reused. No wrappers for one line.
+- Styles stay in `src/styles/` CSS with design-system tokens; no inline styles except per-item CSS variables (`--i`, `--p`).
 
 ## Rules
 

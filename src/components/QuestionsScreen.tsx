@@ -1,11 +1,10 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
 import type { Answer, Questions } from '@/lib/schema';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
 import { Composer } from './Composer';
-import { isNow } from '@/lib/risk';
-import { setTint, type Tint } from '@/lib/tint';
+import { type Tint } from '@/lib/tint';
+import { useQuestionFlow } from '@/hooks/useQuestionFlow';
 import { useT } from '@/lib/i18n';
 
 /* One question per screen: a tap answers and moves on, typing is always possible, skipping is always possible. */
@@ -37,49 +36,14 @@ export function QuestionsScreen({
   onUrgent: (answers: Answer[]) => void;
 }) {
   const s = useT();
-  const [i, setI] = useState(0);
-  const [answers, setAnswers] = useState<Answer[]>([]);
-  const [own, setOwn] = useState('');
-  const [picked, setPicked] = useState<string | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  useEffect(() => setTint(tints[i]), [tints, i]);
-
-  const qs = data?.questions ?? [];
-  const q = qs[i];
-  // Shown as "1 of 4" from the model's plan before all of them have arrived.
-  const total = loading ? Math.max(data?.count ?? 0, qs.length) : qs.length;
-  // Answered past the last question and the model wrote fewer than planned: write the guide.
-  const ended = useRef(false);
-  useEffect(() => {
-    if (ended.current || loading || !data || !qs.length || i < qs.length) return;
-    ended.current = true;
-    onDone(answers);
-  });
-
-  function answer(text: string) {
-    if (!q || !text.trim()) return;
-    const next = [...answers.slice(0, i), { question: q.text, answer: text.trim() }];
-    setAnswers(next);
-    setPicked(text);
-    if (isNow(q, text)) {
-      timer.current = setTimeout(() => onUrgent(next), 220);
-      return;
-    }
-    // A short beat so the tap is seen, then the next question slides in.
-    timer.current = setTimeout(() => {
-      setPicked(null);
-      setOwn('');
-      if (i + 1 >= qs.length && !loading) onDone(next);
-      else setI(i + 1);
-    }, 220);
-  }
+  const flow = useQuestionFlow({ data, loading, tints, onBack, onDone, onUrgent });
+  const { i, q, total } = flow;
 
   return (
     <main className="wrap ask qs">
       {/* Same model as the home screen: a slim top row, the question in the main area, the input at the bottom. */}
       <div className="topbar m-enter">
-        <button className="navbtn" aria-label={s.back} onClick={() => (i > 0 ? setI(i - 1) : onBack())}>
+        <button className="navbtn" aria-label={s.back} onClick={flow.back}>
           <Icon name="arrow-left-bold" size={22} />
         </button>
         <p className="topbar-req" title={request}>
@@ -98,17 +62,7 @@ export function QuestionsScreen({
             </button>
           </div>
         ) : !q ? (
-          <div className="q-load" aria-busy="true">
-            <div className="q-think">
-              <Logo size={48} busy />
-              <span className="cap">{s.thinking}</span>
-            </div>
-            <div className="m-skel" style={{ height: 34, width: '85%' }} />
-            <div className="m-skel" style={{ height: 16, width: '60%' }} />
-            {[0, 1, 2].map((k) => (
-              <div key={k} className="m-skel" style={{ height: 52, borderRadius: 999 }} />
-            ))}
-          </div>
+          <QuestionSkeleton label={s.thinking} />
         ) : (
           <>
             {/* Progress bar from the design system (.prog + .m-bar): the fill slides to the current question. */}
@@ -132,16 +86,16 @@ export function QuestionsScreen({
                 {q.options.map((o, k) => (
                   <button
                     key={o}
-                    className={`opt m-enter${picked === o || answers[i]?.answer === o ? ' on' : ''}`}
+                    className={`opt m-enter${flow.isPicked(o) ? ' on' : ''}`}
                     style={{ '--i': k } as React.CSSProperties}
-                    onClick={() => answer(o)}
+                    onClick={() => flow.answer(o)}
                   >
                     {o}
                     <Icon name="check-bold" size={18} />
                   </button>
                 ))}
               </div>
-              <button className="skip rb" onClick={() => onDone(answers)}>
+              <button className="skip rb" onClick={flow.skip}>
                 {deeper ? s.skipDeeper : i === 0 ? s.skipFirst : s.skipEnough}
               </button>
             </div>
@@ -151,9 +105,9 @@ export function QuestionsScreen({
 
       {q && (
         <Composer
-          value={own}
-          onChange={setOwn}
-          onSubmit={() => answer(own)}
+          value={flow.own}
+          onChange={flow.setOwn}
+          onSubmit={() => flow.answer(flow.own)}
           label={s.ownAnswer}
           placeholder={s.ownPlaceholder}
           sendLabel={s.sendAnswer}
@@ -161,5 +115,22 @@ export function QuestionsScreen({
         />
       )}
     </main>
+  );
+}
+
+/** While the first question is being written: the logo at work and the shape of a question with three options. */
+function QuestionSkeleton({ label }: { label: string }) {
+  return (
+    <div className="q-load" aria-busy="true">
+      <div className="q-think">
+        <Logo size={48} busy />
+        <span className="cap">{label}</span>
+      </div>
+      <div className="m-skel skel-q" />
+      <div className="m-skel skel-why" />
+      {[0, 1, 2].map((k) => (
+        <div key={k} className="m-skel skel-opt" />
+      ))}
+    </div>
   );
 }

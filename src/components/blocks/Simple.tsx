@@ -20,7 +20,7 @@ const TONE: Record<Exclude<BlockOf<'callout'>['tone'], 'safety'>, IconName> = { 
 // Safety callouts already shown as a popup in this visit: switching tabs remounts blocks, the popup must not return.
 const shownSafety = new Set<string>();
 
-/** A safety callout is shown only as a popup over the page (user 2026-12-08), never as a block in the guide. */
+/** A safety callout is shown only as a popup over the page, never as a block in the guide. */
 function SafetyCallout({ b }: { b: BlockOf<'callout'> }) {
   const guideId = useContext(GuideIdContext);
   const key = `${guideId ?? ''}:${b.title}`;
@@ -50,7 +50,7 @@ export function Callout({ b }: { b: BlockOf<'callout'> }) {
   );
 }
 
-/** A plain numbered list (user 2026-12-08: ticking items gave nothing, so no checkboxes). */
+/** A plain numbered list (ticking items gave nothing, so no checkboxes). */
 export function Checklist({ b }: { b: BlockOf<'checklist'> }) {
   return (
     <figure className="panel vis">

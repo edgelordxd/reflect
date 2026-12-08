@@ -1,14 +1,15 @@
-/* Жидкий фон «Шёлк» — общий модуль дизайн-системы Aspect (glass.md, «Фон»). Выбор пользователя 04.12.2026:
-   вариант «Шёлк», скорость ×6 (демо https://claude.ai/artifact/3ssCeq1fPVKucyYE9A7yzy).
-   Перенос references/liquid-bg.js скилла project-color-artifact-style; вызывается один раз в main.ts.
-   Шесть пастельных пятен --blob-1..6 (сиреневое, голубое, розовое, мятное, жёлтое, оранжевое; выбор 07.12.2026) медленно плывут по орбитам и перетекают друг в друга на основе --page.
-   Цвета берутся из токенов: сменились токены (другой проект, data-group) — фон плавно перетекает к новым сам.
+/* Liquid "Silk" background: a shared module of the Aspect design system (glass.md, "Background"), the "Silk"
+   variant at 6x speed. Ported from references/liquid-bg.js of the project-color-artifact-style skill; started once.
+   Six pastel blobs --blob-1..6 (lilac, sky, pink, mint, yellow, orange) drift on orbits and flow into each other over
+   --page. Colours come from the tokens: when the tokens change (another project, data-group), the background flows
+   to the new ones by itself.
 
-   Не нагружает телефон: рисует в половинном разрешении, не чаще 30 кадров в секунду, на скрытой вкладке стоит.
-   Неподвижный кадр: «уменьшить движение» (системное или data-motion="reduce").
-   Без модуля остаются неподвижные пятна body::before из glass.css: нет WebGL, высокая контрастность Windows,
-   data-glass="off" (настройка для слабого телефона). «Уменьшить прозрачность» фон не выключает: она про стекло
-   карточек, а сам фон непрозрачный (в Windows «Эффекты прозрачности» часто выключены, и фон пропадал). */
+   Easy on a phone: half resolution, at most 30 frames a second, paused on a hidden tab.
+   A still frame under reduced motion (system setting or data-motion="reduce").
+   Without this module the still blobs of body::before in glass.css stay: no WebGL, Windows high contrast, or
+   data-glass="off" (the weak-phone setting). Reduced transparency does not turn it off: that setting is about the
+   glass of the cards, and the background itself is opaque (on Windows transparency effects are often off, and the
+   background used to vanish). */
 type RGB = [number, number, number];
 type Cols = Record<'C0' | 'C1' | 'C2' | 'C3' | 'C4' | 'C5', RGB> & { BG: RGB };
 
@@ -73,7 +74,7 @@ void main(){
     WebGLUniformLocation | null
   >;
 
-  // Цвета токенов в RGB 0..1: браузер сам разбирает hex, rgb() и color-mix().
+  // Token colours as RGB 0..1: the browser itself parses hex, rgb() and color-mix().
   const px = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
   const rgb = (s: string): RGB => {
     px.clearRect(0, 0, 1, 1);
@@ -101,7 +102,7 @@ void main(){
   let target = read();
   const cur = read();
 
-  const SPEED = 6; // выбор пользователя: ×6 к спокойной скорости демо
+  const SPEED = 6; // 6x the calm speed of the demo
   // Calm mode (html[data-bg='still'], menu switch) freezes the frame like reduced motion does.
   const still = () =>
     matchMedia('(prefers-reduced-motion: reduce)').matches ||
@@ -151,7 +152,7 @@ void main(){
       if (!st) t += dt * SPEED;
       const fading = ease(st ? 1 : 0.12);
       draw();
-      if (st && !fading) return; // неподвижный кадр нарисован, ждём перемен
+      if (st && !fading) return; // the still frame is drawn: wait for a change
     }
     raf = requestAnimationFrame(frame);
   }

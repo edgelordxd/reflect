@@ -1,7 +1,7 @@
 import type { Block, BlockOf } from './schema';
 import type { Dict } from './i18n';
 
-/* Output rails (user 2026-12-08): after the model finishes a guide, code checks that the blocks a mode requires are
+/* Output rails: after the model finishes a guide, code checks that the blocks a mode requires are
    there, and adds the app's own version of any that is missing. No second model call, so no extra wait.
    - urgent: steps of what to do now, and a "when to call for help" checklist (for: 'call').
    - expert: the "not a replacement for a specialist" note (added by the app up front) and a checklist of questions

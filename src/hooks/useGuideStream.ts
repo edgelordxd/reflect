@@ -1,0 +1,100 @@
+'use client';
+import { useEffect, useState } from 'react';
+import type { Answer, Block } from '@/lib/schema';
+import { streamGuide, type GuideMode } from '@/lib/client';
+import { saveGuide, type SavedGuide } from '@/lib/store';
+import { applyRails, expertNote } from '@/lib/rails';
+import { t } from '@/lib/i18n';
+
+export type GuidePhase = 'loading' | 'streaming' | 'done' | 'error';
+
+type Args = GuideMode & {
+  request: string;
+  answers: Answer[];
+  /** A guide from the library: shown as it is, nothing is streamed until retry(). */
+  saved?: SavedGuide;
+  /** The first actions already on screen in an emergency; the rails reuse them. */
+  firstActions?: string;
+};
+
+/**
+ * Streams one guide: blocks as they arrive, then the output rails (src/lib/rails.ts), then it is saved.
+ * A cut-off guide keeps the blocks that arrived and is saved if it is long enough to be useful.
+ */
+export function useGuideStream({
+  request,
+  answers,
+  saved,
+  detailed = false,
+  urgent = false,
+  expert = false,
+  firstActions,
+}: Args) {
+  const [blocks, setBlocks] = useState<Block[]>(saved?.blocks ?? []);
+  const [phase, setPhase] = useState<GuidePhase>(saved ? 'done' : 'loading');
+  const [error, setError] = useState('');
+  const [run, setRun] = useState(0);
+  const [gid] = useState(() => saved?.id ?? crypto.randomUUID());
+
+  const toSaved = (b: Block[]): SavedGuide => ({
+    id: gid,
+    request,
+    answers,
+    blocks: b,
+    at: Date.now(),
+    detailed,
+    expert,
+  });
+
+  useEffect(() => {
+    if (saved && run === 0) return;
+    const ctrl = new AbortController();
+    // Specialist topics open with the app's own note, never the model's words.
+    let got: Block[] = expert ? [expertNote(t())] : [];
+    streamGuide(
+      request,
+      answers,
+      { detailed, urgent, expert },
+      (e) => {
+        if (e.kind === 'block') {
+          got.push(e.block);
+          setBlocks([...got]);
+          setPhase('streaming');
+        } else if (e.kind === 'done') {
+          const railed = applyRails(got, { urgent, expert, firstActions }, t());
+          if (railed.added.length) {
+            console.warn('[guide] rails added missing blocks:', railed.added.join(', '));
+            got = railed.blocks;
+            setBlocks([...got]);
+          }
+          setPhase('done');
+          saveGuide({ id: gid, request, answers, blocks: got, at: Date.now(), detailed, expert });
+        } else {
+          setError(e.message);
+          setPhase('error');
+          if (got.length > 3) saveGuide({ id: gid, request, answers, blocks: got, at: Date.now(), detailed, expert });
+        }
+      },
+      ctrl.signal,
+    ).catch((err) => {
+      if (ctrl.signal.aborted) return;
+      console.error('[guide] stream failed', err);
+      setError((err as Error).message);
+      setPhase('error');
+    });
+    return () => ctrl.abort();
+  }, [request, answers, saved, run, detailed, urgent, expert, firstActions, gid]);
+
+  /** Starts again from empty blocks and 'loading'. */
+  const retry = () => {
+    setBlocks([]);
+    setPhase('loading');
+    setError('');
+    setRun((r) => r + 1);
+  };
+
+  /** This guide as it is now, for screens that come back to it (follow-ups, "About you"). */
+  const snapshot = () => toSaved(blocks);
+
+  return { gid, blocks, phase, error, retry, snapshot };
+}

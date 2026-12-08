@@ -41,8 +41,8 @@ async function readLines(res: Response, signal: AbortSignal | undefined, onLine:
       if (!line) continue;
       try {
         onLine(JSON.parse(line));
-      } catch {
-        /* a broken line from the network: skip it */
+      } catch (err) {
+        console.warn('[client] skipped a broken line', String(err).slice(0, 80));
       }
     }
   }
@@ -80,55 +80,34 @@ export async function fetchQuestions(
   throw new Error(t().errDropped);
 }
 
+/** How the guide is written: the detailed version, an emergency guide, a specialist topic (src/lib/route.ts). */
+export type GuideMode = { detailed?: boolean; urgent?: boolean; expert?: boolean };
+
 /** Reads the guide as NDJSON events and hands each one over as soon as its line is complete. */
 export async function streamGuide(
   request: string,
   answers: Answer[],
+  mode: GuideMode,
   onEvent: (e: GuideEvent) => void,
   signal?: AbortSignal,
-  detailed = false,
-  urgent = false,
-  expert = false,
 ) {
   const res = await send('/api/guide', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ request, answers, detailed, urgent, expert, profile: loadProfile() }),
+    body: JSON.stringify({ request, answers, ...mode, profile: loadProfile() }),
     signal,
   });
-  if (!res.ok || !res.body) {
+  if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     throw new Error(data.error ?? t().errGuideStart);
   }
-  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-  let buf = '';
   let finished = false;
-  for (;;) {
-    let chunk: ReadableStreamReadResult<string>;
-    try {
-      chunk = await reader.read();
-    } catch (err) {
-      if (signal?.aborted) throw err;
-      if (!navigator.onLine) window.dispatchEvent(new Event(OFFLINE_EVENT));
-      break; // reported below as a dropped connection
-    }
-    const { value, done } = chunk;
-    if (done) break;
-    buf += value;
-    let nl: number;
-    while ((nl = buf.indexOf('\n')) !== -1) {
-      const line = buf.slice(0, nl).trim();
-      buf = buf.slice(nl + 1);
-      if (!line) continue;
-      try {
-        const e = JSON.parse(line) as GuideEvent;
-        if (e.kind !== 'block') finished = true;
-        onEvent(e);
-      } catch {
-        /* a broken line from the network: skip it */
-      }
-    }
-  }
+  await readLines(res, signal, (v) => {
+    const e = v as GuideEvent;
+    if (!e?.kind) return;
+    if (e.kind !== 'block') finished = true;
+    onEvent(e);
+  });
   // The connection dropped without a final event (timeout, phone went to sleep).
   if (!finished) onEvent({ kind: 'error', message: t().errDroppedShort });
 }

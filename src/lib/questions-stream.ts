@@ -1,0 +1,31 @@
+import { QuestionSchema, type Questions } from './schema';
+import { readRisk } from './risk';
+import { readIntent } from './route';
+
+/**
+ * One snapshot of the questions while the model is still writing them: the first `upTo` questions, each checked on
+ * its own, plus the routing classes read safely. Null while any of those questions is still incomplete.
+ * deeper (the follow-up round) has no classes: they belong to the first round only.
+ */
+export function toSnapshot(
+  partial: Record<string, unknown>,
+  upTo: number,
+  request: string,
+  deeper: boolean,
+): Questions | null {
+  const qs = (Array.isArray(partial.questions) ? partial.questions : []).slice(0, upTo);
+  const valid = qs
+    .map((q) => QuestionSchema.safeParse(q))
+    .filter((r) => r.success)
+    .map((r) => r.data);
+  if (valid.length < upTo) return null;
+  return {
+    intent: deeper ? undefined : readIntent(partial.intent),
+    suggestions: [],
+    topic: typeof partial.topic === 'string' ? partial.topic : request.slice(0, 60),
+    risk: deeper ? undefined : readRisk(partial.risk),
+    safety: typeof partial.safety === 'string' ? partial.safety : null,
+    count: typeof partial.count === 'number' ? partial.count : undefined,
+    questions: valid,
+  };
+}
