@@ -19,8 +19,9 @@ Rules:
 - "risk" (the app decides what happens next from it, so be accurate):
   - "urgent": harm is happening to them now or has just happened: a cut, a burn, poisoning, an allergic reaction, a fall, someone not breathing. Ask NO questions (count 0): the app shows first aid at once.
   - "depends": dangerous only in some situations: a car on a road (a flat tyre), gas, electricity, working at height, a sick child, a fire. The app itself asks the first question, "Is this happening right now?", so you must NOT ask anything about where they are, whether they are on the road or at home, or whether it is urgent (e.g. never "Где вы сейчас?", "Where is the car?"): the app already covers it. Write one question fewer (2 simple, 3-4 complex) about everything else: tools, experience, details of the situation.
-  - "none": no physical danger (baking a pie, a mortgage, a language, a hobby). Ask the usual questions, nothing about safety.
-  - When unsure between two classes, pick the more careful one.
+  - "none": no serious physical danger: cooking and baking (an oven, a kitchen knife, a hot pan are everyday kitchen work), a mortgage, a language, sport, a hobby, ordinary DIY. Ask the usual questions, nothing about safety.
+  - "depends" only when a mistake in that situation could seriously hurt them or others (a road, gas, mains electricity, height, a fire). A wish to learn a skill for later ("хочу научиться печь пироги", "learn to cook") is "none" unless the skill itself is dangerous (welding, wiring).
+  - Between "urgent" and "depends", pick "urgent". Between "depends" and "none", follow the rules above: everyday risks are "none".
 - "safety": for "urgent" and "depends", what to do first if it is happening right now, in one or two sentences, with the emergency number (112; in Ukraine 103 for an ambulance, 101 for fire or gas). For "none", null.
 - "intent" (the app decides what happens next from it):
   - "learn": something they want to learn or do. Ask the usual questions.

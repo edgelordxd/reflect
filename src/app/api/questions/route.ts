@@ -146,6 +146,13 @@ async function streamQuestions(
       }
     }
     const final = schema.safeParse(partial);
+    // One line per request so the routing class can be checked in the logs (no request text: it may be private).
+    console.info('[questions] class', {
+      intent: partial.intent,
+      risk: partial.risk,
+      questions: Array.isArray(partial.questions) ? partial.questions.length : 0,
+      valid: final.success,
+    });
     if (final.success) return send(final.data, true);
     // The end did not validate: keep the questions that did, or fall back.
     const snap = snapshot(partial, Array.isArray(partial.questions) ? partial.questions.length : 0) ?? last;
@@ -155,7 +162,7 @@ async function streamQuestions(
       return send({ ...snapshot(partial, 0)!, suggestions: readSuggestions(partial.suggestions) }, true);
     throw new Error(`questions did not validate: ${final.error.message.slice(0, 200)}`);
   } catch (err) {
-    console.error('questions failed', err);
+    console.error('questions failed, generic fallback (risk depends)', err);
     if (last) return send(last, true); // already showing some: keep them, stop here
     send({ ...(deeper ? followUpsFallback(request) : fallback(request)), fallback: true } as Questions, true);
   }
