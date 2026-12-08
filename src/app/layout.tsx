@@ -1,4 +1,6 @@
-import { DESCRIPTION } from '@/lib/brand';
+import { APP_NAME, DESCRIPTION, PAGE_COLOR } from '@/lib/constants/brand';
+import { HOME_ACCENT } from '@/lib/constants/tint';
+import { BG_FLAG, INTRO_FLAG } from './constants';
 import type { Metadata, Viewport } from 'next';
 import { Onest } from 'next/font/google';
 import '@/styles/tokens.css';
@@ -11,10 +13,10 @@ import '@/styles/app.css';
 const onest = Onest({ subsets: ['latin', 'cyrillic'], weight: ['400', '500', '600', '700'], variable: '--font-main' });
 
 export const metadata: Metadata = {
-  title: 'reflect',
+  title: APP_NAME,
   description: DESCRIPTION,
   icons: { icon: '/icon.svg', apple: '/apple-touch-icon.png' },
-  appleWebApp: { capable: true, title: 'reflect', statusBarStyle: 'default' },
+  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: 'default' },
 };
 
 export const viewport: Viewport = {
@@ -22,16 +24,12 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   interactiveWidget: 'resizes-content', // Android: the keyboard shrinks the layout, so the bottom composer stays visible
-  themeColor: '#eef0fb',
+  themeColor: PAGE_COLOR,
 };
-
-// Same key as src/lib/prefs.ts (calm mode).
-const BG_FLAG = `try{if(localStorage.getItem('bg:v1')==='still')document.documentElement.dataset.bg='still'}catch(e){}`;
-const INTRO_FLAG = `try{if(!localStorage.getItem('intro:v1')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.dataset.intro='1'}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" data-accent="black" className={onest.variable} suppressHydrationWarning>
+    <html lang="en" data-accent={HOME_ACCENT} className={onest.variable} suppressHydrationWarning>
       <head>
         {/* Before paint: first visit (home starts hidden, AskScreen plays the intro) and calm mode (still background). */}
         <script dangerouslySetInnerHTML={{ __html: INTRO_FLAG + BG_FLAG }} />

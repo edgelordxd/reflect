@@ -1,7 +1,8 @@
 import { streamText } from 'ai';
 import { createBlockParser } from '@/lib/jsonl';
 import { GUIDE_SYSTEM, guidePrompt } from '@/lib/prompts';
-import { GUIDE_MAX_TOKENS, guideModel, isMock } from '@/lib/model';
+import { guideModel, isMock } from '@/lib/model';
+import { GUIDE_MAX_TOKENS } from '@/lib/constants/model';
 import { limited, readAnswers } from '@/lib/limit';
 import { MAX_REQUEST } from '@/lib/constants';
 import { mockGuideText } from '@/lib/mock';

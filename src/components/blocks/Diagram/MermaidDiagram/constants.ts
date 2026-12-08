@@ -9,6 +9,3 @@ export const FLOWCHART_LAYOUT = {
   rankSpacing: 40,
   useMaxWidth: true,
 } as const;
-
-/** How much of a parse error goes to the log. */
-export const LOG_PREVIEW = 80;

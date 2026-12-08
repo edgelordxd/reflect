@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { Lang } from './i18n';
+import { LOCALE } from './constants/dictation';
 
 /* Dictation with the browser's own speech recognition (Web Speech API): free, no server, no model.
    Safari (iOS 14.5+) and Chrome have it as webkitSpeechRecognition; where it is missing (Firefox, some in-app
@@ -20,8 +21,6 @@ type Recognition = {
 type RecognitionConstructor = new () => Recognition;
 
 const subscribeToNothing = () => () => {};
-
-const LOCALE: Record<Lang, string> = { en: 'en-US', uk: 'uk-UA' };
 
 /** The browser's speech recognition, under its standard or its WebKit name; undefined where there is none. */
 function recognitionConstructor(): RecognitionConstructor | undefined {

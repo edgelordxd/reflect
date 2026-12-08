@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { OFFLINE_EVENT } from '@/lib/client';
+import { OFFLINE_EVENT } from '@/lib/constants/client';
 
 /** Connection lost: the browser's offline event, or a request that failed on the network (src/lib/client.ts). */
 export function useOffline() {

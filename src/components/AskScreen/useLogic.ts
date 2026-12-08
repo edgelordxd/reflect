@@ -4,6 +4,7 @@ import { useStrings } from '@/lib/i18n';
 import { dismissOffer, offerSeen, setBgAnimated, useBgAnimated } from '@/lib/prefs';
 import type { AskScreenProps } from './types';
 import { OFFER_TIMEOUT_MS, OFFER_LEAVE_MS } from './constants';
+import { INTRO_KEY } from '@/lib/constants/prefs';
 
 /** The first-visit intro, the motion offer and the typed request. */
 export function useLogic({ onAsk, busy = false }: AskScreenProps) {
@@ -57,7 +58,7 @@ export function useLogic({ onAsk, busy = false }: AskScreenProps) {
     setIntroPlaying(false);
 
     try {
-      localStorage.setItem('intro:v1', '1');
+      localStorage.setItem(INTRO_KEY, '1');
     } catch (error) {
       console.error('[intro] could not save the seen flag', error);
     }

@@ -10,30 +10,22 @@
    data-glass="off" (the weak-phone setting). Reduced transparency does not turn it off: that setting is about the
    glass of the cards, and the background itself is opaque (on Windows transparency effects are often off, and the
    background used to vanish). */
+import {
+  COLOR_EASE,
+  COLOR_EPSILON,
+  COLOR_TOKENS,
+  FRAGMENT_SHADER,
+  FRAME_MS,
+  MAX_FRAME_SECONDS,
+  RESOLUTION_DIVISOR,
+  SPEED,
+  START_TIME,
+  VERTEX_SHADER,
+} from './constants/liquid-bg';
 type RGB = [number, number, number];
 
 /** The shader's colour uniforms: six blobs (C0..C5) and the page colour under them (BG). */
-type Colors = Record<'C0' | 'C1' | 'C2' | 'C3' | 'C4' | 'C5', RGB> & { BG: RGB };
-
-/** The design-system token each colour uniform is read from. */
-const COLOR_TOKENS: Record<keyof Colors, string> = {
-  C0: '--blob-1',
-  C1: '--blob-2',
-  C2: '--blob-3',
-  C3: '--blob-4',
-  C4: '--blob-5',
-  C5: '--blob-6',
-  BG: '--page',
-};
-
-/** 6x the calm speed of the original demo. */
-const SPEED = 6;
-
-/** About 30 frames a second. */
-const FRAME_MS = 33;
-
-/** Draws the triangle that covers the whole screen; the fragment shader paints every pixel. */
-const VERTEX_SHADER = 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }';
+export type Colors = Record<'C0' | 'C1' | 'C2' | 'C3' | 'C4' | 'C5', RGB> & { BG: RGB };
 
 export function liquidBg(): { refresh: () => void; stop: () => void } | null {
   const root = document.documentElement;
@@ -52,32 +44,6 @@ export function liquidBg(): { refresh: () => void; stop: () => void } | null {
   if (!context) return null;
   const gl: WebGLRenderingContext = context;
 
-  // Uniforms: R resolution, T time, C0..C5 blob colours, BG page colour.
-  const FRAG = `precision mediump float;
-uniform vec2 R; uniform float T; uniform vec3 C0, C1, C2, C3, C4, C5, BG;
-float hash(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
-float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.-2.*f);
-  return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y); }
-float fbm(vec2 p){ float v = 0., a = .5; mat2 m = mat2(1.6,1.2,-1.2,1.6); for (int i = 0; i < 5; i++) { v += a*noise(p); p = m*p; a *= .5; } return v; }
-void main(){
-  float A = R.x/R.y;
-  vec2 p = gl_FragCoord.xy/R.y;
-  vec2 w = p + .18*vec2(fbm(p*1.4+T*.04), fbm(p*1.4+vec2(7.1,3.3)-T*.035)) - .09;
-  vec2 c0 = vec2(.25*A,.82) + .22*vec2(sin(T*.11), cos(T*.09));
-  vec2 c1 = vec2(.85*A,.68) + .22*vec2(cos(T*.08+1.), sin(T*.12+2.));
-  vec2 c2 = vec2(.3*A,.2) + .24*vec2(sin(T*.07+3.), cos(T*.1+1.));
-  vec2 c3 = vec2(.82*A,.14) + .2*vec2(cos(T*.1+4.), sin(T*.08+5.));
-  vec2 c4 = vec2(.55*A,.5) + .25*vec2(sin(T*.06+2.), cos(T*.09+4.));
-  vec2 c5 = vec2(.15*A,.5) + .22*vec2(cos(T*.09+5.), sin(T*.07+1.));
-  float w0 = 1./(pow(distance(w,c0),3.)+.004), w1 = 1./(pow(distance(w,c1),3.)+.004);
-  float w2 = 1./(pow(distance(w,c2),3.)+.004), w3 = 1./(pow(distance(w,c3),3.)+.004);
-  float w4 = 1./(pow(distance(w,c4),3.)+.004), w5 = 1./(pow(distance(w,c5),3.)+.004);
-  vec3 col = (C0*w0 + C1*w1 + C2*w2 + C3*w3 + C4*w4 + C5*w5)/(w0+w1+w2+w3+w4+w5);
-  col = mix(col, mix(BG,col,.55), smoothstep(0.,.4,fbm(w*2.+T*.03)-.35));
-  col += (hash(gl_FragCoord.xy+fract(T))-.5)/255.;
-  gl_FragColor = vec4(col, 1.);
-}`;
-
   // Compile both shaders and link them into one program.
   const compile = (type: number, source: string) => {
     const shader = gl.createShader(type)!;
@@ -86,7 +52,7 @@ void main(){
     return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
   };
   const vertexShader = compile(gl.VERTEX_SHADER, VERTEX_SHADER);
-  const fragmentShader = compile(gl.FRAGMENT_SHADER, FRAG);
+  const fragmentShader = compile(gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
   if (!vertexShader || !fragmentShader) return null;
 
   const program = gl.createProgram();
@@ -137,15 +103,15 @@ void main(){
     root.dataset.motion === 'reduce' ||
     root.dataset.bg === 'still';
 
-  let time = 40;
+  let time = START_TIME;
   let lastFrameTime = 0;
   let animationFrameId = 0;
 
   /** Half the screen's resolution. */
   function resize() {
     // The on-screen keyboard shrinks innerHeight: keep the tallest height for the same width so the colours don't jump.
-    const width = Math.max(1, Math.round(innerWidth / 2));
-    const screenHeight = Math.max(1, Math.round(innerHeight / 2));
+    const width = Math.max(1, Math.round(innerWidth / RESOLUTION_DIVISOR));
+    const screenHeight = Math.max(1, Math.round(innerHeight / RESOLUTION_DIVISOR));
     const height = canvas.width === width ? Math.max(canvas.height, screenHeight) : screenHeight;
 
     if (canvas.width !== width || canvas.height !== height) {
@@ -172,7 +138,7 @@ void main(){
         const shownValue = shown[name][channel];
         const difference = targetValue - shownValue;
 
-        if (Math.abs(difference) > 0.002) {
+        if (Math.abs(difference) > COLOR_EPSILON) {
           shown[name][channel] = shownValue + difference * fraction;
           moving = true;
         } else {
@@ -188,12 +154,12 @@ void main(){
     if (document.hidden) return;
 
     if (now - lastFrameTime >= FRAME_MS) {
-      const secondsPassed = lastFrameTime ? Math.min(0.1, (now - lastFrameTime) / 1000) : 0;
+      const secondsPassed = lastFrameTime ? Math.min(MAX_FRAME_SECONDS, (now - lastFrameTime) / 1000) : 0;
       lastFrameTime = now;
 
       const still = isStill();
       if (!still) time += secondsPassed * SPEED;
-      const colorsMoving = easeColors(still ? 1 : 0.12);
+      const colorsMoving = easeColors(still ? 1 : COLOR_EASE);
       draw();
 
       if (still && !colorsMoving) return; // the still frame is drawn: wait for a change

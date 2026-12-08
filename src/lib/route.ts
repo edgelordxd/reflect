@@ -1,6 +1,7 @@
 import type { Intent, Questions } from './schema';
 import type { Dict } from './i18n';
 import { firstActions, planQuestions } from './risk';
+import { MAX_SUGGESTIONS, MAX_TOPIC } from './constants';
 
 /* Where a first request goes. The model classifies it on two axes, intent and risk; this file alone
    decides the screen, so every branch is predictable and testable. In order:
@@ -23,7 +24,7 @@ export function readIntent(value: unknown): Intent {
 /** Up to three non-empty suggestions from the model, or none. */
 export function readSuggestions(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
-  return value.filter((item): item is string => typeof item === 'string' && !!item.trim()).slice(0, 3);
+  return value.filter((item): item is string => typeof item === 'string' && !!item.trim()).slice(0, MAX_SUGGESTIONS);
 }
 
 export function route(raw: Questions, strings: Dict): Route {
@@ -49,7 +50,7 @@ export function refusal(request: string): Questions {
   return {
     intent: 'refuse',
     suggestions: [],
-    topic: request.slice(0, 60),
+    topic: request.slice(0, MAX_TOPIC),
     risk: 'none',
     safety: null,
     count: 0,

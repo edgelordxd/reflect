@@ -1,5 +1,5 @@
 'use client';
-import { APP_NAME } from '@/lib/brand';
+import { APP_NAME } from '@/lib/constants/brand';
 import { useStrings } from '@/lib/i18n';
 import { Logo } from '../../Logo';
 import type { IntroProps } from './types';

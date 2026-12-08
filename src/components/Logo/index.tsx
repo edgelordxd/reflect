@@ -1,5 +1,5 @@
 'use client';
-import { ROUND } from '@/lib/logo-shape';
+import { ROUND } from '@/lib/constants/logo-shape';
 import type { LogoProps } from './types';
 import { LEFT_HALF, LEFT_STROKE, LOGO_INK, STILL_RIGHT_HALF } from './constants';
 import { useLogic } from './useLogic';

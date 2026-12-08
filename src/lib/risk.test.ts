@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { firstActions, isNow, planQuestions, readRisk, WHERE_ID } from './risk';
+import { firstActions, isNow, planQuestions, readRisk } from './risk';
+import { WHERE_ID } from './constants/risk';
 import { DICT } from './i18n';
 import type { Questions } from './schema';
 

@@ -1,5 +1,5 @@
 'use client';
-import { MAX_PROFILE_ANSWER } from '@/lib/profile';
+import { MAX_PROFILE_ANSWER } from '@/lib/constants/profile';
 import { Composer } from '../Composer';
 import { Icon } from '../Icon';
 import type { ProfileScreenProps } from './types';

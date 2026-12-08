@@ -2,9 +2,10 @@ import { Output, streamText } from 'ai';
 import { FollowUpsSchema, QuestionsSchema, type Questions } from '@/lib/schema';
 import { toSnapshot } from '@/lib/questions-stream';
 import { FOLLOWUPS_SYSTEM, followUpsPrompt, QUESTIONS_SYSTEM, questionsPrompt } from '@/lib/prompts';
-import { isMock, QUESTION_MAX_TOKENS, questionModel } from '@/lib/model';
+import { isMock, questionModel } from '@/lib/model';
+import { QUESTION_MAX_TOKENS } from '@/lib/constants/model';
 import { limited, readAnswers } from '@/lib/limit';
-import { MAX_REQUEST } from '@/lib/constants';
+import { MAX_REQUEST, MAX_TOPIC } from '@/lib/constants';
 import { mockFollowUps, mockQuestions } from '@/lib/mock';
 import { cleanProfile } from '@/lib/profile';
 import { isModelRefusal, readSuggestions, refusal } from '@/lib/route';
@@ -12,7 +13,6 @@ import {
   FALLBACK_FOLLOW_UPS,
   FALLBACK_QUESTIONS,
   LOG_PREVIEW,
-  MAX_TOPIC,
   MOCK_QUESTION_MS,
   QUESTIONS_PER_HOUR,
 } from './constants';

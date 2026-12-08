@@ -1,6 +1,7 @@
 import { QuestionSchema, type Questions } from './schema';
 import { readRisk } from './risk';
 import { readIntent } from './route';
+import { MAX_TOPIC } from './constants';
 
 /**
  * One snapshot of the questions while the model is still writing them: the first `upTo` questions, each checked on
@@ -23,7 +24,7 @@ export function toSnapshot(
   return {
     intent: deeper ? undefined : readIntent(partial.intent),
     suggestions: [],
-    topic: typeof partial.topic === 'string' ? partial.topic : request.slice(0, 60),
+    topic: typeof partial.topic === 'string' ? partial.topic : request.slice(0, MAX_TOPIC),
     risk: deeper ? undefined : readRisk(partial.risk),
     safety: typeof partial.safety === 'string' ? partial.safety : null,
     count: typeof partial.count === 'number' ? partial.count : undefined,

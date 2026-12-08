@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useId, useState } from 'react';
 import { loadMermaid, sourcesToTry } from './mermaid';
-import { LOG_PREVIEW } from './constants';
+import { LOG_PREVIEW } from '@/lib/constants';
 
 /** Renders the diagram to SVG, trying simpler versions of the source until one parses. */
 export function useLogic(source: string) {

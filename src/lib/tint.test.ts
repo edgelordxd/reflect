@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { TINTS, shuffleTints } from './tint';
+import { shuffleTints } from './tint';
+import { TINTS } from './constants/tint';
 
 describe('shuffleTints', () => {
   it('returns all 8 colours once, so steps never repeat a colour', () => {

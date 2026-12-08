@@ -4,31 +4,31 @@
    1. take the shape shrunk by 2 (outline grown by 5 instead of 7) and the wave cuts grown by 2 (half width 1.4 + 2);
    2. cut the shrunk shape into pieces between the grown waves (plain polygon clipping, no filters);
    3. the caller draws each piece with fill + a 4 px round-joined stroke, which grows it back by 2 exactly. */
+import {
+  ARC_STEPS,
+  BODY_BOTTOM_Y,
+  BODY_EDGE_Y,
+  BODY_ELLIPSE,
+  BODY_RIGHT_X,
+  BUMP_WIDTH,
+  CROSSING_STEPS,
+  CUT,
+  EDGE,
+  GROW_STEPS,
+  HEAD_EDGE_Y,
+  HEAD_ELLIPSE,
+  ROUND,
+  SPLIT_X,
+  WAVES,
+  X_END,
+  X_START,
+  X_STEP,
+} from './constants/logo-shape';
 
 type Point = [x: number, y: number];
 
 /** One wave cut: its resting height y0, the peak amplitude, and the x of the peak. */
 export type Wave = [y0: number, amp: number, xp: number];
-export const WAVES: Wave[] = [
-  [68, 6, 124],
-  [94, 10, 136],
-  [154, 6, 124],
-  [177, 10, 136],
-];
-
-/** Width of each wave cut. */
-export const CUT = 2.8;
-
-/** Corner radius of every piece. */
-export const ROUND = 2;
-
-/** Outline radius of the shape, as the left half's 14 px stroke. */
-const EDGE = 7;
-
-/** The x range the waves are sampled over, and the sampling step. */
-const X_START = 100;
-const X_END = 200;
-const X_STEP = 0.5;
 
 /** Convex hull (monotone chain): the smallest convex polygon around the points. */
 function convexHull(points: Point[]): Point[] {
@@ -54,8 +54,8 @@ function convexHull(points: Point[]): Point[] {
 function grow(boundary: Point[], radius: number): Point[] {
   const points: Point[] = [];
   for (const [x, y] of boundary)
-    for (let step = 0; step < 96; step++) {
-      const angle = (step / 96) * Math.PI * 2;
+    for (let step = 0; step < GROW_STEPS; step++) {
+      const angle = (step / GROW_STEPS) * Math.PI * 2;
       points.push([x + radius * Math.cos(angle), y + radius * Math.sin(angle)]);
     }
   return convexHull(points);
@@ -64,20 +64,33 @@ function grow(boundary: Point[], radius: number): Point[] {
 /** Points of an ellipse (centre cx, cy; radii rx, ry), only those that keep() accepts. */
 function arc(cx: number, cy: number, rx: number, ry: number, keep: (point: Point) => boolean): Point[] {
   const points: Point[] = [];
-  for (let step = 0; step < 720; step++) {
-    const angle = (step / 720) * Math.PI * 2;
+  for (let step = 0; step < ARC_STEPS; step++) {
+    const angle = (step / ARC_STEPS) * Math.PI * 2;
     const point: Point = [cx + rx * Math.cos(angle), cy + ry * Math.sin(angle)];
     if (keep(point)) points.push(point);
   }
   return points;
 }
 
-// The right half before its outline radius: head = circle (112, 79) r30 right of x 119; shoulders = ellipse (110, 190)
-// 59 x 55 right of x 119 and above y 183. Mirror of LEFT_HALF in src/components/Logo/index.tsx.
+// The right half before its outline radius (sizes in constants/logo-shape.ts).
 const inset = EDGE - ROUND;
-const HEAD = grow([...arc(112, 79, 30, 30, (point) => point[0] >= 119), [119, 49.83], [119, 108.17]], inset);
+const { cx: headX, cy: headY, rx: headRadiusX, ry: headRadiusY } = HEAD_ELLIPSE;
+const { cx: bodyX, cy: bodyY, rx: bodyRadiusX, ry: bodyRadiusY } = BODY_ELLIPSE;
+const HEAD = grow(
+  [
+    ...arc(headX, headY, headRadiusX, headRadiusY, (point) => point[0] >= SPLIT_X),
+    [SPLIT_X, HEAD_EDGE_Y[0]],
+    [SPLIT_X, HEAD_EDGE_Y[1]],
+  ],
+  inset,
+);
 const BODY = grow(
-  [...arc(110, 190, 59, 55, (point) => point[0] >= 119 && point[1] <= 183), [119, 135.64], [119, 183], [168.52, 183]],
+  [
+    ...arc(bodyX, bodyY, bodyRadiusX, bodyRadiusY, (point) => point[0] >= SPLIT_X && point[1] <= BODY_BOTTOM_Y),
+    [SPLIT_X, BODY_EDGE_Y],
+    [SPLIT_X, BODY_BOTTOM_Y],
+    [BODY_RIGHT_X, BODY_BOTTOM_Y],
+  ],
   inset,
 );
 
@@ -90,9 +103,9 @@ function waveEdges([y0, amp, xp]: Wave, shift: number, peakScale: number, halfWi
   const bottom: Point[] = [];
 
   for (let x = X_START; x <= X_END; x += X_STEP) {
-    const bump = amp * peakScale * Math.exp(-(((x - xp - shift) / 14) ** 2));
+    const bump = amp * peakScale * Math.exp(-(((x - xp - shift) / BUMP_WIDTH) ** 2));
     const y = y0 - bump;
-    const slope = (bump * 2 * (x - xp - shift)) / 196;
+    const slope = (bump * 2 * (x - xp - shift)) / BUMP_WIDTH ** 2;
     const length = Math.hypot(slope, 1);
     const normalX = -slope / length;
     const normalY = 1 / length;
@@ -136,11 +149,11 @@ function clip(polygon: Point[], curve: Point[], side: 1 | -1): Point[] {
   if (start < 0) return [];
   const ring = [...polygon.slice(start), ...polygon.slice(0, start)];
 
-  /** Where the segment from a kept point to a dropped one crosses the curve (30 bisection steps). */
+  /** Where the segment from a kept point to a dropped one crosses the curve (CROSSING_STEPS bisection steps). */
   const crossing = (keptPoint: Point, droppedPoint: Point): Point => {
     let low = 0;
     let high = 1;
-    for (let step = 0; step < 30; step++) {
+    for (let step = 0; step < CROSSING_STEPS; step++) {
       const fraction = (low + high) / 2;
       const point: Point = [
         keptPoint[0] + (droppedPoint[0] - keptPoint[0]) * fraction,

@@ -3,9 +3,6 @@ import type { Questions } from '@/lib/schema';
 /** Question rounds one IP may ask for in an hour. */
 export const QUESTIONS_PER_HOUR = 30;
 
-/** A fallback topic is the request cut to this many characters. */
-export const MAX_TOPIC = 60;
-
 /** Mock mode: one question arrives every this many ms, so the streaming UI can be worked on without a key. */
 export const MOCK_QUESTION_MS = 700;
 

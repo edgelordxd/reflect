@@ -1,10 +1,9 @@
 import { useSyncExternalStore } from 'react';
+import { BG_KEY, BG_OFFER_KEY } from './constants/prefs';
 
 /* Calm mode (design system: CalmMode). html[data-bg='still'] freezes the liquid background on its frame and stops the
    logo waves; nothing else changes. The layout's inline script (BG_FLAG, same key) sets the attribute before paint. */
 
-const BG_KEY = 'bg:v1';
-const OFFER_KEY = 'bgOffer:v1';
 const listeners = new Set<() => void>();
 
 export function isBgAnimated(): boolean {
@@ -17,7 +16,7 @@ export function setBgAnimated(on: boolean) {
   else root.dataset.bg = 'still';
   try {
     localStorage.setItem(BG_KEY, on ? 'live' : 'still');
-    localStorage.setItem(OFFER_KEY, '1'); // a choice made anywhere retires the first-visit offer
+    localStorage.setItem(BG_OFFER_KEY, '1'); // a choice made anywhere retires the first-visit offer
   } catch (error) {
     console.error('[bg] could not save the background choice', error);
   }
@@ -37,7 +36,7 @@ export function useBgAnimated(): boolean {
 /** The first-visit offer to turn the moving background off: shown until the person picks either way. */
 export function offerSeen(): boolean {
   try {
-    return localStorage.getItem(OFFER_KEY) === '1' || localStorage.getItem(BG_KEY) !== null;
+    return localStorage.getItem(BG_OFFER_KEY) === '1' || localStorage.getItem(BG_KEY) !== null;
   } catch (error) {
     console.error('[bg] could not read the offer flag', error);
     return true;
@@ -46,7 +45,7 @@ export function offerSeen(): boolean {
 
 export function dismissOffer() {
   try {
-    localStorage.setItem(OFFER_KEY, '1');
+    localStorage.setItem(BG_OFFER_KEY, '1');
   } catch (error) {
     console.error('[bg] could not save the offer flag', error);
   }

@@ -1,18 +1,12 @@
 import type { Question, Questions, Risk } from './schema';
 import type { Dict } from './i18n';
+import { WHERE_ID, NOW_OPTION, MAX_QUESTIONS } from './constants/risk';
 
 /* Three safety branches. The model only says which class a request is in; this file decides what
    the person sees, so the safety flow is predictable and testable:
    - urgent  (I cut my finger): no questions, the first actions open at once, the guide is a short emergency one.
    - depends (a flat tyre): the app itself asks first whether it is happening right now; "right now" = urgent.
    - none    (bake a pie): the usual questions, no safety question and no warning. */
-
-/** The id of the app's own first question for 'depends'. */
-export const WHERE_ID = 'where-now';
-/** Its first option, "It is happening right now", turns the flow into 'urgent'. */
-export const NOW_OPTION = 0;
-/** The questions stay within 3-5 with the app's question added. */
-const MAX_QUESTIONS = 5;
 
 /** A missing or unknown class counts as 'depends': an extra question costs less than a missed danger. */
 export function readRisk(value: unknown): Risk {
