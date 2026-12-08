@@ -31,7 +31,7 @@ export function SafetyPopup({ title, children, onClose }: { title: string; child
       <div ref={card} className="safety-card glass-strong" tabIndex={-1}>
         <div className="safety-head">
           <span className="safety-ic">
-            <Icon name="shield-warning" size={24} />
+            <Icon name="shield-warning" size={34} />
           </span>
           <b id="safety-title">{title}</b>
         </div>
