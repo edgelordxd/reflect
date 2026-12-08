@@ -20,22 +20,29 @@ export function SafetyPopup({ title, children, onClose }: { title: string; child
   useEffect(() => {
     if (!mounted) return;
     card.current?.focus({ preventScroll: true });
+    // Blurs the page itself as well (CSS html[data-safety]): backdrop-filter alone left some layers sharp.
+    document.documentElement.dataset.safety = '';
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      delete document.documentElement.dataset.safety;
+    };
   }, [mounted, onClose]);
   if (!mounted) return null;
   // Portal: guide blocks sit inside animated (transformed) parents, where position: fixed would not cover the screen.
   return createPortal(
     <div className="safety-pop" role="alertdialog" aria-modal="true" aria-labelledby="safety-title">
-      <div ref={card} className="safety-card glass-strong" tabIndex={-1}>
-        <div className="safety-head">
-          <span className="safety-ic">
-            <Icon name="shield-warning" size={34} />
-          </span>
-          <b id="safety-title">{title}</b>
+      <div ref={card} className="safety-card" tabIndex={-1}>
+        <div className="safety-body">
+          <div className="safety-head">
+            <span className="safety-ic">
+              <Icon name="shield-warning" size={60} />
+            </span>
+            <b id="safety-title">{title}</b>
+          </div>
+          <div className="safety-text prose">{children}</div>
         </div>
-        <div className="safety-text prose">{children}</div>
         <button className="btn" onClick={onClose}>
           {s.gotIt}
         </button>

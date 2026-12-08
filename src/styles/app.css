@@ -1585,10 +1585,13 @@ button.menu-row:hover {
   font-weight: 500;
 }
 
-/* Safety popup (SafetyPopup): a liquid glass card over the dimmed page that fills almost the whole screen
-   (user 2026-12-08), so it is read first. The callout stays in the guide underneath for later.
-   Closed only by its button or Escape. */
+/* Safety popup (SafetyPopup): a clear liquid glass card over the page that fills almost the whole screen
+   (user 2026-12-08). The page behind is strongly blurred so its content never competes with the text; the card
+   itself stays transparent (edge highlight only), content centred, black accent whatever the step colour.
+   The callout stays in the guide underneath for later. Closed only by its button or Escape. */
 .safety-pop {
+  --accent: var(--p-black);
+  --on-accent: #fff;
   position: fixed;
   inset: 0;
   z-index: 55;
@@ -1597,27 +1600,47 @@ button.menu-row:hover {
   justify-content: center;
   padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px calc(env(safe-area-inset-bottom, 0px) + 12px);
   overflow-y: auto;
-  background: rgb(20 20 20 / 0.22);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+  background: rgb(255 255 255 / 0.3);
+  -webkit-backdrop-filter: blur(40px) saturate(1.3);
+  backdrop-filter: blur(40px) saturate(1.3);
   animation: safety-fade var(--dur-screen) var(--ease-out) both;
 }
 .safety-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: 1fr auto;
   gap: 20px;
   min-height: 100%;
   padding: 28px 24px 20px;
   border-radius: 32px;
+  border: 1px solid var(--glass-edge);
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: var(--glass-hi), var(--glass-shadow);
   color: var(--ink);
   outline: none;
   animation: safety-in var(--dur-screen) var(--ease-out) both;
 }
+:root[data-safety] .wrap .callout.safety {
+  visibility: hidden; /* the same words are on the popup; its dark block would show through as a grey smudge */
+}
+:root[data-safety] .wrap {
+  filter: blur(24px);
+  transition: filter var(--dur-screen) var(--ease-out);
+}
+:root[data-bg='still'] .safety-card {
+  border-color: rgba(20, 20, 42, 0.1);
+}
+.safety-body {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 20px;
+  text-align: center;
+}
 .safety-head {
   display: grid;
-  justify-items: start;
-  gap: 16px;
+  justify-items: center;
+  gap: 20px;
   font-size: clamp(28px, 8vw, 34px);
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -1625,15 +1648,15 @@ button.menu-row:hover {
 }
 .safety-ic {
   display: grid;
-  flex: none;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 112px;
+  height: 112px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--p-red) 14%, transparent);
   color: var(--p-red);
 }
 .safety-text {
+  max-width: 34ch;
   font-size: 20px;
   line-height: 1.5;
 }
