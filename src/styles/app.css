@@ -140,10 +140,12 @@ html[data-tint='magenta'] {
   padding-top: calc(12px + env(safe-area-inset-top, 0px)); /* header sits in the top-left corner */
   padding-bottom: 0;
 }
-/* The background keeps its height when the keyboard shrinks the page (no colour jump). */
+/* The background keeps its height when the keyboard shrinks the page (no colour jump). It also reaches 160px past
+   the bottom: when a browser's toolbar collapses on a short page (iOS), the screen can show more than the fixed
+   layer covers, and that strip was left plain grey under the guide's tab bar. */
 .liquid-bg {
   bottom: auto;
-  height: 100lvh;
+  height: calc(100lvh + 160px);
 }
 /* Main part of the screen: the question and what happens next, centred in the free space. */
 .ask-hero {
@@ -1620,9 +1622,6 @@ button.menu-row:hover {
   color: var(--ink);
   outline: none;
   animation: safety-in var(--dur-screen) var(--ease-out) both;
-}
-:root[data-safety] .wrap .callout.safety {
-  visibility: hidden; /* the same words are on the popup; its dark block would show through as a grey smudge */
 }
 :root[data-safety] .wrap {
   filter: blur(24px);

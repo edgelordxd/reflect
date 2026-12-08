@@ -11,10 +11,15 @@ type Section = { title: string; tab: string; blocks: { b: Block; index: number }
 /** Older guides and odd model output have no short tab label: take the first two words. */
 const shortLabel = (title: string) => title.split(/\s+/).slice(0, 2).join(' ');
 
-/** Splits the guide at its headings. Blocks before the first heading join the first section. */
+/** Safety warnings open as a popup over the guide (user 2026-12-08): they belong to no tab. */
+const isSafety = (b: Block) => b.type === 'callout' && b.tone === 'safety';
+
+/** Splits the guide at its headings. Blocks before the first heading join the first section. Safety callouts are
+ * left out: they would otherwise make an "Overview" tab that is empty once the popup is closed. */
 export function splitSections(body: Block[]): Section[] {
   const out: Section[] = [];
   body.forEach((b, index) => {
+    if (isSafety(b)) return;
     if (b.type === 'heading') out.push({ title: b.text, tab: b.tab?.trim() || shortLabel(b.text), blocks: [] });
     else if (out.length) out[out.length - 1]!.blocks.push({ b, index });
     else out.push({ title: t().overview, tab: t().overview, blocks: [{ b, index }] });
@@ -78,8 +83,17 @@ export function GuideSections({
   useT(); // re-render on a language change: splitSections names the first section
   const sections = splitSections(body);
   const skel = writing && <SkelCard />;
-  if (!sections.length) return writing ? <TabsLoading /> : null;
-  return <Tabs sections={sections} skel={skel} end={end} live={writing} />;
+  const safety = body.flatMap((b, index) => (isSafety(b) ? [<BlockView key={index} b={b} index={index} />] : []));
+  return (
+    <>
+      {safety}
+      {sections.length ? (
+        <Tabs sections={sections} skel={skel} end={end} live={writing} />
+      ) : writing ? (
+        <TabsLoading />
+      ) : null}
+    </>
+  );
 }
 
 /** The tab row before any tab has arrived: three soft pills with a running sheen (design system: GuideTabs). */

@@ -30,34 +30,38 @@ export function TextBlock({ b }: { b: BlockOf<'text'> }) {
   );
 }
 
-const TONE: Record<BlockOf<'callout'>['tone'], IconName> = { safety: 'shield-warning', tip: 'lightbulb', note: 'info' };
+const TONE: Record<Exclude<BlockOf<'callout'>['tone'], 'safety'>, IconName> = { tip: 'lightbulb', note: 'info' };
 
 // Safety callouts already shown as a popup in this visit: switching tabs remounts blocks, the popup must not return.
 const shownSafety = new Set<string>();
 
-export function Callout({ b }: { b: BlockOf<'callout'> }) {
+/** A safety callout is shown only as a popup over the page (user 2026-12-08), never as a block in the guide. */
+function SafetyCallout({ b }: { b: BlockOf<'callout'> }) {
   const guideId = useContext(GuideIdContext);
   const key = `${guideId ?? ''}:${b.title}`;
-  const [pop, setPop] = useState(() => b.tone === 'safety' && !shownSafety.has(key));
+  const [pop, setPop] = useState(() => !shownSafety.has(key));
   const close = useCallback(() => {
     shownSafety.add(key);
     setPop(false);
   }, [key]);
+  if (!pop) return null;
   return (
-    <>
-      {pop && (
-        <SafetyPopup title={b.title} onClose={close}>
-          <Md text={b.md} />
-        </SafetyPopup>
-      )}
-      <aside className={`callout ${b.tone}`} role={b.tone === 'safety' ? 'alert' : undefined}>
-        <Icon name={TONE[b.tone]} size={22} />
-        <div className="prose">
-          <b className="callout-title">{b.title}</b>
-          <Md text={b.md} />
-        </div>
-      </aside>
-    </>
+    <SafetyPopup title={b.title} onClose={close}>
+      <Md text={b.md} />
+    </SafetyPopup>
+  );
+}
+
+export function Callout({ b }: { b: BlockOf<'callout'> }) {
+  if (b.tone === 'safety') return <SafetyCallout b={b} />;
+  return (
+    <aside className={`callout ${b.tone}`}>
+      <Icon name={TONE[b.tone]} size={22} />
+      <div className="prose">
+        <b className="callout-title">{b.title}</b>
+        <Md text={b.md} />
+      </div>
+    </aside>
   );
 }
 
