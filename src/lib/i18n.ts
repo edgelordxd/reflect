@@ -54,7 +54,7 @@ const en = {
   unclearTitle: 'What did you mean?',
   unclearText: (req: string, any: boolean) =>
     `We could not make sense of “${req}”. ${any ? 'Pick one, or write it again.' : 'Write it again in a few words.'}`,
-  rewritePlaceholder: 'Write it again in a few words',
+  rewritePlaceholder: 'Write it again, briefly',
   newGuide: 'New guide',
   status: ['Reading your answers', 'Choosing what to explain with pictures', 'Planning the sections', 'Writing'],
   writingGuide: 'Writing your guide…',
@@ -179,7 +179,7 @@ const uk: Dict = {
   keepMoving: 'Залишити рух',
   askTitle: 'Чого хочеш навчитися?',
   askCaption: 'Своїми словами. Кілька коротких запитань, потім гайд саме для тебе.',
-  askPlaceholder: 'напр. замінити пробите колесо',
+  askPlaceholder: 'напр. замінити колесо',
   continue: 'Далі',
   preparing: 'Готую запитання',
   preparingStatus: 'Готую твої запитання',
@@ -203,7 +203,7 @@ const uk: Dict = {
   unclearTitle: 'Що саме ти маєш на увазі?',
   unclearText: (req, any) =>
     `Не вдалося зрозуміти «${req}». ${any ? 'Обери варіант або напиши ще раз.' : 'Напиши ще раз кількома словами.'}`,
-  rewritePlaceholder: 'Напиши ще раз кількома словами',
+  rewritePlaceholder: 'Напиши ще раз коротко',
   newGuide: 'Новий гайд',
   status: ['Читаю твої відповіді', 'Обираю, що пояснити наочно', 'Планую розділи', 'Пишу'],
   writingGuide: 'Пишу твій гайд…',
