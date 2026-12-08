@@ -285,31 +285,61 @@ html[data-tint='magenta'] {
     animation-duration: 2.4s;
   }
 }
-/* Dictation: the same round button; while listening a soft ring breathes around it (still in reduced motion). */
-.ask-send.mic.on {
+/* Dictation: a quiet round mic inside the input at its right end; while listening it takes the accent and a soft
+   ring breathes around it (a still ring in reduced motion). */
+.ask-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.ask-field.has-mic textarea {
+  padding-right: 52px;
+}
+.ask-mic {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--muted);
+  transition:
+    color var(--dur-quick),
+    background-color var(--dur-quick),
+    transform var(--dur-press) var(--ease-out);
+}
+.ask-mic:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.ask-mic:disabled {
+  opacity: 0.45;
+}
+.ask-mic:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.ask-mic.on {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
   animation: mic-ring 1.6s var(--ease-out) infinite;
 }
 @keyframes mic-ring {
   0% {
-    box-shadow:
-      var(--glass-hi),
-      var(--glass-shadow),
-      0 0 0 0 color-mix(in srgb, var(--accent) 35%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 30%, transparent);
   }
   100% {
-    box-shadow:
-      var(--glass-hi),
-      var(--glass-shadow),
-      0 0 0 14px color-mix(in srgb, var(--accent) 0%, transparent);
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 0%, transparent);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ask-send.mic.on {
+  .ask-mic.on {
     animation: none;
-    box-shadow:
-      var(--glass-hi),
-      var(--glass-shadow),
-      0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
   }
 }
 .ask-send:focus-visible {
