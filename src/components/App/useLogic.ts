@@ -94,6 +94,13 @@ export function useLogic() {
     );
   };
 
+  /** The button at the end of a stage guide: the next stage of the same roadmap (opened again if written before). */
+  const openNextStage = (current: StageOf<'guide'>) => {
+    const step = guideModes(current).step;
+    const parent = loadGuides().find((guide) => guide.id === step?.parentId) ?? current.parent;
+    if (step && parent) openStage(current, parent, step.n); // stage n + 1 is index n
+  };
+
   /** "Step-by-step plan" on a guide, or "One short guide" on a roadmap: the same answers in the other shape. */
   const switchShape = (current: StageOf<'guide'>) => {
     const modes = guideModes(current);
@@ -141,6 +148,7 @@ export function useLogic() {
     writeSimplerGuide,
     leaveGuide,
     openStage,
+    openNextStage,
     switchShape,
   };
 }

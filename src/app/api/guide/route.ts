@@ -8,8 +8,11 @@ import { MAX_REQUEST } from '@/lib/constants';
 import { mockGuideText } from '@/lib/mock';
 import { cleanProfile } from '@/lib/profile';
 import { readStep } from '@/lib/roadmap';
+import { searchFacts } from '@/lib/search';
+import { cleanSources } from '@/lib/sources';
+import { MOCK_SOURCES } from '@/lib/constants/sources';
 import type { GuideEvent, GuideMode } from '@/types/guide';
-import { GUIDES_PER_HOUR, LOG_PREVIEW, MOCK_CHUNK_MS, MOCK_CHUNK_SIZE } from './constants';
+import { GUIDES_PER_HOUR, LOG_PREVIEW, MOCK_CHUNK_MS, MOCK_CHUNK_SIZE, SEARCH_TIMEOUT_MS } from './constants';
 
 export const maxDuration = 180;
 
@@ -38,21 +41,42 @@ export async function POST(httpRequest: Request) {
     step: readStep(body?.step),
   };
 
-  const started = Date.now();
-  const result = isMock()
-    ? null
-    : streamText({
-        model: guideModel(),
-        system: GUIDE_SYSTEM,
-        prompt: guidePrompt(request, answers, mode, cleanProfile(body?.profile)),
-        abortSignal: httpRequest.signal,
-        timeout: { firstChunkMs: 30_000, chunkMs: 20_000, totalMs: 170_000 },
-        maxRetries: 1,
-        maxOutputTokens: GUIDE_MAX_TOKENS,
-        onError: ({ error }) => console.error('guide stream error', error),
-      });
-  const textStream: AsyncIterable<string> = result ? result.textStream : mockStream(request, mode);
+  const profile = cleanProfile(body?.profile);
+  // Laws, taxes, money and health: the guide is written from what a web search finds today, not from memory.
+  const grounded = !!mode.expert && !mode.urgent;
 
+  /** The search (when grounded), then the model's text stream; in mock mode, the fixture and fixed sources. */
+  const write = async () => {
+    if (isMock())
+      return {
+        sources: grounded ? cleanSources(MOCK_SOURCES) : [],
+        result: null,
+        textStream: mockStream(request, mode),
+      };
+
+    const { sources, facts } = grounded
+      ? await searchFacts({
+          request,
+          answers,
+          profile,
+          signal: AbortSignal.any([httpRequest.signal, AbortSignal.timeout(SEARCH_TIMEOUT_MS)]),
+        })
+      : { sources: [], facts: '' };
+
+    const result = streamText({
+      model: guideModel(),
+      system: GUIDE_SYSTEM,
+      prompt: guidePrompt(request, answers, mode, profile, facts),
+      abortSignal: httpRequest.signal,
+      timeout: { firstChunkMs: 30_000, chunkMs: 20_000, totalMs: 170_000 },
+      maxRetries: 1,
+      maxOutputTokens: GUIDE_MAX_TOKENS,
+      onError: ({ error }) => console.error('guide stream error', error),
+    });
+    return { sources, result, textStream: result.textStream as AsyncIterable<string> };
+  };
+
+  const started = Date.now();
   const encoder = new TextEncoder();
   // The reader left (tab closed, back to home): stop sending. The model call itself stops through httpRequest.signal.
   let gone = false;
@@ -78,6 +102,10 @@ export async function POST(httpRequest: Request) {
         },
       );
       try {
+        const { sources, result, textStream } = await write();
+        // The pages behind the facts, before the first block: the page shows them under the guide.
+        if (sources.length) send({ kind: 'sources', sources });
+
         let firstMs = 0;
         for await (const chunk of textStream) {
           if (gone) break;

@@ -28,5 +28,23 @@ describe('guidePrompt roadmap', () => {
     expect(prompt).toContain('stage 2 only');
     expect(prompt).toContain('3. Sew');
     expect(prompt).toContain('moving on to stage 3');
+    expect(prompt).toContain('the stage is mastered when');
+  });
+});
+
+describe('guidePrompt facts from a search', () => {
+  it('hands the found facts to the model and tells it to prefer them', () => {
+    const prompt = guidePrompt(
+      'register a sole proprietor',
+      [],
+      { expert: true },
+      {},
+      '- Group 3 limit 9 336 000 UAH (tax.gov.ua)',
+    );
+    expect(prompt).toContain('Facts from a web search');
+    expect(prompt).toContain('9 336 000 UAH (tax.gov.ua)');
+  });
+  it('adds nothing without facts', () => {
+    expect(guidePrompt('register a sole proprietor', [], { expert: true })).not.toContain('Facts from a web search');
   });
 });

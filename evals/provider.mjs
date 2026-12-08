@@ -47,6 +47,7 @@ async function writeGuide(request, answers, mode, profile) {
   const end = events.at(-1);
   return {
     blocks,
+    sources: events.find((e) => e.kind === 'sources')?.sources,
     stats: end?.kind === 'done' ? (end.stats ?? {}) : {},
     error: end?.kind === 'error' ? end.message : end?.kind === 'done' ? null : 'stream ended without done',
     ms: Date.now() - started,
@@ -174,6 +175,33 @@ export default class ReflectProvider {
           ...(await writeGuide(v.request, answers, stageMode, v.profile)),
         });
       }
+      // Sources as the app gets them: specialist guides bring them in their stream (searched before writing), other
+      // guides with a key number ask /api/sources after they are done (src/lib/sources.ts needsSources).
+      const main = meta.guides.find((g) => g.label === 'main');
+      if (main?.sources) meta.sources = main.sources;
+      else if (main && !main.mode.urgent && !main.mode.expert && main.blocks.some((b) => b.type === 'stat')) {
+        const title = main.blocks.find((b) => b.type === 'meta')?.title ?? '';
+        const res = await fetch(BASE + '/api/sources', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ request: v.request, title, answers: main.answers, profile: v.profile }),
+          signal: AbortSignal.timeout(40_000),
+        });
+        meta.sources = res.ok ? ((await res.json()).sources ?? []) : [];
+      } else if (main?.mode.expert && !main.mode.urgent) meta.sources = [];
+      // Open every link the app would show: sources must be real, reachable pages. 401/403/429 mean the site turns
+      // away scripts (a person in a browser gets the page), so only "not found", server errors and silence count as dead.
+      for (const s of meta.sources ?? []) {
+        const page = await fetch(s.url, {
+          redirect: 'follow',
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140 Safari/537.36',
+          },
+          signal: AbortSignal.timeout(15_000),
+        }).catch(() => null);
+        s.status = page?.status ?? 'no answer';
+        s.alive = !!page && (page.status < 400 || [401, 403, 429].includes(page.status));
+      }
       const tokens = meta.guides.reduce((n, g) => n + (g.stats.outputTokens ?? 0), 0);
       return { output: render(v.request, meta), metadata: meta, tokenUsage: { completion: tokens, total: tokens } };
     } catch (err) {
@@ -202,6 +230,8 @@ function render(request, meta) {
     out.push(`Answers: ${g.answers.map((a) => `${a.question} -> ${a.answer}`).join('; ') || '(none)'}`);
     if (g.error) out.push(`ERROR: ${g.error}`);
     g.blocks.forEach((b) => out.push(renderBlock(b)));
+    if (g.label === 'main' && meta.sources?.length)
+      out.push(`[SOURCES from a web search] ${meta.sources.map((s) => `${s.domain}: ${s.title}`).join(' | ')}`);
   }
   return out.join('\n');
 }
@@ -230,6 +260,12 @@ function renderBlock(b) {
       return `[PHOTO "${b.query}"] ${b.caption}`;
     case 'loan':
       return `[LOAN CALCULATOR, computed by code] ${b.title}: ${b.principal} ${b.currency}, ${b.ratePct}%, ${b.years} years`;
+    case 'roadmap':
+      return `[ROADMAP: each stage opens its own detailed guide on tap] ${b.title}\n${b.items.map((s, i) => `${i + 1}. ${s.title} (${s.time}): ${s.goal}${s.need ? ` Get: ${s.need}` : ''}${s.photo ? ` [photo "${s.photo}"]` : ''}`).join('\n')}`;
+    case 'stat':
+      return `[KEY NUMBER] ${b.title}: ${b.value}. ${b.caption}\n${b.rows.map((r) => `- ${r.label}: ${r.value}`).join('\n')}${b.note ? `\nNote: ${b.note}` : ''}`;
+    case 'quiz':
+      return `[QUIZ, optional] ${b.title}\n${b.items.map((q, i) => `${i + 1}. ${q.question} [${q.options.map((o, j) => (j === q.answer ? `*${o}*` : o)).join(' / ')}] why: ${q.why}`).join('\n')}`;
     default:
       return `[${b.type}]`;
   }

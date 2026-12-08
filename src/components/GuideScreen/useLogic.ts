@@ -8,6 +8,7 @@ import type { GuideScreenProps } from './types';
 import { useFollowUps } from './useFollowUps';
 import { useGuideStream } from './useGuideStream';
 import { useProfileOffer } from './useProfileOffer';
+import { useSources } from './useSources';
 
 /** The guide's stream, the offers at its end, the first-actions popup and the open tab. */
 export function useLogic(props: GuideScreenProps) {
@@ -24,6 +25,17 @@ export function useLogic(props: GuideScreenProps) {
     onDeeper(questions, guide.snapshot()),
   );
   const profileOffer = useProfileOffer();
+  const sources = useSources({
+    request,
+    answers,
+    guideId: guide.guideId,
+    blocks: guide.blocks,
+    done,
+    expert: !!props.expert,
+    urgent: !!props.urgent,
+    saved: props.saved,
+    streamed: guide.sources,
+  });
 
   // Emergency: the first actions cover the screen until "Got it".
   const [firstActionsOpen, setFirstActionsOpen] = useState(!!props.firstActions);
@@ -60,6 +72,7 @@ export function useLogic(props: GuideScreenProps) {
     offersFollowUps,
     roadmapActions,
     profileOffer,
+    sources,
     firstActionsOpen,
     closeFirstActions,
     tab,

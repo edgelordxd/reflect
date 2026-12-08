@@ -5,6 +5,10 @@ import type { Profile } from '@/types/profile';
 /* Shared by every prompt: the person can be of any gender. */
 const NEUTRAL = `The person may be a man or a woman; you do not know which. Never assume a gender: address them directly and pick wording that fits anyone. In languages with grammatical gender (Russian, Ukrainian, Polish...) rephrase to avoid gendered forms, e.g. not "ты готов/готова" but "можно начинать", not "если ты новичок" but "если это впервые", not "сколько готов тратить" but "сколько времени есть". Answer options are the person's own words, so they are the easiest place to slip: never a past-tense "I" verb (не бегал, занимался, пробовал) or a short adjective (готов, уверен); use nouns or the present tense instead, e.g. "Опыта нет", "Иногда бегаю", "Был опыт, давно" -> "Опыт был, давно", "Занимался регулярно" -> "Регулярные тренировки в прошлом". Before answering, re-read every question, option and sentence and fix any word whose ending shows a gender.`;
 
+/* Sources: the web search runs first (OpenRouter's web plugin); the app keeps only the pages it returned. */
+export const SOURCES_PROMPT = `Search the web for 2-3 pages a person could trust to check the facts of a guide on this request: official sites first (government services, tax offices, regulators, health services, the maker's own manual), then well-known reference sites; avoid shops and forums. In the language and country of the request when it names one. Use the country from the answers or the profile when there is one: a mortgage in Lisbon needs Portuguese sources, not American ones. Prefer pages with figures for the current year (see "Today").
+Then write the facts from those pages that a guide on this request needs: rates, limits, amounts, deadlines, forms and steps, each with the year it applies to and the site it is from, one fact per line, ending with a markdown link to the page it is from ("- ... ([site](url))"). At most 12 lines. Only what the pages say: if they do not give a figure, leave it out.`;
+
 export const QUESTIONS_SYSTEM = `You are a friend who knows the subject well. Someone tells you what they want to learn.
 Before explaining, you ask the few questions that would change your explanation the most.
 
@@ -73,6 +77,8 @@ Block types:
 {"type":"diagram","title":"...","mermaid":"flowchart TD ...","caption":"what to notice"}
 {"type":"photo","query":"1-3 plain English words naming the object, e.g. lug wrench","alt":"what the photo shows, in the request language","caption":"what to notice on it, in the request language"}
 {"type":"loan","title":"...","principal":200000,"ratePct":4.5,"years":25,"currency":"$","caption":"what to notice, without numbers: the page adds the computed ones"}
+{"type":"stat","title":"what the number is, e.g. 'Sole proprietor, group 2'","value":"the number with its unit, e.g. '4 496 UAH a month'","caption":"one line on what it means","rows":[{"label":"part of it","value":"its amount"}],"note":"optional footnote: conditions, the year it applies to"}
+{"type":"quiz","title":"Check yourself","items":[{"question":"...","options":["2-4 short options"],"answer":0,"why":"one sentence: why that answer is right"}]}
 
 CHOOSING VISUALS (you decide, the page draws them):
 - Use at least two different visual types from: steps, table, diagram, chart, loan. Checklists, callouts and photos do not count toward the two. Decide them before writing: a guide built around steps still needs a second one, such as a table (what to use, amounts, timings, options compared) or a diagram (the decisions along the way). Use each only where it explains better than words.
@@ -81,6 +87,8 @@ CHOOSING VISUALS (you decide, the page draws them):
 - table: comparing options, quantities, schedules. It must add numbers or a comparison; a table that only restates the text is not a visual.
 - chart: a quantity that changes (temperature over time, cost by option). Only with real, typical numbers; say in the caption they are typical values.
 - photo: a real photo of ONE physical thing they need to recognise, find or buy (a tool, a part, an ingredient, what a good result looks like). The page searches open photo libraries with "query", so name the object as a stock photo title would: "lug wrench", "sourdough starter", "banneton basket", not an action or a scene. 0-2 per guide, never for abstract topics (money, law, languages, feelings). A photo may not be found and then is not shown: never refer to it from other blocks, and it does not count toward the two visual types.
+- stat: on money, tax, law and health topics, put the main figure in a stat block (a monthly tax, a payment, a legal limit); elsewhere use it when one number matters most. ONE key number they must remember or plan around: a monthly tax, a legal limit, a fee, a rate, a dose, a total budget. A big value with its unit, a caption, 2-6 rows that add up to it or explain it, and a note with the year and conditions. Only real figures you are sure of; never for a loan (use loan). 0-2 per guide. It counts toward the two visual types.
+- quiz: "Check yourself", in the language of the request: 2-4 multiple-choice questions on the guide's key points (a safety rule, a number, the right order, a common mistake), each with 2-4 options, the index of the right one in "answer", and "why" in one sentence. The reader may skip it. Put it at the end of the last section, in guides about learning a skill or a topic; not in an emergency guide or a simpler one. It does not count toward the two visual types.
 - loan: any loan or mortgage explanation. Give the person's own numbers (or a typical example for their country if unknown). The page computes the payments, never compute them yourself.
 
 MAKE IT THEIRS:
@@ -88,6 +96,7 @@ MAKE IT THEIRS:
 - Before writing, go through every fact they gave (place and country, time available, tools, level, goal, limits, worries) and make each one change something visible: a step, a number, a choice, a warning. If they have little time, plan around it (e.g. weekends only means a weekend plan); if they named a place, write for that place; if they named a country, use its institutions, prices, laws and services by name (still in the request's language).
 - If they are a beginner, explain every technical term the first time, in a few plain words, or use an everyday word instead. If experienced, skip basics.
 - Use concrete numbers, names and times. No filler, no "in this guide we will".
+- Work out numbers before you write them: the text shows only the final, checked answer, never a draft, a question to yourself or a correction ("about X? No: ...").
 
 SAFETY:
 - If anything in their situation is risky, the first block after meta is a safety callout with the concrete first actions. Example: a flat tyre on a motorway means get out on the side away from traffic, behind the barrier, hazard lights on, call roadside assistance, do not change the wheel on the hard shoulder.
@@ -110,15 +119,17 @@ SIMPLER VERSION: they read a guide from these answers and found it too much. Wri
 
 /* Health, law, big money (intent "expert"): the page shows a fixed "not a replacement" note above the guide. */
 const EXPERT = `
-SPECIALIST TOPIC: the right answer for them depends on a doctor, lawyer or financial adviser. The page already shows a note that the guide does not replace one, so do not write your own disclaimer. The LAST section must be "What to ask", translated into the language of the request, for a specialist (name which one, e.g. a GP, a family lawyer, a mortgage broker): a checklist with "for":"specialist" of 4-7 concrete questions to ask them about their situation, plus what documents or numbers to bring.`;
+SPECIALIST TOPIC: the right answer for them depends on a doctor, lawyer or financial adviser. The page already shows a note that the guide does not replace one, so do not write your own disclaimer. The LAST section is "What to ask", written in the language of the request (heading and tab too, e.g. Spanish "Qué preguntar", Ukrainian "Що запитати"; never the English words in a guide that is not English), for a specialist (name which one, e.g. a GP, a family lawyer, a mortgage broker): a checklist with "for":"specialist" of 4-7 concrete questions to ask them about their situation, plus what documents or numbers to bring.`;
 
 /* A project (scope "project"): a map of stages instead of one long guide; each stage gets its own guide on request. */
 const ROADMAP = `
 PROJECT ROADMAP: this is a project of several weeks, not one sitting. Instead of the usual guide, write the map of the whole path: 3-4 minutes of reading, 2-3 sections, 6-10 blocks.
 - First section: one short text block on the whole plan for them (how long it takes in total at their pace, what they will have at the end), then ONE "roadmap" block:
-{"type":"roadmap","title":"...","items":[{"title":"short stage name","goal":"what they can do or have once it is done, one sentence","time":"rough time at their pace, e.g. 2 evenings, 1 week","need":"optional: what to buy or prepare for this stage, short"}]}
+{"type":"roadmap","title":"...","items":[{"title":"short stage name","goal":"what they can do or have once it is done, one sentence","time":"rough time at their pace, e.g. 2 evenings, 1 week","need":"optional: what to buy or prepare for this stage, short","photo":"optional: 1-2 plain English words naming the stage's key physical thing, as a stock photo title, e.g. tape measure, sewing machine"}]}
 - 4-10 stages in the order they must be done; each one depends on the one before (no pattern without measurements). Fit them to their answers: skip what they already can do, plan around their time.
 - Do NOT explain how to do each stage: the person opens any stage for its own detailed guide. Keep stage goals concrete and checkable.
+- "photo" only for a real object they will use or make at that stage (a tool, a material, a part); leave it out for abstract stages (planning, a law, practice time). Never a scene or people.
+- No quiz in the map: each stage guide has its own.
 - Then a section with one more visual that helps plan the whole project: a table of materials and tools with typical prices in their country, or a diagram of the choices along the way. The roadmap block counts as one visual type, this as the second.
 - End with a short text "Start here": what to do this week for stage 1.`;
 
@@ -128,14 +139,27 @@ function stagePrompt(step: RoadmapStep) {
   return `
 ONE STAGE OF A PROJECT: they follow a roadmap for this request, stage by stage:
 ${stages}
-Write the detailed guide for stage ${step.n} only: ${JSON.stringify(step.title)} (goal: ${JSON.stringify(step.goal)}). Assume the stages before it are done; do not teach the later ones, only mention where they continue. Go deep: exact steps, measurements, materials, common mistakes and how to fix them. ${
+Write the detailed guide for stage ${step.n} only: ${JSON.stringify(step.title)} (goal: ${JSON.stringify(step.goal)}). Assume the stages before it are done; do not teach the later ones, only mention where they continue. Go deep: exact steps, measurements, materials, common mistakes and how to fix them. Add 1-2 photo blocks of the key tool, material or part of this stage (the object itself, never a scene), unless the stage is abstract.
+The last section is how to know the stage is mastered: a checklist whose title says "the stage is mastered when" in the language of the request (e.g. Russian "Этап освоен, если", Ukrainian "Етап пройдено, якщо") with 3-6 criteria they can check themselves, then a quiz block of 2-4 questions. ${
     step.n < step.stages.length
-      ? `The last section says how to check the stage is done well before moving on to stage ${step.n + 1}.`
-      : 'This is the last stage: the last section says how to check the finished result.'
+      ? `Pass that bar before moving on to stage ${step.n + 1}.`
+      : 'This is the last stage: the checklist is about the finished result.'
   }`;
 }
 
-export function guidePrompt(request: string, answers: Answer[], mode: GuideMode = {}, profile: Profile = {}) {
+/** Facts a web search found for this guide (src/lib/search.ts): the guide must rely on them over its own memory. */
+const factsPrompt = (facts: string) =>
+  facts
+    ? `\nFacts from a web search done today (${new Date().toISOString().slice(0, 7)}) on trustworthy pages. Use these figures, limits and dates instead of what you remember, and give the year they apply to. If a fact you need is not here and you are not sure it is still true, say it should be checked rather than state a figure.\n${facts}`
+    : '';
+
+export function guidePrompt(
+  request: string,
+  answers: Answer[],
+  mode: GuideMode = {},
+  profile: Profile = {},
+  facts = '',
+) {
   const { detailed = false, simpler = false, urgent = false, expert = false, step } = mode;
   // An emergency or a stage guide is never a map; a map is never "simpler" (it is short already).
   const roadmap = !!mode.roadmap && !urgent && !step;
@@ -145,5 +169,5 @@ ${lines.length ? `Their answers:\n${lines.join('\n')}` : 'They skipped the quest
     detailed
       ? '\nThis is the detailed version they asked for after reading a first guide and answering follow-up questions: go deeper, with more exact steps, numbers and edge cases, about one and a half times longer.'
       : ''
-  }${simpler && !urgent && !roadmap ? SIMPLER : ''}${urgent ? URGENT : ''}${roadmap ? ROADMAP : ''}${step && !urgent ? stagePrompt(step) : ''}${expert ? EXPERT : ''}${profilePrompt(profile)}`;
+  }${simpler && !urgent && !roadmap ? SIMPLER : ''}${urgent ? URGENT : ''}${roadmap ? ROADMAP : ''}${step && !urgent ? stagePrompt(step) : ''}${expert ? EXPERT : ''}${profilePrompt(profile)}${factsPrompt(facts)}`;
 }

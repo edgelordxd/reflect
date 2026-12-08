@@ -18,6 +18,8 @@ export type GuideScreenProps = {
   onBack: () => void;
   /** Opens stage `index` (from 0) of this roadmap guide. */
   onOpenStage: (from: SavedGuide, index: number) => void;
+  /** Stage guide: opens the next stage of its roadmap. */
+  onNextStage: () => void;
   /** The same answers in the other shape: a roadmap from a guide, or one guide from a roadmap. */
   onSwitchShape: () => void;
   /** Just back from "About you": say it was saved instead of offering it. */

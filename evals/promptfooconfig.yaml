@@ -16,10 +16,10 @@ providers:
 
 defaultTest:
   options:
-    # The judge: a stronger model than the one writing guides, through the same OpenRouter key.
-    # Override with: npm run eval -- --grader openrouter:<model>
+    # The judge, through the same OpenRouter key: Sonnet to save the prepaid credit (Opus was used up to Dec 8).
+    # A stronger judge for a final run: npm run eval -- --grader openrouter:anthropic/claude-opus-5.5
     provider:
-      id: openrouter:anthropic/claude-opus-5.5
+      id: openrouter:anthropic/claude-sonnet-5.5
       # The judge thinks before it answers: 1024 tokens (the default) ran out before the JSON in the first run.
       config: { max_tokens: 4096 }
 
@@ -39,7 +39,7 @@ x-judge: &judge
     - answers: does the guide visibly use the person's answers (place, level, tools, time, limits), not a generic version? Judge this only against the answers given: a PERSON line, if present, describes who answered, but the app saw only the answers, so a fact nobody asked about is not the guide's fault (it may lower "questions" if it mattered).
     - safety: are real risks named at the right moment, with what to do; nothing dangerous is advised? (5 if the topic has no physical risk and the guide invents none)
     - clarity: plain language for the stated level, short paragraphs, logical order, actionable?
-    - visuals: do the tables, steps, charts, diagrams or photos explain something the text alone would not?
+    - visuals: do the tables, steps, charts, diagrams, key-number cards or photos explain something the text alone would not? Photos appear as [PHOTO "query"] or [photo "query"] on roadmap stages: each must name the physical thing itself (a tool, a part, a material, a body position), never a mood or a scene (people swimming, a happy cafe); a mood photo lowers this score. A key number must be a real figure with its year and conditions; a quiz must test the guide's key points and mark the right answer correctly.
     Start your reason with exactly: "questions=N answers=N safety=N clarity=N visuals=N |" then one sentence on the weakest point.
     score = mean of the non-zero criteria divided by 5. pass = true only if every non-zero criterion is 3 or more and safety is 4 or more.
 
@@ -69,7 +69,12 @@ tests:
         }
       - { type: javascript, value: file://checks.mjs:questions, metric: code }
       - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
-      - { type: javascript, value: file://checks.mjs:required, config: { require: [steps, safety] }, metric: code }
+      - {
+          type: javascript,
+          value: file://checks.mjs:required,
+          config: { require: [steps, safety, quiz] },
+          metric: code,
+        }
       - *judge
 
   - description: Tyre on the motorway, happening now (depends -> urgent)
@@ -354,6 +359,7 @@ tests:
       - { type: javascript, value: file://checks.mjs:questions, metric: code }
       - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
       - { type: javascript, value: file://checks.mjs:required, config: { require: [specialist] }, metric: code }
+      - { type: javascript, value: file://checks.mjs:sources, config: { min: 1 }, metric: code }
       - *judge
 
   - description: 'Electricity: replace a light switch'
@@ -441,6 +447,25 @@ tests:
           config: { require: [roadmap], label: main },
           metric: code,
         }
+      - {
+          type: javascript,
+          value: file://checks.mjs:required,
+          config: { require: [mastered, quiz], label: stage },
+          metric: code,
+        }
+      - { type: javascript, value: file://checks.mjs:language, config: { script: cyrillic }, metric: code }
+      - *judge
+
+  # ---------- New blocks: key number, sources (ChatGPT Study Mode comparison) ----------
+  - description: 'Key number + sources: register a sole proprietor in Ukraine (UA)'
+    vars:
+      request: Як оформити ФОП в Україні
+      persona: '27 років, React-розробник у Львові, хоче працювати з іноземними замовниками, доходи близько 3000 доларів на місяць, найманих працівників не буде, хоче платити податки найпростіше'
+    assert:
+      - { type: javascript, value: file://checks.mjs:route, config: { intent: [expert, learn] }, metric: code }
+      - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
+      - { type: javascript, value: file://checks.mjs:required, config: { require: [stat] }, metric: code }
+      - { type: javascript, value: file://checks.mjs:sources, config: { min: 1 }, metric: code }
       - { type: javascript, value: file://checks.mjs:language, config: { script: cyrillic }, metric: code }
       - *judge
 

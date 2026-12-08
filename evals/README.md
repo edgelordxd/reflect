@@ -1,9 +1,9 @@
 # Evals
 
-`npm run eval` sends 32 scenarios through the **running app** (`/api/questions`, then `/api/guide`, the way the browser does) and checks the answers in three layers:
+`npm run eval` sends 34 scenarios through the **running app** (`/api/questions`, then `/api/guide`, the way the browser does) and checks the answers in three layers:
 
 1. **Code checks** (`checks.mjs`), exact and free: the routing class (`intent`, `risk`), 3–5 well-formed questions, no questions for urgent / refuse / unclear, the guide finished, no line dropped by zod on the server, sections, length, at least two kinds of visual, the blocks a mode requires (emergency: steps + "when to call"; specialist topic: questions for the specialist), the guide's language, "Simpler" really shorter.
-2. **Judge** (`llm-rubric`, Claude Opus through OpenRouter): scores each guide 1–5 on the task's criteria: questions about the person's situation, answers used, safety, clarity, visuals that explain.
+2. **Judge** (`llm-rubric`, Claude Sonnet through OpenRouter, to save credit): scores each guide 1–5 on the task's criteria: questions about the person's situation, answers used, safety, clarity, visuals that explain.
 3. **Personalisation**: one request, two different answer sets. Code measures how different the two guides are (word-set distance); the judge checks that each fits its own answers and that swapping them would be wrong.
 
 | Scenario                                | What it proves                                               |
@@ -23,7 +23,7 @@ Round 2 added 15 fresh scenarios only for checking (nothing in the app is tuned 
 
 ## Run
 
-The app has to run locally with a real key, and with the per-IP limit off (32 scenarios write ~30 guides, the limit is 12 an hour):
+The app has to run locally with a real key, and with the per-IP limit off (34 scenarios write ~32 guides, the limit is 12 an hour):
 
 ```bash
 # .env.local: OPENROUTER_API_KEY=...   (the judge uses the same key)
@@ -35,7 +35,7 @@ npm run eval:view               # the results table in the browser
 - Windows PowerShell: `$env:RATE_LIMIT='off'; npm run dev` in terminal 1.
 - The report ends with the judge's sentence on the weakest point of each guide: the list of what to fix in the prompts.
 - Only some scenarios: `npm run eval -- --filter-pattern "Pair"`.
-- Another judge: `npm run eval -- --grader openrouter:anthropic/claude-sonnet-5.5`.
+- A stronger judge for a final run: `npm run eval -- --grader openrouter:anthropic/claude-opus-5.5`.
 - Against another server: `EVAL_BASE_URL=https://... npm run eval` (that server needs `RATE_LIMIT=off` too; never set it on the public deployment).
 
 The table for the write-up is written to `evals/out/report.md` (scenario, route, code checks, judge scores, result, and what failed). `evals/out/` is not committed.
