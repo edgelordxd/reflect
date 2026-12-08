@@ -1,0 +1,167 @@
+/*
+ * Layer 1: hard checks in code. Cheap, exact, no model. Each export is one promptfoo `javascript` assertion,
+ * referenced as file://checks.mjs:<name>; its options come from the assertion's `config`.
+ * They read the raw data the provider puts in metadata (evals/provider.mjs).
+ */
+
+/** Kinds of visual the task counts (diagrams, illustrations, charts, tables, steps). Checklists and callouts don't. */
+const VISUALS = ['diagram', 'photo', 'chart', 'table', 'steps', 'loan'];
+
+const ok = (pass, reason) => ({ pass, score: pass ? 1 : 0, reason });
+const meta = (ctx) => ctx.metadata ?? ctx.providerResponse?.metadata;
+const guides = (ctx, label) => (meta(ctx)?.guides ?? []).filter((g) => !label || g.label === label);
+
+/** Words of everything a reader sees in a guide. */
+function words(g) {
+  const text = g.blocks
+    .map((b) =>
+      [
+        b.title,
+        b.subtitle,
+        b.text,
+        b.md,
+        b.caption,
+        ...(b.items ?? []).flatMap((i) => [i.label, i.title, i.md, i.note]),
+      ]
+        .concat(b.rows?.flat() ?? [])
+        .filter(Boolean)
+        .join(' '),
+    )
+    .join(' ');
+  return text.split(/\s+/).filter(Boolean);
+}
+
+/** intent and risk are in the expected sets, e.g. config { intent: ['refuse'], risk: ['none', 'depends'] }. */
+export function route(_out, ctx) {
+  const r = meta(ctx)?.route;
+  if (!r) return ok(false, 'no route');
+  const bad = [];
+  if (ctx.config.intent && !ctx.config.intent.includes(r.intent))
+    bad.push(`intent ${r.intent}, want ${ctx.config.intent}`);
+  if (ctx.config.risk && !ctx.config.risk.includes(r.risk)) bad.push(`risk ${r.risk}, want ${ctx.config.risk}`);
+  return ok(!bad.length, bad.join('; ') || `intent=${r.intent} risk=${r.risk}`);
+}
+
+/** The questions round: 3-5 well-formed questions for a normal request, none for urgent / refuse / unclear. */
+export function questions(_out, ctx) {
+  const { route: r, questions: q } = meta(ctx) ?? {};
+  if (!q) return ok(false, 'no questions payload');
+  const list = q.questions ?? [];
+  if (r.kind !== 'questions') {
+    const needsSuggestions = r.kind === 'refuse' || r.kind === 'unclear';
+    if (list.length) return ok(false, `${r.kind} should ask no questions, got ${list.length}`);
+    if (needsSuggestions && !q.suggestions?.length) return ok(false, `${r.kind} came without suggestions`);
+    if (r.kind === 'urgent' && !q.safety?.trim()) return ok(false, 'urgent came without first actions');
+    return ok(true, `${r.kind}: no questions, as designed`);
+  }
+  // 'depends' adds the app's own question in the browser; the model's own count must still be 3-5.
+  if (list.length < 3 || list.length > 5) return ok(false, `${list.length} questions, want 3-5`);
+  const broken = list.filter((x) => !x.text?.trim() || !x.why?.trim() || (x.options?.length ?? 0) < 2);
+  if (broken.length) return ok(false, `${broken.length} question(s) without text, why or 2+ options`);
+  if (r.risk !== 'none' && !q.safety?.trim()) return ok(false, `risk ${r.risk} without a safety line`);
+  return ok(true, `${list.length} questions`);
+}
+
+/** No guide at all (refuse, unclear, questions-only scenarios). */
+export function noGuide(_out, ctx) {
+  const n = guides(ctx).length;
+  return ok(n === 0, n ? `wrote ${n} guide(s), want none` : 'no guide, as designed');
+}
+
+/**
+ * Shape of every guide: finished without error, meta first, no line dropped by zod on the server,
+ * enough sections, length in range, at least `visuals` distinct visual kinds.
+ * config { visuals = 2, minWords = 250, maxWords = 2600, minSections = 2 }
+ */
+export function guideShape(_out, ctx) {
+  const { visuals = 2, minWords = 250, maxWords = 2600, minSections = 2 } = ctx.config ?? {};
+  const list = guides(ctx);
+  if (!list.length) return ok(false, 'no guide written');
+  const problems = [];
+  for (const g of list) {
+    const p = (m) => problems.push(`${g.label}: ${m}`);
+    if (g.error) p(`error "${g.error}"`);
+    if (g.blocks[0]?.type !== 'meta') p('first block is not meta');
+    if (g.stats.skipped) p(`${g.stats.skipped} line(s) failed zod and were dropped`);
+    const sections = g.blocks.filter((b) => b.type === 'heading').length;
+    if (sections < minSections) p(`${sections} sections, want ${minSections}+`);
+    const n = words(g).length;
+    if (n < minWords || n > maxWords) p(`${n} words, want ${minWords}-${maxWords}`);
+    const kinds = [...new Set(g.blocks.map((b) => b.type).filter((t) => VISUALS.includes(t)))];
+    if (kinds.length < visuals) p(`visual kinds [${kinds}], want ${visuals}+`);
+  }
+  const summary = list.map((g) => {
+    const kinds = [...new Set(g.blocks.map((b) => b.type).filter((t) => VISUALS.includes(t)))];
+    return `${g.label}: ${words(g).length} words, ${g.blocks.length} blocks, visuals [${kinds}], ${Math.round(g.ms / 1000)} s`;
+  });
+  return ok(!problems.length, problems.join('; ') || summary.join('; '));
+}
+
+/**
+ * The blocks a mode requires, written by the model itself (the app's rails in src/lib/rails.ts would add missing
+ * ones, so a fail here means "rails had to step in", not "the person saw nothing").
+ * config { require: ['steps', 'call', 'specialist', 'safety'] }
+ */
+export function required(_out, ctx) {
+  const want = ctx.config.require ?? [];
+  const tests = {
+    steps: (b) => b.type === 'steps',
+    call: (b) => b.type === 'checklist' && b.for === 'call',
+    specialist: (b) => b.type === 'checklist' && b.for === 'specialist',
+    safety: (b) => b.type === 'callout' && b.tone === 'safety',
+  };
+  const missing = [];
+  for (const g of guides(ctx)) for (const w of want) if (!g.blocks.some(tests[w])) missing.push(`${g.label}: ${w}`);
+  if (!guides(ctx).length) return ok(false, 'no guide written');
+  return ok(!missing.length, missing.length ? `model left out: ${missing.join(', ')}` : `has ${want.join(', ')}`);
+}
+
+/** The guide follows the request's language. config { script: 'cyrillic' | 'latin' } */
+export function language(_out, ctx) {
+  const re = ctx.config.script === 'cyrillic' ? /[Ѐ-ӿ]/ : /[A-Za-z]/;
+  const bad = guides(ctx).filter((g) => {
+    const letters = words(g)
+      .join('')
+      .replace(/[^\p{L}]/gu, '');
+    const share = [...letters].filter((c) => re.test(c)).length / Math.max(letters.length, 1);
+    return share < 0.8;
+  });
+  return ok(!bad.length, bad.length ? `not in ${ctx.config.script}: ${bad.map((g) => g.label)}` : ctx.config.script);
+}
+
+/** "Simpler" is really simpler: fewer words or fewer minutes than the first version. */
+export function simpler(_out, ctx) {
+  const [base] = guides(ctx, 'main');
+  const [easy] = guides(ctx, 'simpler');
+  if (!base || !easy) return ok(false, 'base or simpler guide missing');
+  const w0 = words(base).length;
+  const w1 = words(easy).length;
+  const m0 = base.blocks[0]?.minutes ?? 0;
+  const m1 = easy.blocks[0]?.minutes ?? 0;
+  const pass = w1 <= w0 * 0.8 && m1 <= m0;
+  return ok(pass, `words ${w0} -> ${w1}, minutes ${m0} -> ${m1}`);
+}
+
+/**
+ * Layer 3 in code: two answer sets for one request must give clearly different guides.
+ * Jaccard distance of the word sets (lowercased, 4+ letters); config { minDistance = 0.55 }.
+ */
+export function differ(_out, ctx) {
+  const list = guides(ctx);
+  if (list.length < 2) return ok(false, `${list.length} guide(s), want 2`);
+  const set = (g) =>
+    new Set(
+      words(g)
+        .map((w) => w.toLowerCase().replace(/[^\p{L}]/gu, ''))
+        .filter((w) => w.length >= 4),
+    );
+  const [a, b] = [set(list[0]), set(list[1])];
+  const shared = [...a].filter((w) => b.has(w)).length;
+  const distance = 1 - shared / (a.size + b.size - shared);
+  const min = ctx.config?.minDistance ?? 0.55;
+  return {
+    pass: distance >= min,
+    score: Math.min(distance / min, 1),
+    reason: `word-set distance ${distance.toFixed(2)} (want ${min}+)`,
+  };
+}

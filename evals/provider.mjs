@@ -1,0 +1,149 @@
+/*
+ * promptfoo provider: runs one scenario through the real app over HTTP, the same way the browser does.
+ *   1. POST /api/questions  -> the model's questions and its two classes (intent, risk)
+ *   2. route like src/lib/route.ts: refuse / unclear stop here; urgent writes an emergency guide;
+ *      depends adds the app's own "Is this happening right now?" answer
+ *   3. POST /api/guide once per answer set (one set, or two for a personalisation pair, or base + "Simpler")
+ * Output is readable text for the judge and the promptfoo viewer; metadata carries the raw data for the code checks.
+ * Needs the app running with a real key: RATE_LIMIT=off npm run dev (see evals/README.md).
+ */
+
+const BASE = (process.env.EVAL_BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
+
+// Mirrors of app constants (src/lib/i18n.ts, src/components/App.tsx, GuideScreen.tsx). Kept here so the eval
+// needs no TypeScript build; if they change in the app, change them here.
+const WHERE_QUESTION = 'Is this happening right now?';
+const WHERE_NOW = 'Yes, right now';
+const WHERE_READY = 'I want to be ready';
+const CHANGE_QUESTION = 'Change to the previous version';
+const SIMPLER = 'Make it simpler and shorter, fewer terms';
+
+/** Reads an NDJSON response into an array of events. */
+async function ndjson(path, body, timeoutMs) {
+  const res = await fetch(BASE + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`${path} ${res.status}: ${text.slice(0, 200)}`);
+  return text
+    .split('\n')
+    .filter((l) => l.trim())
+    .map((l) => JSON.parse(l));
+}
+
+async function askQuestions(request) {
+  const events = await ndjson('/api/questions', { request }, 60_000);
+  const last = events.at(-1);
+  if (!last?.done) throw new Error('questions stream ended without done');
+  return { data: last.data, firstSnapshots: events.length };
+}
+
+async function writeGuide(request, answers, mode) {
+  const started = Date.now();
+  const events = await ndjson('/api/guide', { request, answers, ...mode }, 200_000);
+  const blocks = events.filter((e) => e.kind === 'block').map((e) => e.block);
+  const end = events.at(-1);
+  return {
+    blocks,
+    stats: end?.kind === 'done' ? (end.stats ?? {}) : {},
+    error: end?.kind === 'error' ? end.message : end?.kind === 'done' ? null : 'stream ended without done',
+    ms: Date.now() - started,
+  };
+}
+
+/** Same order as src/lib/route.ts: refuse > unclear > urgent > questions. */
+function routeOf(q) {
+  const intent = ['learn', 'expert', 'unclear', 'refuse'].includes(q.intent) ? q.intent : 'learn';
+  const risk = ['urgent', 'depends', 'none'].includes(q.risk) ? q.risk : 'depends';
+  if (intent === 'refuse' || intent === 'unclear') return { kind: intent, intent, risk };
+  if (risk === 'urgent') return { kind: 'urgent', intent, risk };
+  return { kind: 'questions', intent, risk };
+}
+
+const pairs = (list) => (list ?? []).map(([question, answer]) => ({ question, answer }));
+
+export default class ReflectProvider {
+  id = () => 'reflect-app';
+
+  callApi = async (_prompt, context) => {
+    const v = context.vars;
+    try {
+      const { data: q } = await askQuestions(v.request);
+      const route = routeOf(q);
+      const meta = { route, questions: q, guides: [] };
+
+      // The app writes a guide only for the questions route and for emergencies (questionsOnly scenarios stop early).
+      const now = route.kind === 'urgent' || (route.risk === 'depends' && v.now === true);
+      if ((route.kind === 'questions' && !v.questionsOnly) || route.kind === 'urgent') {
+        const mode = { urgent: now, expert: route.intent === 'expert' && !now };
+        const where = route.risk === 'depends' && !now ? [{ question: WHERE_QUESTION, answer: WHERE_READY }] : [];
+        const nowAnswer = route.risk === 'depends' && now ? [{ question: WHERE_QUESTION, answer: WHERE_NOW }] : [];
+        const sets = v.variants
+          ? v.variants.map((s) => ({ label: s.label, answers: [...where, ...pairs(s.answers)] }))
+          : [{ label: 'main', answers: now ? nowAnswer : [...where, ...pairs(v.answers)] }];
+        // Sequential on purpose: guides are long streams and the local dev server is a single process.
+        for (const set of sets) meta.guides.push({ ...set, mode, ...(await writeGuide(v.request, set.answers, mode)) });
+        if (v.simpler && meta.guides[0]) {
+          const answers = [...sets[0].answers, { question: CHANGE_QUESTION, answer: SIMPLER }];
+          meta.guides.push({ label: 'simpler', answers, mode, ...(await writeGuide(v.request, answers, mode)) });
+        }
+      }
+      const tokens = meta.guides.reduce((n, g) => n + (g.stats.outputTokens ?? 0), 0);
+      return { output: render(v.request, meta), metadata: meta, tokenUsage: { completion: tokens, total: tokens } };
+    } catch (err) {
+      return { error: `reflect app call failed (is it running at ${BASE}?): ${err?.message ?? err}` };
+    }
+  };
+}
+
+/* ---------- Readable rendering, for the judge and the viewer ---------- */
+
+function render(request, meta) {
+  const { route, questions: q } = meta;
+  const out = [`REQUEST: ${request}`, `ROUTE: ${route.kind} (intent=${route.intent}, risk=${route.risk})`];
+  if (q.safety) out.push(`FIRST ACTIONS: ${q.safety}`);
+  if (q.suggestions?.length) out.push(`SUGGESTIONS: ${q.suggestions.join(' | ')}`);
+  if (q.questions?.length) {
+    out.push(`QUESTIONS (${q.questions.length}):`);
+    q.questions.forEach((x, i) => out.push(`${i + 1}. ${x.text} [${x.options.join(' / ')}] (why: ${x.why})`));
+  }
+  for (const g of meta.guides) {
+    out.push('', `===== GUIDE "${g.label}" =====`);
+    out.push(`Answers: ${g.answers.map((a) => `${a.question} -> ${a.answer}`).join('; ') || '(none)'}`);
+    if (g.error) out.push(`ERROR: ${g.error}`);
+    g.blocks.forEach((b) => out.push(renderBlock(b)));
+  }
+  return out.join('\n');
+}
+
+function renderBlock(b) {
+  switch (b.type) {
+    case 'meta':
+      return `# ${b.title}\n${b.subtitle} (${b.minutes} min; sections: ${b.sections.join(', ')})`;
+    case 'heading':
+      return `\n## ${b.text}`;
+    case 'text':
+      return b.md;
+    case 'callout':
+      return `[CALLOUT ${b.tone}] ${b.title}: ${b.md}`;
+    case 'checklist':
+      return `[CHECKLIST${b.for ? ` for=${b.for}` : ''}] ${b.title}\n${b.items.map((i) => `- [ ] ${i.label}${i.note ? ` (${i.note})` : ''}`).join('\n')}`;
+    case 'steps':
+      return `[STEPS] ${b.title}\n${b.items.map((s, i) => `${i + 1}. ${s.title}: ${s.md}${s.warning ? ` WARNING: ${s.warning}` : ''}`).join('\n')}`;
+    case 'table':
+      return `[TABLE] ${b.title}\n| ${b.columns.join(' | ')} |\n${b.rows.map((r) => `| ${r.join(' | ')} |`).join('\n')}`;
+    case 'chart':
+      return `[CHART ${b.kind}, ${b.unit}] ${b.title}: ${b.points.map((p) => `${p.label}=${p.value}`).join(', ')}. ${b.caption}`;
+    case 'diagram':
+      return `[DIAGRAM] ${b.title}\n${b.mermaid}\n${b.caption}`;
+    case 'photo':
+      return `[PHOTO "${b.query}"] ${b.caption}`;
+    case 'loan':
+      return `[LOAN CALCULATOR, computed by code] ${b.title}: ${b.principal} ${b.currency}, ${b.ratePct}%, ${b.years} years`;
+    default:
+      return `[${b.type}]`;
+  }
+}
