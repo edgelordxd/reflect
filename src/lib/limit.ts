@@ -1,11 +1,12 @@
 import { env } from '@/env';
 import type { Answer } from '@/types/guide';
+import { HOUR_MS, MAX_ANSWER, MAX_ANSWERS } from './constants';
 /* A small per-IP limit so a public demo link cannot burn the API budget.
    In memory per function instance: good enough for a demo, not a billing system. */
 const requestTimesByIp = new Map<string, number[]>();
 
 /** True when this IP already made `max` requests within the window; otherwise counts this one. */
-export function limited(request: Request, max: number, windowMs = 60 * 60 * 1000): boolean {
+export function limited(request: Request, max: number, windowMs = HOUR_MS): boolean {
   if (env.RATE_LIMIT === 'off') return false; // local eval runs only (see src/env.ts)
 
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
@@ -17,12 +18,6 @@ export function limited(request: Request, max: number, windowMs = 60 * 60 * 1000
   requestTimesByIp.set(ip, recent);
   return false;
 }
-
-export const MAX_REQUEST = 300;
-export const MAX_ANSWER = 200;
-
-/** Answers from the client, trimmed: up to 5 first questions + 3 follow-ups + 1 "change" note. */
-export const MAX_ANSWERS = 9;
 
 export function readAnswers(raw: unknown): Answer[] {
   if (!Array.isArray(raw)) return [];

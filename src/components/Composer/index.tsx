@@ -1,4 +1,5 @@
 'use client';
+import { MAX_REQUEST } from '@/lib/constants';
 import { Icon } from '../Icon';
 import type { ComposerProps } from './types';
 import { useLogic } from './useLogic';
@@ -14,7 +15,7 @@ import { useLogic } from './useLogic';
  * with the input is counter-intuitive).
  */
 export function Composer(props: ComposerProps) {
-  const { value, placeholder, label, labelledBy, sendLabel, maxLength = 300, busy = false, above } = props;
+  const { value, placeholder, label, labelledBy, sendLabel, maxLength = MAX_REQUEST, busy = false, above } = props;
   const { strings, field, microphone, listening, placeholderWhileListening, canSend, ...handlers } = useLogic(props);
 
   return (

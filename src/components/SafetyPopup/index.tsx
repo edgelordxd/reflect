@@ -3,9 +3,7 @@ import { createPortal } from 'react-dom';
 import { Icon } from '../Icon';
 import type { SafetyPopupProps } from './types';
 import { useLogic } from './useLogic';
-
-/** Works across Ukraine and the EU and reaches every service (ambulance, fire, police). */
-const EMERGENCY_NUMBER = '112';
+import { EMERGENCY_NUMBER } from './constants';
 
 /**
  * A safety warning shown over the page, so it is the first thing the person reads. Closed only by "Got it"

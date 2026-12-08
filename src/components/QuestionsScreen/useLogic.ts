@@ -3,12 +3,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useStrings } from '@/lib/i18n';
 import { isNow } from '@/lib/risk';
 import { setTint } from '@/lib/tint';
-import { ANSWERS_KEY, loadSession, saveSession } from '@/lib/session';
+import { loadSession, saveSession } from '@/lib/session';
+import { ANSWERS_KEY } from '@/lib/constants/session';
 import type { Answer } from '@/types/guide';
 import type { KeptAnswers, QuestionsScreenProps } from './types';
-
-/** A short beat after a tap, so the picked option is seen before the next question slides in. */
-const BEAT_MS = 220;
+import { BEAT_MS } from './constants';
 
 /** One question at a time: which one is open, the answers so far, the typed answer, and moving on. */
 export function useLogic({

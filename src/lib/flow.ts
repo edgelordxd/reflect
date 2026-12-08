@@ -1,12 +1,4 @@
-/** One Mermaid node: its id and an optional label in any bracket shape. Group 7 is a {decision}. */
-const NODE = /^([A-Za-z0-9_]+)\s*(?:\(\[(.*?)\]\)|\[\[(.*?)\]\]|\[(.*?)\]|\(\((.*?)\)\)|\((.*?)\)|(\{.*?\}))?$/;
-
-/** Any arrow, with its optional |edge label|: A[x] -->|yes| B[y] --> C */
-const ARROW = /\s*(?:-->|---|-\.->|==>|--\s[^-]*-->)\s*(?:\|[^|]*\|)?\s*/;
-
-/** Lines that style the chart instead of adding steps. */
-const STYLE_LINE = /^(classDef|class|style|linkStyle|subgraph|end|%%|click)\b/;
-
+import { NODE, ARROW, STYLE_LINE } from './constants/flow';
 /**
  * Reads a Mermaid flowchart and, when it is one straight chain (no branches, no decisions), returns its labels in
  * order. Such a chain reads better as the app's own numbered steps than as a column of boxes.

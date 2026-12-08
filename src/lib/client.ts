@@ -2,11 +2,8 @@ import type { Questions } from './schema';
 import { getStrings } from '@/lib/i18n';
 import { loadProfile } from '@/lib/profile';
 import type { Answer, GuideEvent, GuideMode, Photo, QuestionsEvent } from '@/types/guide';
-
-/** Fired on window when a request fails because the device is offline; App shows the "connection lost" screen. */
-export const OFFLINE_EVENT = 'app:offline';
-/** A marker, never shown: App sees it and opens the offline screen instead. */
-export const OFFLINE_MESSAGE = 'No internet connection.';
+import { OFFLINE_EVENT, OFFLINE_MESSAGE } from './constants/client';
+import { LOG_PREVIEW } from './constants';
 
 /** fetch that tells the app when the network, not the server, failed. Aborts are passed through untouched. */
 async function send(url: string, init: RequestInit): Promise<Response> {
@@ -49,7 +46,7 @@ async function readLines(response: Response, signal: AbortSignal | undefined, on
       try {
         onLine(JSON.parse(line));
       } catch (error) {
-        console.warn('[client] skipped a broken line', String(error).slice(0, 80));
+        console.warn('[client] skipped a broken line', String(error).slice(0, LOG_PREVIEW));
       }
     }
   }
@@ -141,7 +138,7 @@ export function loadPhoto(query: string): Promise<Photo | null> {
       .then((response) => (response.ok ? (response.json() as Promise<{ photo: Photo | null }>) : { photo: null }))
       .then(({ photo }) => (photo ? preload(photo) : null))
       .catch((error) => {
-        console.warn('[photo] not loaded:', String(error).slice(0, 80));
+        console.warn('[photo] not loaded:', String(error).slice(0, LOG_PREVIEW));
         photos.delete(key); // a network blip should not hide the photo for the whole visit
         return null;
       });

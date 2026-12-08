@@ -1,5 +1,4 @@
-/** Step colours: each step of one flow floods the background with its own colour, picked at random, never twice. */
-export const TINTS = ['red', 'orange', 'yellow', 'green', 'aqua', 'blue', 'violet', 'magenta'] as const;
+import { HOME_ACCENT, TINTS } from './constants/tint';
 export type Tint = (typeof TINTS)[number];
 
 /** A fresh random order of all 8 colours (Fisher–Yates); step n of a flow takes order[n], so no colour repeats. */
@@ -16,9 +15,6 @@ export function shuffleTints(random: () => number = Math.random): Tint[] {
 
   return order;
 }
-
-/** The accent of screens without a step colour (home, guide); the layout starts with it too. */
-export const HOME_ACCENT = 'black'; // black on the mixed background
 
 /**
  * Sets the step colour: the background (html[data-tint], see app.css) and the accent (html[data-accent], accent.css)

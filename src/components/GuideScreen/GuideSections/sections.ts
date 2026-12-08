@@ -1,10 +1,11 @@
 /* Splitting a guide into tabs. Plain functions: no React. */
 import { getStrings } from '@/lib/i18n';
 import type { Block } from '@/lib/schema';
+import { TAB_LABEL_WORDS } from './constants';
 import type { Section } from './types';
 
 /** Older guides and odd model output have no short tab label: take the first two words. */
-const shortLabel = (title: string) => title.split(/\s+/).slice(0, 2).join(' ');
+const shortLabel = (title: string) => title.split(/\s+/).slice(0, TAB_LABEL_WORDS).join(' ');
 
 /** Safety warnings open as a popup over the guide: they belong to no tab. */
 export const isSafety = (block: Block) => block.type === 'callout' && block.tone === 'safety';

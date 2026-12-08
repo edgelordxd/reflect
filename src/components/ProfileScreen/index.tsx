@@ -1,4 +1,5 @@
 'use client';
+import { MAX_PROFILE_ANSWER } from '@/lib/constants/profile';
 import { Composer } from '../Composer';
 import { Icon } from '../Icon';
 import type { ProfileScreenProps } from './types';
@@ -83,7 +84,7 @@ export function ProfileScreen(props: ProfileScreenProps) {
         label={question.text}
         placeholder={question.placeholder ?? strings.ownPlaceholder}
         sendLabel={strings.sendAnswer}
-        maxLength={120}
+        maxLength={MAX_PROFILE_ANSWER}
       />
     </main>
   );

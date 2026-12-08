@@ -1,9 +1,6 @@
 /* Parsing the little Markdown the model may write. Plain functions: no React. */
 import type { LineGroup } from './types';
-
-const LIST_ITEM = /^[-*•]\s+/;
-const NUMBERED_ITEM = /^\d+[.)]\s+/;
-const ITEM_MARKER = /^([-*•]|\d+[.)])\s+/;
+import { LIST_ITEM, NUMBERED_ITEM, ITEM_MARKER } from './constants';
 
 /** Groups lines into paragraphs and lists. An empty line ends a paragraph; list items stay together. */
 export function groupLines(text: string): LineGroup[] {

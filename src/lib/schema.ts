@@ -1,12 +1,9 @@
 import { z } from 'zod';
+import { RISKS, INTENTS } from './constants/schema';
 
 /* ---------- Clarifying questions ---------- */
 
-/** How dangerous the request may be for the person; see src/lib/risk.ts for what each one changes. */
-export const RISKS = ['urgent', 'depends', 'none'] as const;
 export type Risk = (typeof RISKS)[number];
-/** What kind of request it is; see src/lib/route.ts. */
-export const INTENTS = ['learn', 'expert', 'unclear', 'refuse'] as const;
 export type Intent = (typeof INTENTS)[number];
 
 export const QuestionSchema = z.object({

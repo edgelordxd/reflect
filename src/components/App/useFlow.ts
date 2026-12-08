@@ -1,11 +1,13 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { fetchQuestions, OFFLINE_MESSAGE } from '@/lib/client';
+import { fetchQuestions } from '@/lib/client';
+import { OFFLINE_MESSAGE } from '@/lib/constants/client';
 import { loadGuides } from '@/lib/store';
 import { shuffleTints, type Tint } from '@/lib/tint';
 import { route } from '@/lib/route';
 import { getStrings } from '@/lib/i18n';
-import { ANSWERS_KEY, clearSession, FLOW_KEY, loadSession, saveSession } from '@/lib/session';
+import { clearSession, loadSession, saveSession } from '@/lib/session';
+import { ANSWERS_KEY, FLOW_KEY } from '@/lib/constants/session';
 import type { SavedGuide } from '@/types/guide';
 import type { Stage } from '@/types/flow';
 import { forSession, newGuideStage, onlyWhileAsking, savedGuideStage } from './stages';

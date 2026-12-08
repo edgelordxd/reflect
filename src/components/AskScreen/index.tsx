@@ -1,5 +1,5 @@
 'use client';
-import { APP_NAME } from '@/lib/brand';
+import { APP_NAME } from '@/lib/constants/brand';
 import { Composer } from '../Composer';
 import { Logo } from '../Logo';
 import { Intro } from './Intro';

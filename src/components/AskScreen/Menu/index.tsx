@@ -1,5 +1,6 @@
 'use client';
-import { LANGS, DICT, setLang } from '@/lib/i18n';
+import { DICT, setLang } from '@/lib/i18n';
+import { LANGS } from '@/lib/constants/i18n';
 import { setBgAnimated } from '@/lib/prefs';
 import { Icon } from '../../Icon';
 import type { MenuProps } from './types';

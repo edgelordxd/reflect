@@ -1,11 +1,9 @@
 'use client';
-import type { BlockOf } from '@/lib/schema';
-import { Icon, type IconName } from '../../Icon';
+import { Icon } from '../../Icon';
 import { Md } from '../Md';
 import { SafetyCallout } from './SafetyCallout';
 import type { CalloutProps } from './types';
-
-const TONE_ICON: Record<Exclude<BlockOf<'callout'>['tone'], 'safety'>, IconName> = { tip: 'lightbulb', note: 'info' };
+import { TONE_ICON } from './constants';
 
 /** A tip or a note beside the text; a safety warning becomes a popup instead. */
 export function Callout({ block }: CalloutProps) {

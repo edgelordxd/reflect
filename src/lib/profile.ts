@@ -1,23 +1,7 @@
-import type { Profile, ProfileKey } from '@/types/profile';
+import type { Profile } from '@/types/profile';
+import { PROFILE_KEYS, PROFILE_LABELS, PROFILE_KEY, PROFILE_OFFER_KEY, MAX_PROFILE_ANSWER } from './constants/profile';
 /* "About you": a short optional profile, offered at the end of the first guide and editable from the
    menu. Kept in localStorage only (no account); sent with every request so the questions and the guide can use it. */
-
-export const PROFILE_KEYS = ['place', 'learn', 'age', 'work', 'budget', 'time', 'limits'] as const;
-
-/** How each answer is named in the prompts (English: the models read it, the person never sees it). */
-export const PROFILE_LABELS: Record<ProfileKey, string> = {
-  place: 'Lives in',
-  learn: 'Likes to learn',
-  age: 'Age',
-  work: 'Does',
-  budget: 'Usual budget',
-  time: 'Time usually available',
-  limits: 'Keep in mind',
-};
-
-const KEY = 'profile:v1';
-const OFFER_KEY = 'profileOffer:v1';
-export const MAX_PROFILE_ANSWER = 120;
 
 /** Keeps only known keys with short non-empty strings: used for stored data and for request bodies alike. */
 export function cleanProfile(raw: unknown): Profile {
@@ -34,7 +18,7 @@ export function cleanProfile(raw: unknown): Profile {
 
 export function loadProfile(): Profile {
   try {
-    return cleanProfile(JSON.parse(localStorage.getItem(KEY) ?? 'null'));
+    return cleanProfile(JSON.parse(localStorage.getItem(PROFILE_KEY) ?? 'null'));
   } catch (error) {
     console.error('[profile] load failed', error);
     return {};
@@ -43,8 +27,8 @@ export function loadProfile(): Profile {
 
 export function saveProfile(profile: Profile) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(cleanProfile(profile)));
-    localStorage.setItem(OFFER_KEY, '1');
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(cleanProfile(profile)));
+    localStorage.setItem(PROFILE_OFFER_KEY, '1');
   } catch (error) {
     console.error('[profile] save failed', error);
   }
@@ -55,7 +39,7 @@ export const hasProfile = () => Object.keys(loadProfile()).length > 0;
 /** The offer at the end of a guide shows until the person fills the profile in or says "Not now". */
 export function profileOfferSeen() {
   try {
-    return localStorage.getItem(OFFER_KEY) === '1';
+    return localStorage.getItem(PROFILE_OFFER_KEY) === '1';
   } catch (error) {
     console.error('[profile] offer flag unreadable', error);
     return true;
@@ -64,7 +48,7 @@ export function profileOfferSeen() {
 
 export function dismissProfileOffer() {
   try {
-    localStorage.setItem(OFFER_KEY, '1');
+    localStorage.setItem(PROFILE_OFFER_KEY, '1');
   } catch (error) {
     console.error('[profile] dismiss failed', error);
   }

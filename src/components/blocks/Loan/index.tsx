@@ -1,5 +1,6 @@
 'use client';
 import { Icon } from '../../Icon';
+import { RATE_MAX, RATE_MIN, RATE_STEP, YEARS_MAX, YEARS_MIN, YEARS_STEP } from './constants';
 import { formatMoney } from './schedule';
 import { Stepper } from './Stepper';
 import type { LoanProps } from './types';
@@ -51,8 +52,24 @@ export function Loan({ block }: LoanProps) {
       </div>
 
       <div className="loan-ctls">
-        <Stepper label={strings.rate} value={rate} step={0.25} min={0} max={20} unit="%" onChange={setRate} />
-        <Stepper label={strings.yearsLabel} value={years} step={5} min={5} max={40} unit="" onChange={setYears} />
+        <Stepper
+          label={strings.rate}
+          value={rate}
+          step={RATE_STEP}
+          min={RATE_MIN}
+          max={RATE_MAX}
+          unit="%"
+          onChange={setRate}
+        />
+        <Stepper
+          label={strings.yearsLabel}
+          value={years}
+          step={YEARS_STEP}
+          min={YEARS_MIN}
+          max={YEARS_MAX}
+          unit=""
+          onChange={setYears}
+        />
       </div>
 
       <p className="vis-cap">

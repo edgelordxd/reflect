@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { LANG_KEY } from './constants/i18n';
 
 /* Interface language: English or Ukrainian (strings from the design system README).
    The guide and the questions follow the language of the request, not this setting.
@@ -15,8 +16,6 @@ export type ProfileQuestion = {
   options: string[];
   placeholder?: string;
 };
-export const LANGS: Lang[] = ['en', 'uk'];
-const KEY = 'lang:v1';
 
 const en = {
   langName: 'English',
@@ -406,7 +405,7 @@ const listeners = new Set<() => void>();
 
 function initial(): Lang {
   try {
-    const saved = localStorage.getItem(KEY);
+    const saved = localStorage.getItem(LANG_KEY);
     if (saved === 'en' || saved === 'uk') return saved;
   } catch (error) {
     console.error('[lang] could not read the saved language', error);
@@ -428,7 +427,7 @@ export function setLang(lang: Lang) {
   document.documentElement.lang = lang;
 
   try {
-    localStorage.setItem(KEY, lang);
+    localStorage.setItem(LANG_KEY, lang);
   } catch (error) {
     console.error('[lang] could not save the language', error);
   }
