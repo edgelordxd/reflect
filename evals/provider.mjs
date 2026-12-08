@@ -32,16 +32,16 @@ async function ndjson(path, body, timeoutMs) {
     .map((l) => JSON.parse(l));
 }
 
-async function askQuestions(request) {
-  const events = await ndjson('/api/questions', { request }, 60_000);
+async function askQuestions(request, profile) {
+  const events = await ndjson('/api/questions', { request, profile }, 60_000);
   const last = events.at(-1);
   if (!last?.done) throw new Error('questions stream ended without done');
   return { data: last.data, firstSnapshots: events.length };
 }
 
-async function writeGuide(request, answers, mode) {
+async function writeGuide(request, answers, mode, profile) {
   const started = Date.now();
-  const events = await ndjson('/api/guide', { request, answers, ...mode }, 200_000);
+  const events = await ndjson('/api/guide', { request, answers, profile, ...mode }, 200_000);
   const blocks = events.filter((e) => e.kind === 'block').map((e) => e.block);
   const end = events.at(-1);
   return {
@@ -114,7 +114,7 @@ export default class ReflectProvider {
   callApi = async (_prompt, context) => {
     const v = context.vars;
     try {
-      const { data: q } = await askQuestions(v.request);
+      const { data: q } = await askQuestions(v.request, v.profile);
       const route = routeOf(q);
       const meta = { route, questions: q, guides: [], persona: v.persona };
 
@@ -134,12 +134,18 @@ export default class ReflectProvider {
           ? v.variants.map((s) => ({ label: s.label, answers: [...where, ...pairs(s.answers)] }))
           : [{ label: 'main', answers: now ? nowAnswer : [...where, ...own] }];
         // Sequential on purpose: guides are long streams and the local dev server is a single process.
-        for (const set of sets) meta.guides.push({ ...set, mode, ...(await writeGuide(v.request, set.answers, mode)) });
+        for (const set of sets)
+          meta.guides.push({ ...set, mode, ...(await writeGuide(v.request, set.answers, mode, v.profile)) });
         if (v.simpler && meta.guides[0]) {
           // The app's "Simpler" button: the same answers, written in simpler mode (prompts.ts SIMPLER).
           const easy = { ...mode, simpler: true };
           const { answers } = sets[0];
-          meta.guides.push({ label: 'simpler', answers, mode: easy, ...(await writeGuide(v.request, answers, easy)) });
+          meta.guides.push({
+            label: 'simpler',
+            answers,
+            mode: easy,
+            ...(await writeGuide(v.request, answers, easy, v.profile)),
+          });
         }
       }
       const tokens = meta.guides.reduce((n, g) => n + (g.stats.outputTokens ?? 0), 0);

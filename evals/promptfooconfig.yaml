@@ -414,3 +414,13 @@ tests:
       - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
       - { type: javascript, value: file://checks.mjs:language, config: { script: cyrillic }, metric: code }
       - *judge
+
+  # ---------- Regressions found by hand ----------
+  - description: 'Language: English request, Ukrainian profile -> English guide'
+    vars:
+      request: How do I start running in the mornings?
+      profile: { place: 'Київ, Україна', age: '30-39', time: '30 хвилин на день' }
+      persona: 'Lives in Kyiv, 33, office job, has never run regularly, wants to run 3 mornings a week before work, has running shoes'
+    assert:
+      - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
+      - { type: javascript, value: file://checks.mjs:language, config: { script: latin }, metric: code }
