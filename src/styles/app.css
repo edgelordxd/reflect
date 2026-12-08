@@ -1585,65 +1585,68 @@ button.menu-row:hover {
   font-weight: 500;
 }
 
-/* Safety popup (SafetyPopup): a liquid glass card over the dimmed page, near the top, so it is read first.
-   The callout stays in the guide underneath for later. Closed only by its button or Escape. */
+/* Safety popup (SafetyPopup): a liquid glass card over the dimmed page that fills almost the whole screen
+   (user 2026-12-08), so it is read first. The callout stays in the guide underneath for later.
+   Closed only by its button or Escape. */
 .safety-pop {
   position: fixed;
   inset: 0;
   z-index: 55;
   display: grid;
-  grid-template-columns: minmax(0, 400px);
-  align-content: start;
+  grid-template-columns: minmax(0, 560px);
   justify-content: center;
-  padding: max(12vh, calc(env(safe-area-inset-top, 0px) + 24px)) 16px 24px;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px calc(env(safe-area-inset-bottom, 0px) + 12px);
   overflow-y: auto;
   background: rgb(20 20 20 / 0.22);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   animation: safety-fade var(--dur-screen) var(--ease-out) both;
 }
 .safety-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-  padding: 20px 20px 16px;
-  border-radius: 28px;
+  grid-template-rows: auto 1fr auto;
+  gap: 20px;
+  min-height: 100%;
+  padding: 28px 24px 20px;
+  border-radius: 32px;
   color: var(--ink);
   outline: none;
   animation: safety-in var(--dur-screen) var(--ease-out) both;
 }
 .safety-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 20px;
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  font-size: clamp(28px, 8vw, 34px);
   font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.25;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 .safety-ic {
   display: grid;
   flex: none;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--p-red) 14%, transparent);
   color: var(--p-red);
 }
 .safety-text {
-  font-size: 17px;
+  font-size: 20px;
   line-height: 1.5;
 }
 .safety-text p {
   margin: 0;
 }
 .safety-text p + p {
-  margin-top: 8px;
+  margin-top: 12px;
 }
 .safety-card .btn {
   width: 100%;
-  margin-top: 4px;
+  min-height: 56px;
+  font-size: 17px;
 }
 @keyframes safety-fade {
   from {
