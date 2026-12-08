@@ -104,6 +104,9 @@ export const BlockSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('checklist'),
     title: text,
+    /** Marks a block the app requires in some modes (src/lib/rails.ts): 'call' = when to call for help (urgent),
+        'specialist' = questions for the specialist (expert). */
+    for: z.enum(['call', 'specialist']).optional(),
     items: z
       .array(z.object({ label: text, note: z.string().optional() }))
       .min(1)
