@@ -113,8 +113,6 @@ const en = {
   /** Divider between the guide and the panels about the app (more detail, About you, did it fit). */
   beyondGuide: 'Beyond this guide',
   overview: 'Overview',
-  /** Credit under a found photo: "Photo: author · licence". */
-  photo: 'Photo',
   guideSections: 'Guide sections',
   next: (tab: string) => `Next: ${tab}`,
   min: (count: number) => `${count} min`,
@@ -316,7 +314,6 @@ const uk: Dict = {
   disclaimer: 'Написано ШІ за твоїми відповідями. Якщо є ризик, перевір у фахівця.',
   beyondGuide: 'Поза цим гайдом',
   overview: 'Огляд',
-  photo: 'Фото',
   guideSections: 'Розділи гайду',
   next: (tab) => `Далі: ${tab}`,
   min: (count) => `${count} хв`,

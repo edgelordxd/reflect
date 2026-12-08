@@ -1,6 +1,5 @@
 'use client';
 import { Icon } from '../../Icon';
-import { StagePhoto } from './StagePhoto';
 import type { RoadmapProps } from './types';
 import { useLogic } from './useLogic';
 
@@ -21,16 +20,11 @@ export function Roadmap({ block }: RoadmapProps) {
           <li key={index} className={`step${isWritten(index) ? ' written' : ''}`}>
             <span className="step-n">{isWritten(index) ? <Icon name="check-bold" size={16} /> : index + 1}</span>
             <div className="step-body">
-              <div className="road-head">
-                <div>
-                  <b className="step-title">
-                    {item.title}
-                    {item.time && <span className="xp">{item.time}</span>}
-                  </b>
-                  <p className="road-goal">{item.goal}</p>
-                </div>
-                {item.photo && <StagePhoto query={item.photo} alt={item.title} />}
-              </div>
+              <b className="step-title">
+                {item.title}
+                {item.time && <span className="xp">{item.time}</span>}
+              </b>
+              <p className="road-goal">{item.goal}</p>
               {item.need && <p className="road-need cap">{strings.toGet(item.need)}</p>}
               {actions && (
                 <button className="btn sec road-open" onClick={() => actions.onOpen(index)}>

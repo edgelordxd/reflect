@@ -198,12 +198,6 @@ const tyre: (Block | string)[] = [
     ],
   },
   {
-    type: 'photo',
-    query: 'lug wrench',
-    alt: 'A cross-shaped wheel brace',
-    caption: 'The wheel brace: the cross shape gives you four sizes and more leverage.',
-  },
-  {
     type: 'diagram',
     title: 'Which fix fits your flat',
     mermaid:
@@ -313,6 +307,9 @@ const mortgage: Block[] = [
     rows: [
       { label: 'Interest, first month', value: '$750' },
       { label: 'Principal, first month', value: '$362' },
+      // Long values, as real guides write them: the e2e test checks they wrap inside a 390px screen.
+      { label: 'Home insurance', value: 'a fixed yearly amount, check it with your bank before signing' },
+      { label: 'Taxes', value: '' },
     ],
     note: 'Typical example; your bank adds fees and insurance.',
   },
@@ -367,7 +364,6 @@ const roadmap: Block[] = [
         goal: 'Sew straight seams and a neat corner on scrap fabric.',
         time: '1 weekend',
         need: 'Machine, scrap cotton',
-        photo: 'sewing machine',
       },
       {
         title: 'Take your measurements',

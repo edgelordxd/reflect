@@ -3,7 +3,6 @@ import { Chart } from './Chart';
 import { Checklist } from './Checklist';
 import { Diagram } from './Diagram';
 import { Loan } from './Loan';
-import { Photo } from './Photo';
 import { Quiz } from './Quiz';
 import { Roadmap } from './Roadmap';
 import { Stat } from './Stat';
@@ -31,8 +30,6 @@ export function BlockView({ block }: BlockViewProps) {
       return <Chart block={block} />;
     case 'diagram':
       return <Diagram block={block} />;
-    case 'photo':
-      return <Photo block={block} />;
     case 'loan':
       return <Loan block={block} />;
     case 'roadmap':

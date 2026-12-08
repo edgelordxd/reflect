@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { Block } from '@/lib/schema';
-import { loadPhoto, streamGuide } from '@/lib/client';
+import { streamGuide } from '@/lib/client';
 import { saveGuide } from '@/lib/store';
 import { applyRails, expertNote } from '@/lib/rails';
 import { getStrings } from '@/lib/i18n';
@@ -96,10 +96,6 @@ export function useGuideStream({
       { detailed, simpler, urgent, expert, roadmap, step },
       (event) => {
         if (event.kind === 'block') {
-          // Search photos now, before their tab is opened.
-          if (event.block.type === 'photo') void loadPhoto(event.block.query);
-          if (event.block.type === 'roadmap')
-            for (const item of event.block.items) if (item.photo) void loadPhoto(item.photo);
           received.push(event.block);
           setBlocks([...received]);
           setPhase('streaming');

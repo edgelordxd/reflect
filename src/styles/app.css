@@ -676,6 +676,7 @@ html[data-tint='magenta'] {
 
 .vis {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a long word or value inside wraps instead of widening the page */
   gap: 12px;
   margin: 0;
 }
@@ -705,31 +706,6 @@ html[data-tint='magenta'] {
 }
 .vis-cap.alone {
   padding: 0 4px;
-}
-
-/* Photo block: a real photo found by the model's query (src/lib/photo.ts), shown only once it has loaded. */
-.photo img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 420px;
-  object-fit: cover;
-  border-radius: var(--r-row);
-  background: var(--glass-dense);
-}
-.photo-credit {
-  justify-self: start;
-  min-height: 24px;
-  font-size: 12px;
-  color: var(--muted);
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-.photo-credit:hover {
-  text-decoration: underline;
-}
-.blk:empty {
-  display: none; /* a photo that is still loading or was not found leaves no gap */
 }
 
 .steps {
@@ -1941,23 +1917,6 @@ button.menu-row:hover {
 .roadmap .step.written .step-n .ic {
   color: inherit;
 }
-.road-head {
-  display: flex; /* not grid: a stage without a photo keeps the full width, no empty column gap */
-  gap: 12px;
-  align-items: flex-start;
-}
-.road-head > div {
-  flex: 1;
-  min-width: 0;
-}
-.road-photo {
-  display: block;
-  width: 72px;
-  height: 72px;
-  object-fit: cover;
-  border-radius: var(--r-ctl);
-  background: var(--glass-dense);
-}
 
 /* Key number card (design system: Stat): the value is the largest text in the guide; rows split by hairlines. */
 .stat-title {
@@ -1984,13 +1943,16 @@ button.menu-row:hover {
   border-top: 1px solid var(--t200);
 }
 .stat-row dt {
+  min-width: 0;
   color: var(--ink);
 }
 .stat-row dd {
+  min-width: 0;
+  max-width: 65%;
   margin: 0;
   font-weight: 600;
   text-align: right;
-  white-space: nowrap;
+  overflow-wrap: anywhere; /* "фіксована сума, перевірити на сайті" wraps under itself, never off the screen */
 }
 .stat-note {
   margin: 0;

@@ -46,7 +46,7 @@ Browser                         Server                              Claude Sonne
 
 | Path                     | What is there                                                                                    |
 | ------------------------ | ------------------------------------------------------------------------------------------------ |
-| `src/app/api/`           | The route handlers: questions, guide, photo                                                      |
+| `src/app/api/`           | The route handlers: questions, guide, sources                                                    |
 | `src/components/<Name>/` | One folder per component: `index.tsx` draws, `useLogic.ts` holds its logic, `types.ts` its props |
 | `src/components/blocks/` | One folder per guide block type, and `BlockView` that picks one                                  |
 | `src/lib/`               | Pure logic and its tests: schemas, prompts, routing, rails, the JSONL parser, storage, i18n      |
