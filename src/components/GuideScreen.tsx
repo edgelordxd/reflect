@@ -8,7 +8,7 @@ import { GuideIdContext } from './guide-context';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
 import { SafetyPopup } from './SafetyPopup';
-import { useT } from '@/lib/i18n';
+import { t, useT } from '@/lib/i18n';
 import { dismissProfileOffer, hasProfile, profileOfferSeen } from '@/lib/profile';
 
 type Phase = 'loading' | 'streaming' | 'done' | 'error';
@@ -24,6 +24,7 @@ export function GuideScreen({
   onRefine,
   onDeeper,
   urgent = false,
+  expert = false,
   firstActions,
 }: {
   request: string;
@@ -41,6 +42,8 @@ export function GuideScreen({
   onDeeper: (data: Questions, from: SavedGuide) => void;
   /** An emergency (src/lib/risk.ts): a short emergency guide is written while firstActions cover the screen. */
   urgent?: boolean;
+  /** Health, law, big money (src/lib/route.ts): a fixed note from the app opens the guide, not the model's words. */
+  expert?: boolean;
   firstActions?: string;
 }) {
   const s = useT();
@@ -72,7 +75,7 @@ export function GuideScreen({
   useEffect(() => {
     if (saved && run === 0) return;
     const ctrl = new AbortController();
-    const got: Block[] = [];
+    const got: Block[] = expert ? [{ type: 'callout', tone: 'note', title: t().expertTitle, md: t().expertText }] : [];
     streamGuide(
       request,
       answers,
@@ -83,23 +86,24 @@ export function GuideScreen({
           setPhase('streaming');
         } else if (e.kind === 'done') {
           setPhase('done');
-          saveGuide({ id: gid, request, answers, blocks: got, at: Date.now(), detailed });
+          saveGuide({ id: gid, request, answers, blocks: got, at: Date.now(), detailed, expert });
         } else {
           setError(e.message);
           setPhase('error');
-          if (got.length > 3) saveGuide({ id: gid, request, answers, blocks: got, at: Date.now(), detailed });
+          if (got.length > 3) saveGuide({ id: gid, request, answers, blocks: got, at: Date.now(), detailed, expert });
         }
       },
       ctrl.signal,
       detailed,
       urgent,
+      expert,
     ).catch((err) => {
       if (ctrl.signal.aborted) return;
       setError((err as Error).message);
       setPhase('error');
     });
     return () => ctrl.abort();
-  }, [request, answers, saved, run, detailed, urgent, gid]);
+  }, [request, answers, saved, run, detailed, urgent, expert, gid]);
 
   useEffect(() => {
     if (phase !== 'loading') return;
@@ -125,7 +129,7 @@ export function GuideScreen({
       });
     return () => ctrl.abort();
   }, [phase, detailed, request, answers]);
-  const snapshot = (): SavedGuide => ({ id: gid, request, answers, blocks, at: Date.now(), detailed });
+  const snapshot = (): SavedGuide => ({ id: gid, request, answers, blocks, at: Date.now(), detailed, expert });
   // Tapped before the questions arrived: open them the moment they do.
   useEffect(() => {
     if (wantMore && more && typeof more === 'object') onDeeper(more, snapshot());

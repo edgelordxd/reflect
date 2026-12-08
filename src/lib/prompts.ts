@@ -22,8 +22,12 @@ Rules:
   - "none": no physical danger (baking a pie, a mortgage, a language, a hobby). Ask the usual questions, nothing about safety.
   - When unsure between two classes, pick the more careful one.
 - "safety": for "urgent" and "depends", what to do first if it is happening right now, in one or two sentences, with the emergency number (112; in Ukraine 103 for an ambulance, 101 for fire or gas). For "none", null.
-- Requests that are harmful or not about learning: ask no questions and set topic to the request.
-- "unclear": if the request cannot be understood (random letters like "Bb" or "asdf", gibberish, a lone word with no clear topic), set unclear to true, ask no questions, and give up to 3 "suggestions": short guesses of what they may want to learn (from similar-looking words, typos or keyboard slips), in their language. Otherwise unclear is false and suggestions is [].`;
+- "intent" (the app decides what happens next from it):
+  - "learn": something they want to learn or do. Ask the usual questions.
+  - "expert": still something to learn, but the right answer for them depends on a professional: a doctor (symptoms, medicines, a diagnosis), a lawyer (a contract, a court case, a visa), a financial adviser (a mortgage, taxes, investing large sums). Ask the usual questions; the app adds a note that the guide does not replace the professional.
+  - "unclear": the request cannot be understood (random letters like "Bb" or "asdf", gibberish, a lone word with no clear topic). Ask no questions (count 0); give up to 3 "suggestions": short guesses of what they may want to learn (from similar-looking words, typos or keyboard slips).
+  - "refuse": not about learning (do my homework, write my essay, chat) or harmful (hurting someone, breaking into accounts, weapons, drugs). Ask no questions (count 0); give up to 3 "suggestions": related things they could learn instead, written as requests (e.g. "write my essay" -> "How to structure an essay"); [] if nothing related is safe.
+  - Otherwise "suggestions" is [].`;
 
 export function questionsPrompt(request: string, profile: Profile = {}) {
   return `Request: ${JSON.stringify(request)}${profilePrompt(profile)}`;
@@ -88,12 +92,17 @@ GENDER: ${NEUTRAL}`;
 const URGENT = `
 EMERGENCY: this is happening to them right now, and the page has already shown the very first actions. Write a short emergency guide instead of the usual one: 1-2 minutes of reading, 2-3 sections, 5-9 blocks. Do not write a safety callout block. Start with numbered steps of what to do now, then a short checklist "Call for help now if:" with the warning signs and the emergency number for their country (112; in Ukraine 103 ambulance, 101 fire or gas), then what to do after. No theory, no history, no options they cannot use right now.`;
 
+/* Health, law, big money (intent "expert"): the page shows a fixed "not a replacement" note above the guide. */
+const EXPERT = `
+SPECIALIST TOPIC: the right answer for them depends on a doctor, lawyer or financial adviser. The page already shows a note that the guide does not replace one, so do not write your own disclaimer. The LAST section must be "What to ask" a specialist (name which one, e.g. a GP, a family lawyer, a mortgage broker): a checklist of 4-7 concrete questions to ask them about their situation, plus what documents or numbers to bring.`;
+
 export function guidePrompt(
   request: string,
   answers: Answer[],
   detailed = false,
   profile: Profile = {},
   urgent = false,
+  expert = false,
 ) {
   const lines = answers.filter((a) => a.answer.trim()).map((a) => `- ${a.question} → ${a.answer}`);
   return `Request: ${JSON.stringify(request)}
@@ -101,5 +110,5 @@ ${lines.length ? `Their answers:\n${lines.join('\n')}` : 'They skipped the quest
     detailed
       ? '\nThis is the detailed version they asked for after reading a first guide and answering follow-up questions: go deeper, with more exact steps, numbers and edge cases, about one and a half times longer.'
       : ''
-  }${urgent ? URGENT : ''}${profilePrompt(profile)}`;
+  }${urgent ? URGENT : ''}${expert ? EXPERT : ''}${profilePrompt(profile)}`;
 }

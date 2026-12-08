@@ -37,6 +37,7 @@ export async function POST(req: Request) {
           body?.detailed === true,
           cleanProfile(body?.profile),
           body?.urgent === true,
+          body?.expert === true,
         ),
         abortSignal: req.signal,
         timeout: { firstChunkMs: 30_000, chunkMs: 20_000, totalMs: 170_000 },

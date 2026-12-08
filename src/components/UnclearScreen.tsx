@@ -4,16 +4,20 @@ import { Composer } from './Composer';
 import { Icon } from './Icon';
 import { useT } from '@/lib/i18n';
 
-/** The model could not understand the request (e.g. "Bb"): offer its guesses and a way to write it again. */
+/** The model could not understand the request (e.g. "Bb"), or it is not about learning: offer its suggestions and a
+    way to write it again. Same screen, different words (design system: UnclearScreen). */
 export function UnclearScreen({
   request,
   suggestions,
+  refused = false,
   busy,
   onAsk,
   onBack,
 }: {
   request: string;
   suggestions: string[];
+  /** Not about learning or harmful (src/lib/route.ts): a polite "can't help" with things to learn instead. */
+  refused?: boolean;
   busy: boolean;
   onAsk: (request: string) => void;
   onBack: () => void;
@@ -34,9 +38,11 @@ export function UnclearScreen({
       <section className="ask-hero q-main" aria-live="polite">
         <div className="q-body m-swap">
           <h2 id="unclear-title" className="rb">
-            {s.unclearTitle}
+            {refused ? s.refuseTitle : s.unclearTitle}
           </h2>
-          <p className="cap rb">{s.unclearText(request, suggestions.length > 0)}</p>
+          <p className="cap rb">
+            {refused ? s.refuseText(suggestions.length > 0) : s.unclearText(request, suggestions.length > 0)}
+          </p>
           {suggestions.length > 0 && (
             <div className="opts">
               {suggestions.map((s, k) => (

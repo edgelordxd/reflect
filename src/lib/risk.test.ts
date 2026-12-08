@@ -6,7 +6,6 @@ import type { Questions } from './schema';
 const s = DICT.en;
 const q = (id: string) => ({ id, text: id, why: 'why', options: ['a', 'b'] });
 const base = (over: Partial<Questions>): Questions => ({
-  unclear: false,
   suggestions: [],
   topic: 'x',
   safety: 'Press on the cut, call 112.',

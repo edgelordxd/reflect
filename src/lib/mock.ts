@@ -6,7 +6,6 @@ import type { Block, Questions } from './schema';
 /** Follow-up round in mock mode: two questions. */
 export function mockFollowUps(): Questions {
   return {
-    unclear: false,
     suggestions: [],
     topic: 'Go deeper',
     safety: null,
@@ -66,8 +65,18 @@ export function mockQuestions(request: string): Questions {
   const t = request.trim();
   if (t.length < 4 || !/[aeiouyаеёиоуыэюяії]/i.test(t))
     return {
-      unclear: true,
+      intent: 'unclear',
       suggestions: ['Change a flat tyre', 'Understand a mortgage', 'Bake my first sourdough'],
+      topic: t,
+      risk: 'none',
+      safety: null,
+      questions: [],
+    };
+  // Mock stand-in for the model's "refuse": not about learning, or harmful.
+  if (/essay|homework|hack|эссе|есе|домашк|взлом|злам/i.test(request))
+    return {
+      intent: 'refuse',
+      suggestions: ['How to structure an essay', 'How to write a strong introduction'],
       topic: t,
       risk: 'none',
       safety: null,
@@ -76,7 +85,7 @@ export function mockQuestions(request: string): Questions {
   // Mock stand-ins for the model's risk class: a cut or burn is urgent, a mortgage is safe, a tyre depends.
   if (/\bcut\b|burn|bleed|порізав|порезал|поріз|порез|опік|ожог/i.test(request))
     return {
-      unclear: false,
+      intent: 'learn',
       suggestions: [],
       topic: 'Treat a cut',
       risk: 'urgent',
@@ -86,7 +95,7 @@ export function mockQuestions(request: string): Questions {
     };
   if (/mortgage|ипотек|іпотек|loan/i.test(request))
     return {
-      unclear: false,
+      intent: 'expert',
       suggestions: [],
       topic: 'Understand a mortgage',
       risk: 'none',
@@ -94,7 +103,7 @@ export function mockQuestions(request: string): Questions {
       questions: MORTGAGE_QS,
     };
   return {
-    unclear: false,
+    intent: 'learn',
     suggestions: [],
     topic: 'Replace a tyre',
     risk: 'depends',
