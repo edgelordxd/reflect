@@ -285,6 +285,33 @@ html[data-tint='magenta'] {
     animation-duration: 2.4s;
   }
 }
+/* Dictation: the same round button; while listening a soft ring breathes around it (still in reduced motion). */
+.ask-send.mic.on {
+  animation: mic-ring 1.6s var(--ease-out) infinite;
+}
+@keyframes mic-ring {
+  0% {
+    box-shadow:
+      var(--glass-hi),
+      var(--glass-shadow),
+      0 0 0 0 color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  100% {
+    box-shadow:
+      var(--glass-hi),
+      var(--glass-shadow),
+      0 0 0 14px color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ask-send.mic.on {
+    animation: none;
+    box-shadow:
+      var(--glass-hi),
+      var(--glass-shadow),
+      0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+}
 .ask-send:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;

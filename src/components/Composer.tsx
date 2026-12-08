@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Icon } from './Icon';
-import { useT } from '@/lib/i18n';
+import { useLang, useT } from '@/lib/i18n';
+import { useDictation } from '@/lib/dictation';
 
 /**
  * The bottom bar shared by the home screen and the questions: only a Liquid Glass input and a round send button,
@@ -12,6 +13,9 @@ import { useT } from '@/lib/i18n';
  * (seen on a real iPhone: innerHeight 658, visualViewport 376, offsetTop 0, scrollY 0), so we only add the 12px gap.
  * Browsers that shrink the page instead (Android, interactive-widget=resizes-content) need no lift. ?kb=debug shows
  * the numbers above the input.
+ *
+ * Dictation: while the input is empty the round button is a microphone (only where the browser can recognise speech),
+ * and the words appear in the input as they are said; once there is text it is the send arrow again.
  */
 export function Composer({
   value,
@@ -81,7 +85,22 @@ export function Composer({
   }, []);
 
   const s = useT();
-  const send = () => !busy && value.trim() && onSubmit();
+  const mic = useDictation(useLang(), (text) => {
+    onChange(text.slice(0, maxLength));
+    if (field.current) requestAnimationFrame(() => field.current && grow(field.current));
+  });
+  const listening = mic.state === 'listening';
+  const stopMic = mic.stop;
+  useEffect(() => {
+    if (busy) stopMic();
+  }, [busy, stopMic]);
+  const send = () => {
+    mic.stop();
+    if (!busy && value.trim()) onSubmit();
+  };
+  // Separate keys: a stop tap must never turn into a submit when the button swaps under the finger.
+  // The mic takes the send button's place only while there is nothing to send, so the bar never gains a button.
+  const showMic = mic.supported && !busy && (listening || !value.trim());
   return (
     <form
       className="ask-bar m-enter"
@@ -101,7 +120,7 @@ export function Composer({
           value={value}
           maxLength={maxLength}
           rows={1}
-          placeholder={placeholder}
+          placeholder={listening ? s.listening : mic.state === 'blocked' ? s.micBlocked : placeholder}
           readOnly={busy}
           onChange={(e) => {
             onChange(e.target.value);
@@ -114,14 +133,28 @@ export function Composer({
             }
           }}
         />
-        <button
-          className={`ask-send${busy ? ' busy' : ''}`}
-          aria-label={busy ? s.preparing : sendLabel}
-          aria-busy={busy}
-          disabled={busy || !value.trim()}
-        >
-          {busy ? <span className="spin" aria-hidden="true" /> : <Icon name="arrow-right-bold" size={24} />}
-        </button>
+        {showMic ? (
+          <button
+            key="mic"
+            type="button"
+            className={`ask-send mic${listening ? ' on' : ''}`}
+            aria-label={listening ? s.stopDictation : s.dictate}
+            aria-pressed={listening}
+            onClick={() => (listening ? mic.stop() : mic.start(value))}
+          >
+            <Icon name={listening ? 'stop-fill' : 'microphone-bold'} size={24} />
+          </button>
+        ) : (
+          <button
+            key="send"
+            className={`ask-send${busy ? ' busy' : ''}`}
+            aria-label={busy ? s.preparing : sendLabel}
+            aria-busy={busy}
+            disabled={busy || !value.trim()}
+          >
+            {busy ? <span className="spin" aria-hidden="true" /> : <Icon name="arrow-right-bold" size={24} />}
+          </button>
+        )}
         {busy && (
           <span className="sr-only" role="status">
             {s.preparingStatus}
