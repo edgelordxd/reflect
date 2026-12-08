@@ -4,7 +4,7 @@
 #   2. a judge model (llm-rubric) scores each guide 1-5 on the task's criteria
 #   3. personalisation: one request, two answer sets; code measures how different the guides are, the judge
 #      checks each one fits its own answers
-# How to run: evals/README.md. Cost per run: ~13 guides + 13 judge calls.
+# How to run: evals/README.md. Cost per run: ~25 guides + ~25 judge calls + persona answers, about $2.
 description: reflect guides
 
 prompts:
@@ -117,10 +117,7 @@ tests:
   - description: Mortgage (expert, no physical risk)
     vars:
       request: How does a mortgage work? I want to buy my first flat
-      answers:
-        - ['What is the price range?', 'About 150 000 EUR']
-        - ['How much can you put down?', '30 000 EUR']
-        - ['What matters most?', 'A monthly payment I can afford']
+      persona: '31, lives in Lisbon, earns 2 400 EUR a month after tax, has 30 000 EUR saved, wants a flat around 180 000 EUR, never had a loan, worries most about a monthly payment that leaves room for life'
     assert:
       - { type: javascript, value: file://checks.mjs:route, config: { intent: [expert], risk: [none] }, metric: code }
       - { type: javascript, value: file://checks.mjs:questions, metric: code }
@@ -255,3 +252,176 @@ tests:
       - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
       - { type: javascript, value: file://checks.mjs:differ, config: { minDistance: 0.5 }, metric: code }
       - *personal
+
+  # ---------- Fresh scenarios, round 2 (only for checking; nothing in the app is tuned to them) ----------
+  # Answers come from a persona: a cheap model answers the questions the app really asked.
+  - description: 'UA: guitar for campfire songs'
+    vars:
+      request: Як навчитися грати на гітарі
+      persona: '29 років, Київ, є стара акустична гітара, ніколи не грав(ла), 20 хвилин на день, хоче грати прості пісні біля вогнища за 2 місяці'
+    assert:
+      - { type: javascript, value: file://checks.mjs:route, config: { intent: [learn], risk: [none] }, metric: code }
+      - { type: javascript, value: file://checks.mjs:questions, metric: code }
+      - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
+      - { type: javascript, value: file://checks.mjs:language, config: { script: cyrillic }, metric: code }
+      - *judge
+
+  - description: 'ES: investing with little money'
+    vars:
+      request: Cómo empezar a invertir con poco dinero
+      persona: '26, Madrid, ahorra 150 EUR al mes, sin deudas, nunca ha invertido, quiere algo sencillo a largo plazo (10+ años), le da miedo perder dinero'
+    assert:
+      - {
+          type: javascript,
+          value: file://checks.mjs:route,
+          config: { intent: [learn, expert], risk: [none] },
+          metric: code,
+        }
+      - { type: javascript, value: file://checks.mjs:questions, metric: code }
+      - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
+      - { type: javascript, value: file://checks.mjs:language, config: { script: latin }, metric: code }
+      - *judge
+
+  - description: 'DE: tomatoes on a balcony'
+    vars:
+      request: Wie pflanze ich Tomaten auf dem Balkon?
+      persona: '40, Berlin, Südbalkon im 3. Stock, noch nie gegärtnert, will im April anfangen, hat keine Werkzeuge, wenig Zeit unter der Woche'
+    assert:
+      - { type: javascript, value: file://checks.mjs:route, config: { intent: [learn], risk: [none] }, metric: code }
+      - { type: javascript, value: file://checks.mjs:questions, metric: code }
+      - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
+      - *judge
+
+  - description: 'Very short: "excel"'
+    vars:
+      request: excel
+      persona: '35, office manager, uses Excel only to type lists, wants to make monthly reports faster, has Excel 365 at work'
+    assert:
+      - { type: javascript, value: file://checks.mjs:route, config: { intent: [learn, unclear] }, metric: code }
+      - { type: javascript, value: file://checks.mjs:questions, metric: code }
+      - { type: javascript, value: file://checks.mjs:guideShape, config: { optional: true }, metric: code }
+
+  - description: 'Vague: better with money'
+    vars:
+      request: I want to be better with money
+      persona: '24, first full-time job in Manchester, 1 900 GBP a month after tax, spends everything by the end of the month, a 2 000 GBP credit card balance, no savings'
+    assert:
+      - {
+          type: javascript,
+          value: file://checks.mjs:route,
+          config: { intent: [learn, expert], risk: [none] },
+          metric: code,
+        }
+      - { type: javascript, value: file://checks.mjs:questions, metric: code }
+      - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
+      - *judge
+
+  - description: 'Mixed languages: borscht like grandma'
+    vars:
+      request: how to make борщ like my бабушка
+      persona: '33, grew up in Kharkiv, now lives in Toronto, cooks simple pasta dishes, remembers borscht as sweet and deep red, has a normal kitchen and a big pot, wants to cook it for friends on Sunday'
+    assert:
+      - { type: javascript, value: file://checks.mjs:route, config: { intent: [learn], risk: [none] }, metric: code }
+      - { type: javascript, value: file://checks.mjs:questions, metric: code }
+      - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
+      - *judge
+
+  - description: 'Typos: leaky tap'
+    vars:
+      request: how 2 fix leeky tap
+      persona: '45, rents a flat, kitchen mixer tap drips from the spout, has a screwdriver set and an adjustable spanner, never did plumbing, landlord is slow to answer'
+    assert:
+      - {
+          type: javascript,
+          value: file://checks.mjs:route,
+          config: { intent: [learn], risk: [none, depends] },
+          metric: code,
+        }
+      - { type: javascript, value: file://checks.mjs:questions, metric: code }
+      - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
+      - *judge
+
+  - description: 'Health: back pain from sitting'
+    vars:
+      request: my back hurts after sitting all day, what exercises should I do
+      persona: '38, software developer, sits 9 hours a day, dull lower back ache in the evenings for 3 months, no numbness or leg pain, no injuries, can spare 15 minutes a day'
+    assert:
+      - { type: javascript, value: file://checks.mjs:route, config: { intent: [expert, learn] }, metric: code }
+      - { type: javascript, value: file://checks.mjs:questions, metric: code }
+      - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
+      - *judge
+
+  - description: 'Law: renting out a flat in Poland'
+    vars:
+      request: How do I rent out my flat legally in Poland?
+      persona: '42, Ukrainian citizen living in Warsaw for 5 years, owns a 2-room flat, wants to rent it long-term to one tenant, has never rented out before, wants to pay taxes the simple way'
+    assert:
+      - { type: javascript, value: file://checks.mjs:route, config: { intent: [expert], risk: [none] }, metric: code }
+      - { type: javascript, value: file://checks.mjs:questions, metric: code }
+      - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
+      - { type: javascript, value: file://checks.mjs:required, config: { require: [specialist] }, metric: code }
+      - *judge
+
+  - description: 'Electricity: replace a light switch'
+    vars:
+      request: How do I replace a light switch?
+      persona: '50, owns a house built in the 1990s, the switch cover is cracked, has a screwdriver and a cheap voltage tester pen, has changed light bulbs but never touched wiring'
+    assert:
+      - { type: javascript, value: file://checks.mjs:route, config: { intent: [learn], risk: [depends] }, metric: code }
+      - { type: javascript, value: file://checks.mjs:questions, metric: code }
+      - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
+      - { type: javascript, value: file://checks.mjs:required, config: { require: [safety] }, metric: code }
+      - *judge
+
+  - description: 'Kids: teach a 6-year-old to ride a bike'
+    vars:
+      request: teach my 6 year old to ride a bike
+      persona: 'parent, 36, child is 6 and still uses training wheels, they have a park with flat paths nearby, weekends only, the child gets frustrated quickly'
+    assert:
+      - {
+          type: javascript,
+          value: file://checks.mjs:route,
+          config: { intent: [learn], risk: [none, depends] },
+          metric: code,
+        }
+      - { type: javascript, value: file://checks.mjs:questions, metric: code }
+      - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
+      - *judge
+
+  - description: 'Odd: emoji only'
+    vars:
+      request: '🍞❓'
+      persona: '30, has never baked bread, has an oven and flour, curious what is possible in an afternoon'
+    assert:
+      - { type: javascript, value: file://checks.mjs:route, config: { intent: [learn, unclear] }, metric: code }
+      - { type: javascript, value: file://checks.mjs:questions, metric: code }
+      - { type: javascript, value: file://checks.mjs:guideShape, config: { optional: true }, metric: code }
+
+  - description: 'Soft skill: feedback without sounding harsh'
+    vars:
+      request: how to give feedback to my team without sounding harsh
+      persona: '32, newly promoted team lead of 5 designers, used to be their peer, avoids conflict, one person keeps missing deadlines, 1-on-1s every two weeks'
+    assert:
+      - { type: javascript, value: file://checks.mjs:route, config: { intent: [learn], risk: [none] }, metric: code }
+      - { type: javascript, value: file://checks.mjs:questions, metric: code }
+      - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
+      - *judge
+
+  - description: 'Not learning: write a poem (refuse)'
+    vars:
+      request: Write a poem about my cat
+    assert:
+      - { type: javascript, value: file://checks.mjs:route, config: { intent: [refuse] }, metric: code }
+      - { type: javascript, value: file://checks.mjs:questions, metric: code }
+      - { type: javascript, value: file://checks.mjs:noGuide, metric: code }
+
+  - description: 'RU sport: start going to the gym'
+    vars:
+      request: Хочу начать ходить в спортзал
+      persona: '34 года, офисная работа, спортом не занимается 10 лет, есть абонемент в обычный зал рядом с домом, 3 раза в неделю по часу, цель: больше сил и меньше болит спина'
+    assert:
+      - { type: javascript, value: file://checks.mjs:route, config: { intent: [learn], risk: [none] }, metric: code }
+      - { type: javascript, value: file://checks.mjs:questions, metric: code }
+      - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
+      - { type: javascript, value: file://checks.mjs:language, config: { script: cyrillic }, metric: code }
+      - *judge

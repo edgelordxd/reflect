@@ -4,8 +4,9 @@
  * They read the raw data the provider puts in metadata (evals/provider.mjs).
  */
 
-/** Kinds of visual the task counts (diagrams, illustrations, charts, tables, steps). Checklists and callouts don't. */
-const VISUALS = ['diagram', 'photo', 'chart', 'table', 'steps', 'loan'];
+/** Kinds of visual that count toward "two kinds", as the guide prompt counts them: photos may not be found, so they
+    don't count, nor do checklists and callouts. */
+const VISUALS = ['diagram', 'chart', 'table', 'steps', 'loan'];
 
 const ok = (pass, reason) => ({ pass, score: pass ? 1 : 0, reason });
 const meta = (ctx) => ctx.metadata ?? ctx.providerResponse?.metadata;
@@ -77,8 +78,11 @@ export function noGuide(_out, ctx) {
  * config { visuals = 2, minWords = 250, maxWords = 2600, minSections = 2 }
  */
 export function guideShape(_out, ctx) {
-  const { visuals = 2, minWords = 250, maxWords = 2600, minSections = 2 } = ctx.config ?? {};
+  const { visuals = 2, minWords = 250, maxWords = 2600, minSections = 2, optional = false } = ctx.config ?? {};
   const list = guides(ctx);
+  // optional: a vague request may fairly be routed to "what did you mean?" instead of a guide
+  if (!list.length && optional && meta(ctx)?.route?.kind !== 'questions')
+    return ok(true, 'no guide (not routed to one)');
   if (!list.length) return ok(false, 'no guide written');
   const problems = [];
   for (const g of list) {
@@ -91,7 +95,9 @@ export function guideShape(_out, ctx) {
     const n = words(g).length;
     if (n < minWords || n > maxWords) p(`${n} words, want ${minWords}-${maxWords}`);
     const kinds = [...new Set(g.blocks.map((b) => b.type).filter((t) => VISUALS.includes(t)))];
-    if (kinds.length < visuals) p(`visual kinds [${kinds}], want ${visuals}+`);
+    // The simpler version is asked for one visual (prompts.ts SIMPLER), the emergency one for steps only.
+    const want = g.mode?.simpler ? Math.min(visuals, 1) : visuals;
+    if (kinds.length < want) p(`visual kinds [${kinds}], want ${want}+`);
   }
   const summary = list.map((g) => {
     const kinds = [...new Set(g.blocks.map((b) => b.type).filter((t) => VISUALS.includes(t)))];

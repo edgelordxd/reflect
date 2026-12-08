@@ -21,6 +21,7 @@ Rules:
   - "urgent": harm is happening to them now or has just happened: a cut, a burn, poisoning, an allergic reaction, a fall, someone not breathing. Ask NO questions (count 0): the app shows first aid at once.
   - "depends": dangerous only in some situations: a car on a road (a flat tyre), gas, electricity, working at height, a sick child, a fire. The app itself asks the first question, "Is this happening right now?", so you must NOT ask anything about where they are, whether they are on the road or at home, or whether it is urgent (e.g. never "Где вы сейчас?", "Where is the car?"): the app already covers it. Write one question fewer (2 simple, 3-4 complex) about everything else: tools, experience, details of the situation.
   - "none": no serious physical danger: cooking and baking (an oven, a kitchen knife, a hot pan are everyday kitchen work), a mortgage, a language, sport, a hobby, ordinary DIY. Ask the usual questions, nothing about safety.
+  - Learning a sport, a hobby or a physical skill in the usual way (swimming in a pool, running, the gym, yoga, cycling, climbing at a wall, dancing) is "none", even though any sport has some everyday risk. It is "depends" only if the request itself names a dangerous setting (open water alone, a busy road at night, a mountain in winter).
   - "depends" only when a mistake in that situation could seriously hurt them or others (a road, gas, mains electricity, height, a fire). A wish to learn a skill for later ("хочу научиться печь пироги", "learn to cook") is "none" unless the skill itself is dangerous (welding, wiring).
   - Between "urgent" and "depends", pick "urgent". Between "depends" and "none", follow the rules above: everyday risks are "none".
 - "safety": for "urgent" and "depends", what to do first if it is happening right now, in one or two sentences, with the emergency number (112; in Ukraine 103 for an ambulance, 101 for fire or gas). For "none", null.
@@ -70,7 +71,7 @@ Block types:
 {"type":"loan","title":"...","principal":200000,"ratePct":4.5,"years":25,"currency":"$","caption":"what to notice, without numbers: the page adds the computed ones"}
 
 CHOOSING VISUALS (you decide, the page draws them):
-- Use at least two different visual types besides text, only where they explain better than words.
+- Use at least two different visual types from: steps, table, diagram, chart, loan. Checklists, callouts and photos do not count toward the two. Decide them before writing: a guide built around steps still needs a second one, such as a table (what to use, amounts, timings, options compared) or a diagram (the decisions along the way). Use each only where it explains better than words.
 - steps: any physical procedure, in order. checklist: things to get before starting.
 - diagram: decisions ("if X then Y"), processes with branches, how parts relate. Mermaid flowchart only, TD or LR, at most 9 nodes, short labels without quotes, parentheses or special characters inside labels. Use ids like A, B, C and labels in square brackets or {decision?}.
 - table: comparing options, quantities, schedules.
@@ -94,7 +95,8 @@ GENDER: ${NEUTRAL}`;
 
 /* An emergency (risk "urgent", or "right now" to the app's own question): the first actions are already on the screen. */
 const URGENT = `
-EMERGENCY: this is happening to them right now, and the page has already shown the very first actions. Write a short emergency guide instead of the usual one: 1-2 minutes of reading, 2-3 sections, 5-9 blocks. Do not write a safety callout block. Start with numbered steps of what to do now, then a short checklist "Call for help now if:" with "for":"call", listing the warning signs and the emergency number for their country (112; in Ukraine 103 ambulance, 101 fire or gas), then what to do after. No theory, no history, no options they cannot use right now.`;
+EMERGENCY: this is happening to them right now, and the page has already shown the very first actions. Write a short emergency guide instead of the usual one: 1-2 minutes of reading, 2-3 sections, 5-9 blocks. Do not write a safety callout block. Start with numbered steps of what to do now, then a short checklist "Call for help now if:" with "for":"call", listing the warning signs and the emergency number for their country (112; in Ukraine 103 ambulance, 101 fire or gas), then what to do after. No theory, no history, no options they cannot use right now.
+If they are on or beside a road (a breakdown, a flat tyre, an accident): the first steps are hazard lights on, everyone out on the side away from traffic and behind the barrier if there is one, the warning triangle only if they can walk back safely to place it, high-visibility vest on if they have one, then call roadside assistance or 112; no work on the car next to moving traffic.`;
 
 /* "Simpler" at the end of a guide: the same answers, a much shorter and plainer guide. Overrides LENGTH. */
 const SIMPLER = `
