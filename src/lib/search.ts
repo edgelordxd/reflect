@@ -20,25 +20,34 @@ export function searchQuery(request: string, answers: Answer[], profile: Profile
   return [request, ...said, profile.place, String(year)].filter(Boolean).join('; ').slice(0, MAX_QUERY);
 }
 
-/** Pages that open (or turn away only scripts), checked in parallel: a dead link under a guide undermines it. */
+/** Whether a source stays after its check. Only a page that answered "gone" or an error is dropped; a timeout or a
+ *  network failure keeps it (official sites such as diia.gov.ua sometimes refuse a server abroad, yet open for a
+ *  person), and so do 401/403/429, where the site turns away scripts but not browsers. */
+export const keepsSource = (status: number | 'no answer') =>
+  status === 'no answer' || status < 400 || BOT_BLOCK_STATUSES.includes(status);
+
+/** Checks the pages in parallel: a dead link under a guide undermines it. */
 async function reachable(sources: Source[], signal: AbortSignal) {
-  const checks = await Promise.all(
-    sources.map(async (source) => {
+  const statuses = await Promise.all(
+    sources.map(async (source): Promise<number | 'no answer'> => {
       try {
         const page = await fetch(source.url, {
-          method: 'GET',
           redirect: 'follow',
           signal: AbortSignal.any([signal, AbortSignal.timeout(SOURCE_CHECK_MS)]),
         });
         void page.body?.cancel(); // only the status matters
-        return page.ok || BOT_BLOCK_STATUSES.includes(page.status);
+        return page.status;
       } catch (error) {
-        console.warn('[search] source does not open', source.domain, String(error).slice(0, LOG_PREVIEW));
-        return false;
+        console.warn('[search] no answer, kept', source.url, String(error).slice(0, LOG_PREVIEW));
+        return 'no answer';
       }
     }),
   );
-  return sources.filter((_, index) => checks[index]);
+  return sources.filter((source, index) => {
+    const status = statuses[index] ?? 'no answer';
+    if (!keepsSource(status)) console.warn('[search] dropped', source.url, status);
+    return keepsSource(status);
+  });
 }
 
 /** Pages the search really returned (never links the model writes) and the facts it read on them; empty on failure. */

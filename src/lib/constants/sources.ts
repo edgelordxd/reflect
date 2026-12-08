@@ -17,7 +17,7 @@ export const MOCK_SOURCES = [
  *  the NHS. Matched against the hostname without www. */
 export const OFFICIAL_SITE = /(^|\.)(gov|gob|gouv|govt|gv)(\.|$)|(^|\.)europa\.eu$|(^|\.)nhs\.uk$/;
 
-/** A source page must answer within this time to be shown: a dead link under a guide undermines it. */
+/** How long a source page gets to answer its check; no answer in time keeps it (see keepsSource in search.ts). */
 export const SOURCE_CHECK_MS = 3000;
 
 /** Answers that mean "the page is there, but this site turns away scripts": a person in a browser gets it. */
