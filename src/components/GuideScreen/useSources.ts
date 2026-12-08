@@ -4,10 +4,11 @@ import { fetchSources } from '@/lib/client';
 import { needsSources } from '@/lib/sources';
 import { loadGuides, saveGuide } from '@/lib/store';
 import type { Block } from '@/lib/schema';
-import type { SavedGuide, Source } from '@/types/guide';
+import type { Answer, SavedGuide, Source } from '@/types/guide';
 
 type Args = {
   request: string;
+  answers: Answer[];
   guideId: string;
   blocks: Block[];
   /** The guide is finished and saved: only then is it searched, once. */
@@ -18,7 +19,7 @@ type Args = {
 };
 
 /** Sources for laws, money and health: searched once after the guide is done, then kept with the saved guide. */
-export function useSources({ request, guideId, blocks, done, expert, urgent, saved }: Args) {
+export function useSources({ request, answers, guideId, blocks, done, expert, urgent, saved }: Args) {
   const [sources, setSources] = useState<Source[]>(saved?.sources ?? []);
   const wanted = done && !urgent && !saved?.sources && needsSources(blocks, expert);
 
@@ -27,7 +28,7 @@ export function useSources({ request, guideId, blocks, done, expert, urgent, sav
     const controller = new AbortController();
     const title = blocks.find((block) => block.type === 'meta')?.title ?? '';
 
-    void fetchSources(request, title, controller.signal).then((found) => {
+    void fetchSources(request, title, answers, controller.signal).then((found) => {
       if (controller.signal.aborted) return;
       setSources(found);
 

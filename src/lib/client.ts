@@ -130,12 +130,18 @@ export async function streamGuide(
 const photos = new Map<string, Promise<Photo | null>>();
 
 /** Real pages behind a guide's facts, from a web search on the server; [] when there are none or it fails. */
-export async function fetchSources(request: string, title: string, signal?: AbortSignal): Promise<Source[]> {
+export async function fetchSources(
+  request: string,
+  title: string,
+  answers: Answer[],
+  signal?: AbortSignal,
+): Promise<Source[]> {
   try {
     const response = await fetch('/api/sources', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ request, title }),
+      // Answers and profile carry the country, so the search finds that country's official pages.
+      body: JSON.stringify({ request, title, answers, profile: loadProfile() }),
       signal,
     });
     if (!response.ok) return [];

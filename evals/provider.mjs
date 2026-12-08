@@ -181,7 +181,7 @@ export default class ReflectProvider {
         const res = await fetch(BASE + '/api/sources', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ request: v.request, title }),
+          body: JSON.stringify({ request: v.request, title, answers: main.answers, profile: v.profile }),
           signal: AbortSignal.timeout(40_000),
         });
         meta.sources = res.ok ? ((await res.json()).sources ?? []) : [];

@@ -28,6 +28,6 @@ describe('guidePrompt roadmap', () => {
     expect(prompt).toContain('stage 2 only');
     expect(prompt).toContain('3. Sew');
     expect(prompt).toContain('moving on to stage 3');
-    expect(prompt).toContain('Stage mastered when');
+    expect(prompt).toContain('the stage is mastered when');
   });
 });

@@ -1,7 +1,8 @@
 import { generateText } from 'ai';
 import { isMock, sourcesModel } from '@/lib/model';
 import { SOURCES_MAX_TOKENS } from '@/lib/constants/model';
-import { limited } from '@/lib/limit';
+import { limited, readAnswers } from '@/lib/limit';
+import { cleanProfile, profilePrompt } from '@/lib/profile';
 import { LOG_PREVIEW, MAX_REQUEST } from '@/lib/constants';
 import { cleanSources } from '@/lib/sources';
 import { SOURCES_PROMPT } from '@/lib/prompts';
@@ -17,6 +18,11 @@ export async function POST(httpRequest: Request) {
   if (!request) return Response.json({ sources: [] }, { status: 400 });
   if (limited(httpRequest, SOURCES_PER_HOUR)) return Response.json({ sources: [] }, { status: 429 });
 
+  const answers = readAnswers(body?.answers)
+    .filter((item) => item.answer.trim())
+    .map((item) => `- ${item.question} → ${item.answer}`);
+  const context = `${answers.length ? `\nTheir answers:\n${answers.join('\n')}` : ''}${profilePrompt(cleanProfile(body?.profile))}`;
+
   if (isMock()) return Response.json({ sources: cleanSources(MOCK_SOURCES) });
 
   const model = sourcesModel();
@@ -27,7 +33,7 @@ export async function POST(httpRequest: Request) {
     const result = await generateText({
       model,
       system: SOURCES_PROMPT,
-      prompt: `Request: ${JSON.stringify(request)}${title ? `\nGuide: ${JSON.stringify(title)}` : ''}`,
+      prompt: `Request: ${JSON.stringify(request)}${title ? `\nGuide: ${JSON.stringify(title)}` : ''}${context}`,
       abortSignal: AbortSignal.any([httpRequest.signal, AbortSignal.timeout(SOURCES_TIMEOUT_MS)]),
       maxRetries: 0,
       maxOutputTokens: SOURCES_MAX_TOKENS,

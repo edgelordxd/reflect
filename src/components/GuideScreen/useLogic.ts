@@ -27,6 +27,7 @@ export function useLogic(props: GuideScreenProps) {
   const profileOffer = useProfileOffer();
   const sources = useSources({
     request,
+    answers,
     guideId: guide.guideId,
     blocks: guide.blocks,
     done,
