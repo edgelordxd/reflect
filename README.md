@@ -20,7 +20,7 @@ npm run check      # lint, format, typecheck, tests, build (what CI runs)
 
 ## Evals
 
-`npm run eval` runs 14 real scenarios (tyre at home and on the motorway, a cut finger, a mortgage, sourdough, refused and unclear requests, a Russian request, "Simpler", and three personalisation pairs) through the running app and checks them with [promptfoo](https://www.promptfoo.dev) in three layers: exact code checks, a judge model scoring each guide 1–5 on the task's criteria, and pairs of answer sets that must give clearly different guides. How to run it and what each scenario proves: [evals/README.md](evals/README.md).
+`npm run eval` runs 29 real scenarios (tyre at home and on the motorway, a cut finger, a mortgage, sourdough, refused and unclear requests, "Simpler", three personalisation pairs, and 15 fresh ones in five languages, from very short and vague requests to law and electricity) through the running app and checks them with [promptfoo](https://www.promptfoo.dev) in three layers: exact code checks, a judge model scoring each guide 1–5 on the task's criteria, and pairs of answer sets that must give clearly different guides. How to run it and what each scenario proves: [evals/README.md](evals/README.md).
 
 ## How it works
 

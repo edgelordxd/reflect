@@ -23,8 +23,10 @@ if (!existsSync(envFile) && !process.env.OPENROUTER_API_KEY)
   console.warn('No .env.local and no OPENROUTER_API_KEY: the judge (llm-rubric) checks will fail.');
 
 const args = ['-y', PROMPTFOO, 'eval', '-c', 'promptfooconfig.yaml', '--no-cache', '--no-table'];
-if (existsSync(envFile)) args.push('--env-file', envFile);
-args.push(...process.argv.slice(2));
+// Through a Windows shell, an argument with spaces or | (a --filter-pattern) must be quoted to arrive whole.
+const quote = (arg) => (process.platform === 'win32' && /[\s|&<>^]/.test(arg) ? `"${arg.replace(/"/g, '\\"')}"` : arg);
+if (existsSync(envFile)) args.push('--env-file', quote(envFile));
+args.push(...process.argv.slice(2).map(quote));
 // On Windows npx is npx.cmd, which only starts through a shell.
 const run = spawnSync('npx', args, {
   cwd: here,

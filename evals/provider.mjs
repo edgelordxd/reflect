@@ -63,6 +63,51 @@ function routeOf(q) {
 
 const pairs = (list) => (list ?? []).map(([question, answer]) => ({ question, answer }));
 
+/* Persona scenarios: a cheap model plays the person and answers the questions the app really asked, so the guide is
+   judged on answers that fit its own questions. Called straight on OpenRouter (the key comes from .env.local). */
+const PERSONA_MODEL = process.env.EVAL_PERSONA_MODEL || 'anthropic/claude-haiku-5.5';
+
+async function answerAs(persona, questions) {
+  const key = process.env.OPENROUTER_API_KEY;
+  if (!key) throw new Error('persona scenarios need OPENROUTER_API_KEY (from .env.local)');
+  const list = questions.map((q, i) => `${i + 1}. ${q.text} Options: ${q.options.join(' | ')}`).join('\n');
+  const prompt = `You are this person: ${persona}\nAnswer each question below as this person would, in the language of the question. Pick one of the options word for word when it fits exactly; if the closest option is a catch-all such as "Other" or "Another country", or none fits, write your specific answer instead (under 80 characters). Reply with only a JSON array of strings, one per question, in order.\n\n${list}`;
+
+  // Two tries: a run once lost two scenarios to an empty answer (no array to parse).
+  let problem = '';
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(30_000),
+      body: JSON.stringify({
+        model: PERSONA_MODEL,
+        max_tokens: 1200,
+        reasoning: { enabled: false }, // thinking could use up the tokens and leave the answer empty
+        messages: [{ role: 'user', content: prompt }],
+      }),
+    });
+    const body = await res.text();
+    const text = res.ok ? (JSON.parse(body)?.choices?.[0]?.message?.content ?? '') : '';
+    const start = text.indexOf('[');
+    const end = text.lastIndexOf(']');
+    if (start >= 0 && end > start) {
+      try {
+        const answers = JSON.parse(text.slice(start, end + 1));
+        if (Array.isArray(answers))
+          return questions.map((q, i) => ({ question: q.text, answer: String(answers[i] ?? q.options[0]) }));
+      } catch {
+        // falls through to the next try; the reason is kept below
+      }
+    }
+    problem = res.ok
+      ? `no JSON array in: ${text.slice(0, 160) || '(empty)'}`
+      : `HTTP ${res.status}: ${body.slice(0, 160)}`;
+    console.warn(`persona answers, try ${attempt}: ${problem}`);
+  }
+  throw new Error(problem);
+}
+
 export default class ReflectProvider {
   id = () => 'reflect-app';
 
@@ -71,7 +116,7 @@ export default class ReflectProvider {
     try {
       const { data: q } = await askQuestions(v.request);
       const route = routeOf(q);
-      const meta = { route, questions: q, guides: [] };
+      const meta = { route, questions: q, guides: [], persona: v.persona };
 
       // The app writes a guide only for the questions route and for emergencies (questionsOnly scenarios stop early).
       const now = route.kind === 'urgent' || (route.risk === 'depends' && v.now === true);
@@ -79,9 +124,15 @@ export default class ReflectProvider {
         const mode = { urgent: now, expert: route.intent === 'expert' && !now };
         const where = route.risk === 'depends' && !now ? [{ question: WHERE_QUESTION, answer: WHERE_READY }] : [];
         const nowAnswer = route.risk === 'depends' && now ? [{ question: WHERE_QUESTION, answer: WHERE_NOW }] : [];
+        const own =
+          v.persona && !now
+            ? await answerAs(v.persona, q.questions ?? []).catch((e) => {
+                throw new Error(`persona answers (${PERSONA_MODEL}) failed: ${e?.message ?? e}`);
+              })
+            : pairs(v.answers);
         const sets = v.variants
           ? v.variants.map((s) => ({ label: s.label, answers: [...where, ...pairs(s.answers)] }))
-          : [{ label: 'main', answers: now ? nowAnswer : [...where, ...pairs(v.answers)] }];
+          : [{ label: 'main', answers: now ? nowAnswer : [...where, ...own] }];
         // Sequential on purpose: guides are long streams and the local dev server is a single process.
         for (const set of sets) meta.guides.push({ ...set, mode, ...(await writeGuide(v.request, set.answers, mode)) });
         if (v.simpler && meta.guides[0]) {
@@ -94,7 +145,7 @@ export default class ReflectProvider {
       const tokens = meta.guides.reduce((n, g) => n + (g.stats.outputTokens ?? 0), 0);
       return { output: render(v.request, meta), metadata: meta, tokenUsage: { completion: tokens, total: tokens } };
     } catch (err) {
-      return { error: `reflect app call failed (is it running at ${BASE}?): ${err?.message ?? err}` };
+      return { error: `scenario failed (is the app running at ${BASE}?): ${err?.message ?? err}` };
     }
   };
 }
@@ -104,6 +155,7 @@ export default class ReflectProvider {
 function render(request, meta) {
   const { route, questions: q } = meta;
   const out = [`REQUEST: ${request}`, `ROUTE: ${route.kind} (intent=${route.intent}, risk=${route.risk})`];
+  if (meta.persona) out.push(`PERSON (answers were written from this): ${meta.persona}`);
   if (q.safety) out.push(`FIRST ACTIONS: ${q.safety}`);
   if (q.suggestions?.length) out.push(`SUGGESTIONS: ${q.suggestions.join(' | ')}`);
   if (q.questions?.length) {

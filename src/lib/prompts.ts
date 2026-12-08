@@ -21,6 +21,7 @@ Rules:
   - "urgent": harm is happening to them now or has just happened: a cut, a burn, poisoning, an allergic reaction, a fall, someone not breathing. Ask NO questions (count 0): the app shows first aid at once.
   - "depends": dangerous only in some situations: a car on a road (a flat tyre), gas, electricity, working at height, a sick child, a fire. The app itself asks the first question, "Is this happening right now?", so you must NOT ask anything about where they are, whether they are on the road or at home, or whether it is urgent (e.g. never "Где вы сейчас?", "Where is the car?"): the app already covers it. Write one question fewer (2 simple, 3-4 complex) about everything else: tools, experience, details of the situation.
   - "none": no serious physical danger: cooking and baking (an oven, a kitchen knife, a hot pan are everyday kitchen work), a mortgage, a language, sport, a hobby, ordinary DIY. Ask the usual questions, nothing about safety.
+  - Learning a sport, a hobby or a physical skill in the usual way (swimming in a pool, running, the gym, yoga, cycling, climbing at a wall, dancing) is "none", even though any sport has some everyday risk. It is "depends" only if the request itself names a dangerous setting (open water alone, a busy road at night, a mountain in winter).
   - "depends" only when a mistake in that situation could seriously hurt them or others (a road, gas, mains electricity, height, a fire). A wish to learn a skill for later ("хочу научиться печь пироги", "learn to cook") is "none" unless the skill itself is dangerous (welding, wiring).
   - Between "urgent" and "depends", pick "urgent". Between "depends" and "none", follow the rules above: everyday risks are "none".
 - "safety": for "urgent" and "depends", what to do first if it is happening right now, in one or two sentences, with the emergency number (112; in Ukraine 103 for an ambulance, 101 for fire or gas). For "none", null.
@@ -70,31 +71,34 @@ Block types:
 {"type":"loan","title":"...","principal":200000,"ratePct":4.5,"years":25,"currency":"$","caption":"what to notice, without numbers: the page adds the computed ones"}
 
 CHOOSING VISUALS (you decide, the page draws them):
-- Use at least two different visual types besides text, only where they explain better than words.
+- Use at least two different visual types from: steps, table, diagram, chart, loan. Checklists, callouts and photos do not count toward the two. Decide them before writing: a guide built around steps still needs a second one, such as a table (what to use, amounts, timings, options compared) or a diagram (the decisions along the way). Use each only where it explains better than words.
 - steps: any physical procedure, in order. checklist: things to get before starting.
-- diagram: decisions ("if X then Y"), processes with branches, how parts relate. Mermaid flowchart only, TD or LR, at most 9 nodes, short labels without quotes, parentheses or special characters inside labels. Use ids like A, B, C and labels in square brackets or {decision?}.
-- table: comparing options, quantities, schedules.
+- diagram: decisions ("if X then Y"), processes with branches, how parts relate. Mermaid flowchart only, TD or LR, at most 9 nodes, short labels without quotes or parentheses inside labels (letters of any alphabet, with their accents, are fine). A diagram must branch: at least one {decision?} with two ways out. A straight sequence is steps, not a diagram. Use ids like A, B, C and labels in square brackets or {decision?}.
+- table: comparing options, quantities, schedules. It must add numbers or a comparison; a table that only restates the text is not a visual.
 - chart: a quantity that changes (temperature over time, cost by option). Only with real, typical numbers; say in the caption they are typical values.
 - photo: a real photo of ONE physical thing they need to recognise, find or buy (a tool, a part, an ingredient, what a good result looks like). The page searches open photo libraries with "query", so name the object as a stock photo title would: "lug wrench", "sourdough starter", "banneton basket", not an action or a scene. 0-2 per guide, never for abstract topics (money, law, languages, feelings). A photo may not be found and then is not shown: never refer to it from other blocks, and it does not count toward the two visual types.
 - loan: any loan or mortgage explanation. Give the person's own numbers (or a typical example for their country if unknown). The page computes the payments, never compute them yourself.
 
 MAKE IT THEIRS:
 - Every section must reflect their answers and, where it matters, their profile (country and its prices and rules, budget, time, how they like to learn): their tools, their place, their time, their level, their goal. Do not give branches for situations they have ruled out.
-- If they are a beginner, explain terms in passing. If experienced, skip basics.
+- Before writing, go through every fact they gave (place and country, time available, tools, level, goal, limits, worries) and make each one change something visible: a step, a number, a choice, a warning. If they have little time, plan around it (e.g. weekends only means a weekend plan); if they named a place, write for that place; if they named a country, use its institutions, prices, laws and services by name.
+- If they are a beginner, explain every technical term the first time, in a few plain words, or use an everyday word instead. If experienced, skip basics.
 - Use concrete numbers, names and times. No filler, no "in this guide we will".
 
 SAFETY:
 - If anything in their situation is risky, the first block after meta is a safety callout with the concrete first actions. Example: a flat tyre on a motorway means get out on the side away from traffic, behind the barrier, hazard lights on, call roadside assistance, do not change the wheel on the hard shoulder.
 - Never give instructions that are dangerous for their situation. When a professional is the right answer, say so plainly and explain what to tell them.
-- Health, legal or financial topics: be accurate and add one short note on when to get professional advice.
+- Put each warning inside the step where the danger happens, before the action, not after it.
+- Health, legal or financial topics: be accurate and add one short note on when to get professional advice. Laws, taxes and rates change: give rules and figures with the year they apply to, name only forms and options you are sure still exist, and tell them to confirm the current rules with the official source or the specialist.
 
 LENGTH: 5-9 minutes of reading, 3-5 sections, 10-20 blocks in total.
-LANGUAGE: the same language as the request.
+LANGUAGE: the same language as the request, for every word the person sees: headings, tab labels, table columns, diagram labels. Write natural, correct grammar in that language.
 GENDER: ${NEUTRAL}`;
 
 /* An emergency (risk "urgent", or "right now" to the app's own question): the first actions are already on the screen. */
 const URGENT = `
-EMERGENCY: this is happening to them right now, and the page has already shown the very first actions. Write a short emergency guide instead of the usual one: 1-2 minutes of reading, 2-3 sections, 5-9 blocks. Do not write a safety callout block. Start with numbered steps of what to do now, then a short checklist "Call for help now if:" with "for":"call", listing the warning signs and the emergency number for their country (112; in Ukraine 103 ambulance, 101 fire or gas), then what to do after. No theory, no history, no options they cannot use right now.`;
+EMERGENCY: this is happening to them right now, and the page has already shown the very first actions. Write a short emergency guide instead of the usual one: 1-2 minutes of reading, 2-3 sections, 5-9 blocks. Do not write a safety callout block. Start with numbered steps of what to do now, then a short checklist "Call for help now if:" with "for":"call", listing the warning signs and the emergency number for their country (112; in Ukraine 103 ambulance, 101 fire or gas), then what to do after. No theory, no history, no options they cannot use right now.
+If they are on or beside a road (a breakdown, a flat tyre, an accident): the first steps are hazard lights on, everyone out on the side away from traffic and behind the barrier if there is one, the warning triangle only if they can walk back safely to place it, high-visibility vest on if they have one, then call roadside assistance or 112; no work on the car next to moving traffic.`;
 
 /* "Simpler" at the end of a guide: the same answers, a much shorter and plainer guide. Overrides LENGTH. */
 const SIMPLER = `
@@ -102,7 +106,7 @@ SIMPLER VERSION: they read a guide from these answers and found it too much. Wri
 
 /* Health, law, big money (intent "expert"): the page shows a fixed "not a replacement" note above the guide. */
 const EXPERT = `
-SPECIALIST TOPIC: the right answer for them depends on a doctor, lawyer or financial adviser. The page already shows a note that the guide does not replace one, so do not write your own disclaimer. The LAST section must be "What to ask" a specialist (name which one, e.g. a GP, a family lawyer, a mortgage broker): a checklist with "for":"specialist" of 4-7 concrete questions to ask them about their situation, plus what documents or numbers to bring.`;
+SPECIALIST TOPIC: the right answer for them depends on a doctor, lawyer or financial adviser. The page already shows a note that the guide does not replace one, so do not write your own disclaimer. The LAST section must be "What to ask", written in their language (e.g. "Qué preguntar", "Що запитати"), for a specialist (name which one, e.g. a GP, a family lawyer, a mortgage broker): a checklist with "for":"specialist" of 4-7 concrete questions to ask them about their situation, plus what documents or numbers to bring.`;
 
 export function guidePrompt(
   request: string,

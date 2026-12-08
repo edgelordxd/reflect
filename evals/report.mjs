@@ -19,6 +19,7 @@ const scores = (reason = '') =>
 const lines = ['| Scenario | Route | Code checks | Judge (1-5) | Result |', '| --- | --- | --- | --- | --- |'];
 const totals = { pass: 0, code: [0, 0], judge: {} };
 const failures = [];
+const notes = []; // the judge's sentence on the weakest point, per scenario: what to fix in the prompt
 
 for (const r of rows) {
   const parts = r.gradingResult?.componentResults ?? [];
@@ -32,6 +33,8 @@ for (const r of rows) {
   const judge = judged
     .map((c) => {
       const s = scores(c.reason);
+      const note = (c.reason ?? '').split('|')[1]?.trim();
+      if (note) notes.push(`- **${r.testCase?.description ?? r.vars?.request}**: ${note.slice(0, 300)}`);
       for (const [k, v] of Object.entries(s)) if (v) (totals.judge[k] ??= []).push(v);
       return Object.keys(s).length
         ? Object.entries(s)
@@ -69,6 +72,8 @@ const md = [
   '',
   failures.length ? '## What failed' : '',
   ...failures,
+  notes.length ? '## Judge notes (weakest point)' : '',
+  ...notes,
   '',
 ].join('\n');
 writeFileSync(join(here, 'out/report.md'), md);
