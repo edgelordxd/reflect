@@ -1,4 +1,4 @@
-/* The app's screens and what each one needs (src/hooks/useAppFlow.ts). */
+/* The app's screens and what each one needs (src/components/App/useFlow.ts). */
 import type { Questions } from '@/lib/schema';
 import type { Answer, SavedGuide } from './guide';
 

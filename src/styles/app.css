@@ -1062,7 +1062,7 @@ html[data-tint='magenta'] {
   width: auto;
 }
 
-/* ---------- Logo: the bare glyph, waves animated in Logo.tsx ---------- */
+/* ---------- Logo: the bare glyph, waves animated in components/Logo/useLogic.ts ---------- */
 .logo {
   position: relative;
   width: calc(var(--s) * 0.88); /* glyph box is 132 x 150: --s is its height */
@@ -1539,7 +1539,7 @@ button.menu-row:hover {
   z-index: 10;
 }
 
-/* Calm mode (menu switch off): a plain white page, no blobs, no liquid canvas; the logo stands still (Logo.tsx).
+/* Calm mode (menu switch off): a plain white page, no blobs, no liquid canvas; the logo stands still (components/Logo/useLogic.ts).
    Glass on white loses its edge, so edges get a faint ink line. */
 :root[data-bg='still'] {
   --page: #fff;

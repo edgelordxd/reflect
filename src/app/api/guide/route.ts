@@ -12,17 +12,18 @@ export const maxDuration = 180;
 /** Mock: the fixture text, cut into chunks with small delays, so the UI sees a real stream. */
 async function* mockStream(request: string) {
   const text = mockGuideText(request);
-  for (let i = 0; i < text.length; i += 40) {
-    await new Promise((r) => setTimeout(r, 25));
-    yield text.slice(i, i + 40);
+  for (let start = 0; start < text.length; start += 40) {
+    await new Promise((resolve) => setTimeout(resolve, 25));
+    yield text.slice(start, start + 40);
   }
 }
 
-export async function POST(req: Request) {
-  const body = await req.json().catch(() => null);
+export async function POST(httpRequest: Request) {
+  const body = await httpRequest.json().catch(() => null);
   const request = typeof body?.request === 'string' ? body.request.trim().slice(0, MAX_REQUEST) : '';
   if (!request) return Response.json({ error: 'Write what you want to learn.' }, { status: 400 });
-  if (limited(req, 12)) return Response.json({ error: 'Too many guides. Try again in an hour.' }, { status: 429 });
+  if (limited(httpRequest, 12))
+    return Response.json({ error: 'Too many guides. Try again in an hour.' }, { status: 429 });
   const answers = readAnswers(body?.answers);
 
   const started = Date.now();
@@ -40,7 +41,7 @@ export async function POST(req: Request) {
           body?.expert === true,
           body?.simpler === true,
         ),
-        abortSignal: req.signal,
+        abortSignal: httpRequest.signal,
         timeout: { firstChunkMs: 30_000, chunkMs: 20_000, totalMs: 170_000 },
         maxRetries: 1,
         maxOutputTokens: GUIDE_MAX_TOKENS,
@@ -48,16 +49,16 @@ export async function POST(req: Request) {
       });
   const textStream: AsyncIterable<string> = result ? result.textStream : mockStream(request);
 
-  const enc = new TextEncoder();
-  // The reader left (tab closed, back to home): stop sending. The model call itself stops through req.signal.
+  const encoder = new TextEncoder();
+  // The reader left (tab closed, back to home): stop sending. The model call itself stops through httpRequest.signal.
   let gone = false;
   const stream = new ReadableStream({
     cancel() {
       gone = true;
     },
     async start(controller) {
-      const send = (e: GuideEvent) => {
-        if (!gone) controller.enqueue(enc.encode(JSON.stringify(e) + '\n'));
+      const send = (event: GuideEvent) => {
+        if (!gone) controller.enqueue(encoder.encode(JSON.stringify(event) + '\n'));
       };
       let blocks = 0;
       let skipped = 0; // lines the model wrote that failed zod: the evals expect 0
@@ -90,9 +91,9 @@ export async function POST(req: Request) {
           skipped,
         };
         send(blocks ? { kind: 'done', stats } : { kind: 'error', message: 'The guide came back empty. Try again.' });
-      } catch (err) {
+      } catch (error) {
         if (gone) return; // aborted with the request: nothing to report and nobody to tell
-        console.error('guide failed', err);
+        console.error('guide failed', error);
         // Keep what already arrived: a guide cut off at section 4 is still useful.
         send({ kind: 'error', message: blocks ? 'The guide stopped early.' : 'Could not write the guide. Try again.' });
       }

@@ -4,14 +4,17 @@ export type Tint = (typeof TINTS)[number];
 
 /** A fresh random order of all 8 colours (Fisher–Yates); step n of a flow takes order[n], so no colour repeats. */
 export function shuffleTints(random: () => number = Math.random): Tint[] {
-  const a: Tint[] = [...TINTS];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    const t = a[i] as Tint;
-    a[i] = a[j] as Tint;
-    a[j] = t;
+  const order: Tint[] = [...TINTS];
+
+  // Walk from the end, swapping each colour with a random one at or before it.
+  for (let index = order.length - 1; index > 0; index--) {
+    const swapWith = Math.floor(random() * (index + 1));
+    const current = order[index] as Tint;
+    order[index] = order[swapWith] as Tint;
+    order[swapWith] = current;
   }
-  return a;
+
+  return order;
 }
 
 /** The accent of screens without a step colour (home, guide); the layout starts with it too. */

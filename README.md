@@ -44,14 +44,14 @@ Browser                         Server                              Claude Sonne
 
 ## Code map
 
-| Path                     | What is there                                                                               |
-| ------------------------ | ------------------------------------------------------------------------------------------- |
-| `src/app/api/`           | The two route handlers                                                                      |
-| `src/components/`        | Screens; each one only draws                                                                |
-| `src/components/blocks/` | One component per guide block type                                                          |
-| `src/hooks/`             | Screen logic: the app flow, guide streaming, the question flow, follow-ups                  |
-| `src/lib/`               | Pure logic and its tests: schemas, prompts, routing, rails, the JSONL parser, storage, i18n |
-| `src/styles/`            | Plain CSS from the design system: tokens, glass, motion                                     |
-| `scripts/`               | Icon and logo generators                                                                    |
+| Path                     | What is there                                                                                    |
+| ------------------------ | ------------------------------------------------------------------------------------------------ |
+| `src/app/api/`           | The route handlers: questions, guide, photo                                                      |
+| `src/components/<Name>/` | One folder per component: `index.tsx` draws, `useLogic.ts` holds its logic, `types.ts` its props |
+| `src/components/blocks/` | One folder per guide block type, and `BlockView` that picks one                                  |
+| `src/lib/`               | Pure logic and its tests: schemas, prompts, routing, rails, the JSONL parser, storage, i18n      |
+| `src/types/`             | Types shared by several files: guide, flow, profile                                              |
+| `src/styles/`            | Plain CSS from the design system: tokens, glass, motion                                          |
+| `scripts/`               | Icon and logo generators                                                                         |
 
 The full write-up of the architecture: https://claude.ai/artifact/Hx7usD7WquoRP8jQPxS5S9

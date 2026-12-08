@@ -26,10 +26,11 @@ export function createBlockParser(onBlock: (block: Block) => void, onSkip?: (lin
   return {
     push(chunk: string) {
       buffer += chunk;
-      let nl: number;
-      while ((nl = buffer.indexOf('\n')) !== -1) {
-        handleLine(buffer.slice(0, nl));
-        buffer = buffer.slice(nl + 1);
+      // Every complete line is handled; a half line waits in the buffer for the next chunk.
+      let newlineAt: number;
+      while ((newlineAt = buffer.indexOf('\n')) !== -1) {
+        handleLine(buffer.slice(0, newlineAt));
+        buffer = buffer.slice(newlineAt + 1);
       }
     },
     end() {

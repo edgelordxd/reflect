@@ -1,33 +1,37 @@
-import type { Block } from '@/lib/schema';
-import { Callout, Checklist, Steps, Table, TextBlock } from './Simple';
+import { Callout } from './Callout';
 import { Chart } from './Chart';
+import { Checklist } from './Checklist';
 import { Diagram } from './Diagram';
 import { Loan } from './Loan';
 import { Photo } from './Photo';
+import { Steps } from './Steps';
+import { Table } from './Table';
+import { TextBlock } from './TextBlock';
+import type { BlockViewProps } from './types';
 
 /** The model decides which block fits; this switch decides how each one is drawn. */
-export function BlockView({ b }: { b: Block }) {
-  switch (b.type) {
+export function BlockView({ block }: BlockViewProps) {
+  switch (block.type) {
     case 'heading':
-      return <h2 className="sec-h">{b.text}</h2>;
+      return <h2 className="sec-h">{block.text}</h2>;
     case 'text':
-      return <TextBlock b={b} />;
+      return <TextBlock block={block} />;
     case 'callout':
-      return <Callout b={b} />;
+      return <Callout block={block} />;
     case 'checklist':
-      return <Checklist b={b} />;
+      return <Checklist block={block} />;
     case 'steps':
-      return <Steps b={b} />;
+      return <Steps block={block} />;
     case 'table':
-      return <Table b={b} />;
+      return <Table block={block} />;
     case 'chart':
-      return <Chart b={b} />;
+      return <Chart block={block} />;
     case 'diagram':
-      return <Diagram b={b} />;
+      return <Diagram block={block} />;
     case 'photo':
-      return <Photo b={b} />;
+      return <Photo block={block} />;
     case 'loan':
-      return <Loan b={b} />;
+      return <Loan block={block} />;
     case 'meta':
       return null; // drawn by the guide header
   }

@@ -13,25 +13,30 @@ type Recognition = {
   start(): void;
   stop(): void;
   abort(): void;
-  onresult: ((e: { results: SpeechRecognitionResultList }) => void) | null;
-  onerror: ((e: { error: string }) => void) | null;
+  onresult: ((event: { results: SpeechRecognitionResultList }) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
   onend: (() => void) | null;
 };
-type RecognitionCtor = new () => Recognition;
-const noop = () => () => {};
+type RecognitionConstructor = new () => Recognition;
+
+const subscribeToNothing = () => () => {};
 
 const LOCALE: Record<Lang, string> = { en: 'en-US', uk: 'uk-UA' };
 
-function ctor(): RecognitionCtor | undefined {
-  const w = window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor };
-  return w.SpeechRecognition ?? w.webkitSpeechRecognition;
+/** The browser's speech recognition, under its standard or its WebKit name; undefined where there is none. */
+function recognitionConstructor(): RecognitionConstructor | undefined {
+  const speechWindow = window as unknown as {
+    SpeechRecognition?: RecognitionConstructor;
+    webkitSpeechRecognition?: RecognitionConstructor;
+  };
+  return speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
 }
 
 /** Joins what was already typed with what is being said, with one space between them. */
 export function joinDictation(before: string, said: string): string {
-  const s = said.trim();
-  if (!s) return before;
-  return before && !/\s$/.test(before) ? `${before} ${s}` : `${before}${s}`;
+  const spoken = said.trim();
+  if (!spoken) return before;
+  return before && !/\s$/.test(before) ? `${before} ${spoken}` : `${before}${spoken}`;
 }
 
 export type DictationState = 'idle' | 'listening' | 'blocked';
@@ -42,49 +47,60 @@ export type DictationState = 'idle' | 'listening' | 'blocked';
  */
 export function useDictation(lang: Lang, onText: (text: string) => void) {
   const supported = useSyncExternalStore(
-    noop,
-    () => Boolean(ctor()),
+    subscribeToNothing,
+    () => Boolean(recognitionConstructor()),
     () => false,
   );
   const [state, setState] = useState<DictationState>('idle');
-  const rec = useRef<Recognition | null>(null);
-  const emit = useRef(onText);
-  useEffect(() => {
-    emit.current = onText;
-  });
-  useEffect(() => () => rec.current?.abort(), []);
+  const recognition = useRef<Recognition | null>(null);
 
-  const stop = useCallback(() => rec.current?.stop(), []);
+  // The latest callback, so words heard after a re-render reach the current input.
+  const latestOnText = useRef(onText);
+  useEffect(() => {
+    latestOnText.current = onText;
+  });
+
+  useEffect(() => () => recognition.current?.abort(), []);
+
+  const stop = useCallback(() => recognition.current?.stop(), []);
 
   const start = useCallback(
     (before: string) => {
-      const Ctor = ctor();
-      if (!Ctor || rec.current) return;
-      const r = new Ctor();
-      r.lang = LOCALE[lang];
-      r.continuous = true;
-      r.interimResults = true;
-      r.onresult = (e) => {
+      const Recognition = recognitionConstructor();
+      if (!Recognition || recognition.current) return;
+
+      const listener = new Recognition();
+      listener.lang = LOCALE[lang];
+      listener.continuous = true;
+      listener.interimResults = true;
+
+      // Every result so far, interim ones included, joined into one text.
+      listener.onresult = (event) => {
         let said = '';
-        for (let i = 0; i < e.results.length; i++) said += e.results[i]?.[0]?.transcript ?? '';
-        emit.current(joinDictation(before, said));
+        for (let index = 0; index < event.results.length; index++) said += event.results[index]?.[0]?.transcript ?? '';
+        latestOnText.current(joinDictation(before, said));
       };
-      r.onerror = (e) => {
+
+      listener.onerror = (event) => {
         // 'no-speech' and 'aborted' are normal endings; anything else is worth a line in the console.
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') setState('blocked');
-        else if (e.error !== 'no-speech' && e.error !== 'aborted') console.error('[dictation] stopped:', e.error);
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') setState('blocked');
+        else if (event.error !== 'no-speech' && event.error !== 'aborted')
+          console.error('[dictation] stopped:', event.error);
       };
-      r.onend = () => {
-        rec.current = null;
-        setState((s) => (s === 'blocked' ? s : 'idle'));
+
+      listener.onend = () => {
+        recognition.current = null;
+        setState((current) => (current === 'blocked' ? current : 'idle'));
       };
-      rec.current = r;
+
+      recognition.current = listener;
       setState('listening');
+
       try {
-        r.start();
-      } catch (err) {
-        console.error('[dictation] could not start', err);
-        rec.current = null;
+        listener.start();
+      } catch (error) {
+        console.error('[dictation] could not start', error);
+        recognition.current = null;
         setState('idle');
       }
     },

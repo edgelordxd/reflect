@@ -46,7 +46,7 @@ Rules:
 - "safety": null unless the answers suggest the person is in danger right now.`;
 
 export function followUpsPrompt(request: string, answers: Answer[], profile: Profile = {}) {
-  const lines = answers.filter((a) => a.answer.trim()).map((a) => `- ${a.question} → ${a.answer}`);
+  const lines = answers.filter((item) => item.answer.trim()).map((item) => `- ${item.question} → ${item.answer}`);
   return `Request: ${JSON.stringify(request)}
 ${lines.length ? `Answers so far:\n${lines.join('\n')}` : 'They skipped the first questions.'}${profilePrompt(profile)}`;
 }
@@ -113,7 +113,7 @@ export function guidePrompt(
   expert = false,
   simpler = false,
 ) {
-  const lines = answers.filter((a) => a.answer.trim()).map((a) => `- ${a.question} → ${a.answer}`);
+  const lines = answers.filter((item) => item.answer.trim()).map((item) => `- ${item.question} → ${item.answer}`);
   return `Request: ${JSON.stringify(request)}
 ${lines.length ? `Their answers:\n${lines.join('\n')}` : 'They skipped the questions: write for the most common situation and say which one you assumed.'}${
     detailed

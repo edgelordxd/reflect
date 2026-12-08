@@ -13,11 +13,12 @@ export function toSnapshot(
   request: string,
   deeper: boolean,
 ): Questions | null {
-  const qs = (Array.isArray(partial.questions) ? partial.questions : []).slice(0, upTo);
-  const valid = qs
-    .map((q) => QuestionSchema.safeParse(q))
-    .filter((r) => r.success)
-    .map((r) => r.data);
+  const firstQuestions = (Array.isArray(partial.questions) ? partial.questions : []).slice(0, upTo);
+  const valid = firstQuestions
+    .map((question) => QuestionSchema.safeParse(question))
+    .filter((parsed) => parsed.success)
+    .map((parsed) => parsed.data);
+
   if (valid.length < upTo) return null;
   return {
     intent: deeper ? undefined : readIntent(partial.intent),

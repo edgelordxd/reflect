@@ -1,39 +1,49 @@
 /**
  * Sizes each .rb halo to the text itself, not to its block: a wrapped heading's box is as wide as the column, but
- * the halo should end where the longest line ends. Writes --rb-x/--rb-w/--rb-y/--rb-h (px) on each .rb; app.css sizes the halo from them.
- * Re-measures when the DOM or the viewport changes. Returns a cleanup function.
+ * the halo should end where the longest line ends. Writes --rb-x/--rb-w/--rb-y/--rb-h (px) on each .rb; app.css sizes
+ * the halo from them. Re-measures when the DOM or the viewport changes. Returns a cleanup function.
  */
 export function watchTextHalos(): () => void {
-  let raf = 0;
+  let animationFrameId = 0;
+
   const measure = () => {
-    for (const el of document.querySelectorAll<HTMLElement>('.rb, .rb-kids > *')) {
+    for (const element of document.querySelectorAll<HTMLElement>('.rb, .rb-kids > *')) {
+      // The boxes of the text's lines, not of the element.
       const range = document.createRange();
-      range.selectNodeContents(el);
-      const rects = Array.from(range.getClientRects()).filter((r) => r.width > 0);
-      if (!rects.length) continue;
-      const left = Math.min(...rects.map((r) => r.left));
-      const right = Math.max(...rects.map((r) => r.right));
-      const top = Math.min(...rects.map((r) => r.top));
-      const bottom = Math.max(...rects.map((r) => r.bottom));
-      const box = el.getBoundingClientRect();
-      el.style.setProperty('--rb-x', `${Math.round(left - box.left)}px`);
-      el.style.setProperty('--rb-w', `${Math.ceil(right - left)}px`);
-      el.style.setProperty('--rb-y', `${Math.round(top - box.top)}px`);
-      el.style.setProperty('--rb-h', `${Math.ceil(bottom - top)}px`);
+      range.selectNodeContents(element);
+      const lineBoxes = Array.from(range.getClientRects()).filter((box) => box.width > 0);
+      if (!lineBoxes.length) continue;
+
+      const left = Math.min(...lineBoxes.map((box) => box.left));
+      const right = Math.max(...lineBoxes.map((box) => box.right));
+      const top = Math.min(...lineBoxes.map((box) => box.top));
+      const bottom = Math.max(...lineBoxes.map((box) => box.bottom));
+      const elementBox = element.getBoundingClientRect();
+
+      element.style.setProperty('--rb-x', `${Math.round(left - elementBox.left)}px`);
+      element.style.setProperty('--rb-w', `${Math.ceil(right - left)}px`);
+      element.style.setProperty('--rb-y', `${Math.round(top - elementBox.top)}px`);
+      element.style.setProperty('--rb-h', `${Math.ceil(bottom - top)}px`);
     }
   };
-  const schedule = () => {
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(measure);
+
+  // At most one measurement per frame, however many changes arrive.
+  const scheduleMeasure = () => {
+    cancelAnimationFrame(animationFrameId);
+    animationFrameId = requestAnimationFrame(measure);
   };
-  const mo = new MutationObserver(schedule);
-  mo.observe(document.body, { childList: true, subtree: true, characterData: true });
-  addEventListener('resize', schedule);
-  document.fonts?.ready.then(schedule).catch((err: unknown) => console.error('[halos] fonts wait failed', err));
-  schedule();
+
+  const domObserver = new MutationObserver(scheduleMeasure);
+  domObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+  addEventListener('resize', scheduleMeasure);
+  document.fonts?.ready
+    .then(scheduleMeasure)
+    .catch((error: unknown) => console.error('[halos] fonts wait failed', error));
+  scheduleMeasure();
+
   return () => {
-    cancelAnimationFrame(raf);
-    mo.disconnect();
-    removeEventListener('resize', schedule);
+    cancelAnimationFrame(animationFrameId);
+    domObserver.disconnect();
+    removeEventListener('resize', scheduleMeasure);
   };
 }

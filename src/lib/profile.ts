@@ -16,35 +16,37 @@ export const PROFILE_LABELS: Record<ProfileKey, string> = {
 };
 
 const KEY = 'profile:v1';
-const OFFER = 'profileOffer:v1';
+const OFFER_KEY = 'profileOffer:v1';
 export const MAX_PROFILE_ANSWER = 120;
 
 /** Keeps only known keys with short non-empty strings: used for stored data and for request bodies alike. */
 export function cleanProfile(raw: unknown): Profile {
-  const out: Profile = {};
-  if (!raw || typeof raw !== 'object') return out;
-  for (const k of PROFILE_KEYS) {
-    const v = (raw as Record<string, unknown>)[k];
-    if (typeof v === 'string' && v.trim()) out[k] = v.trim().slice(0, MAX_PROFILE_ANSWER);
+  const profile: Profile = {};
+  if (!raw || typeof raw !== 'object') return profile;
+
+  for (const key of PROFILE_KEYS) {
+    const answer = (raw as Record<string, unknown>)[key];
+    if (typeof answer === 'string' && answer.trim()) profile[key] = answer.trim().slice(0, MAX_PROFILE_ANSWER);
   }
-  return out;
+
+  return profile;
 }
 
 export function loadProfile(): Profile {
   try {
     return cleanProfile(JSON.parse(localStorage.getItem(KEY) ?? 'null'));
-  } catch (err) {
-    console.error('[profile] load failed', err);
+  } catch (error) {
+    console.error('[profile] load failed', error);
     return {};
   }
 }
 
-export function saveProfile(p: Profile) {
+export function saveProfile(profile: Profile) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(cleanProfile(p)));
-    localStorage.setItem(OFFER, '1');
-  } catch (err) {
-    console.error('[profile] save failed', err);
+    localStorage.setItem(KEY, JSON.stringify(cleanProfile(profile)));
+    localStorage.setItem(OFFER_KEY, '1');
+  } catch (error) {
+    console.error('[profile] save failed', error);
   }
 }
 
@@ -53,23 +55,24 @@ export const hasProfile = () => Object.keys(loadProfile()).length > 0;
 /** The offer at the end of a guide shows until the person fills the profile in or says "Not now". */
 export function profileOfferSeen() {
   try {
-    return localStorage.getItem(OFFER) === '1';
-  } catch (err) {
-    console.error('[profile] offer flag unreadable', err);
+    return localStorage.getItem(OFFER_KEY) === '1';
+  } catch (error) {
+    console.error('[profile] offer flag unreadable', error);
     return true;
   }
 }
+
 export function dismissProfileOffer() {
   try {
-    localStorage.setItem(OFFER, '1');
-  } catch (err) {
-    console.error('[profile] dismiss failed', err);
+    localStorage.setItem(OFFER_KEY, '1');
+  } catch (error) {
+    console.error('[profile] dismiss failed', error);
   }
 }
 
 /** Prompt lines for the models, or '' when the profile is empty. */
-export function profilePrompt(p: Profile): string {
-  const lines = PROFILE_KEYS.filter((k) => p[k]).map((k) => `- ${PROFILE_LABELS[k]}: ${p[k]}`);
+export function profilePrompt(profile: Profile): string {
+  const lines = PROFILE_KEYS.filter((key) => profile[key]).map((key) => `- ${PROFILE_LABELS[key]}: ${profile[key]}`);
   return lines.length
     ? `\nWhat they told about themselves once, in their profile (use it where it changes the answer; do not ask about it again):\n${lines.join('\n')}`
     : '';
