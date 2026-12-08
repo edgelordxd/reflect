@@ -42,6 +42,8 @@ export function GuideScreen({
   const [phase, setPhase] = useState<Phase>(saved ? 'done' : 'loading');
   const [error, setError] = useState('');
   const [status, setStatus] = useState(0);
+  // Open tab of the guide: the title and subtitle show on the first one only.
+  const [tab, setTab] = useState(0);
   const [run, setRun] = useState(0);
   const [gid] = useState(() => saved?.id ?? crypto.randomUUID());
   // "About you" is offered at the end of a guide until it is filled in or put off (design system: ProfileOffer).
@@ -53,6 +55,7 @@ export function GuideScreen({
   // A fresh stream starts from empty blocks and 'loading': the initial state, or retry() below resets it.
   const retry = () => {
     setBlocks([]);
+    setTab(0);
     setPhase('loading');
     setError('');
     setRun((r) => r + 1);
@@ -211,19 +214,22 @@ export function GuideScreen({
           </p>
         </div>
 
-        <header className="g-head m-enter">
-          {meta ? (
-            <>
-              <h1 className="g-title rb">{meta.title}</h1>
-              <p className="sub rb">{meta.subtitle}</p>
-            </>
-          ) : (
-            <>
-              <i className="skel-line" style={{ height: 34, width: '85%', marginTop: 8 }} />
-              <i className="skel-line" style={{ height: 16, width: '60%', marginTop: 14 }} />
-            </>
-          )}
-        </header>
+        {/* Title and subtitle belong to the first tab only (user 2026-12-08): later tabs start with their section. */}
+        {tab === 0 && (
+          <header className="g-head m-enter">
+            {meta ? (
+              <>
+                <h1 className="g-title rb">{meta.title}</h1>
+                <p className="sub rb">{meta.subtitle}</p>
+              </>
+            ) : (
+              <>
+                <i className="skel-line" style={{ height: 34, width: '85%', marginTop: 8 }} />
+                <i className="skel-line" style={{ height: 16, width: '60%', marginTop: 14 }} />
+              </>
+            )}
+          </header>
+        )}
 
         {/* A slim status pill while writing: what is happening, without pushing the text down. */}
         {writing && (
@@ -254,7 +260,7 @@ export function GuideScreen({
           </div>
         )}
 
-        <GuideSections body={body} writing={writing} end={end} />
+        <GuideSections body={body} writing={writing} end={end} onTab={setTab} />
       </main>
     </GuideIdContext.Provider>
   );
