@@ -3,6 +3,7 @@ import { Callout, Checklist, Steps, Table, TextBlock } from './Simple';
 import { Chart } from './Chart';
 import { Diagram } from './Diagram';
 import { Loan } from './Loan';
+import { Photo } from './Photo';
 
 /** The model decides which block fits; this switch decides how each one is drawn. */
 export function BlockView({ b }: { b: Block }) {
@@ -23,6 +24,8 @@ export function BlockView({ b }: { b: Block }) {
       return <Chart b={b} />;
     case 'diagram':
       return <Diagram b={b} />;
+    case 'photo':
+      return <Photo b={b} />;
     case 'loan':
       return <Loan b={b} />;
     case 'meta':

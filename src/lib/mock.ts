@@ -157,6 +157,12 @@ const tyre: (Block | string)[] = [
     ],
   },
   {
+    type: 'photo',
+    query: 'lug wrench',
+    alt: 'A cross-shaped wheel brace',
+    caption: 'The wheel brace: the cross shape gives you four sizes and more leverage.',
+  },
+  {
     type: 'diagram',
     title: 'Which fix fits your flat',
     mermaid:

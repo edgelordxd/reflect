@@ -152,6 +152,13 @@ export const BlockSchema = z.discriminatedUnion('type', [
     caption: text,
   }),
   z.object({
+    type: z.literal('photo'),
+    /** Short English search words for one physical thing; the server finds an openly licensed photo (src/lib/photo.ts). */
+    query: z.string().min(2).max(60),
+    alt: text,
+    caption: text,
+  }),
+  z.object({
     type: z.literal('loan'),
     title: text,
     principal: z.number().positive(),
