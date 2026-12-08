@@ -16,7 +16,12 @@ Rules:
 - "why" says in plain words what the answer changes ("Tools decide whether you need a jack and which steps you skip").
 - Write the questions, options and "why" in the same language as the request.
 - ${NEUTRAL}
-- "safety": if the request suggests the person may be in danger right now (a road, a motorway, gas, electricity, a medical situation), write what to do first in one or two sentences. Otherwise null.
+- "risk" (the app decides what happens next from it, so be accurate):
+  - "urgent": harm is happening to them now or has just happened: a cut, a burn, poisoning, an allergic reaction, a fall, someone not breathing. Ask NO questions (count 0): the app shows first aid at once.
+  - "depends": dangerous only in some situations: a car on a road (a flat tyre), gas, electricity, working at height, a sick child, a fire. The app itself first asks whether it is happening right now, so never ask that, or where they are now, yourself: write one question fewer (2 simple, 3-4 complex).
+  - "none": no physical danger (baking a pie, a mortgage, a language, a hobby). Ask the usual questions, nothing about safety.
+  - When unsure between two classes, pick the more careful one.
+- "safety": for "urgent" and "depends", what to do first if it is happening right now, in one or two sentences, with the emergency number (112; in Ukraine 103 for an ambulance, 101 for fire or gas). For "none", null.
 - Requests that are harmful or not about learning: ask no questions and set topic to the request.
 - "unclear": if the request cannot be understood (random letters like "Bb" or "asdf", gibberish, a lone word with no clear topic), set unclear to true, ask no questions, and give up to 3 "suggestions": short guesses of what they may want to learn (from similar-looking words, typos or keyboard slips), in their language. Otherwise unclear is false and suggestions is [].`;
 
@@ -79,12 +84,22 @@ LENGTH: 5-9 minutes of reading, 3-5 sections, 10-20 blocks in total.
 LANGUAGE: the same language as the request.
 GENDER: ${NEUTRAL}`;
 
-export function guidePrompt(request: string, answers: Answer[], detailed = false, profile: Profile = {}) {
+/* An emergency (risk "urgent", or "right now" to the app's own question): the first actions are already on the screen. */
+const URGENT = `
+EMERGENCY: this is happening to them right now, and the page has already shown the very first actions. Write a short emergency guide instead of the usual one: 1-2 minutes of reading, 2-3 sections, 5-9 blocks. Do not write a safety callout block. Start with numbered steps of what to do now, then a short checklist "Call for help now if:" with the warning signs and the emergency number for their country (112; in Ukraine 103 ambulance, 101 fire or gas), then what to do after. No theory, no history, no options they cannot use right now.`;
+
+export function guidePrompt(
+  request: string,
+  answers: Answer[],
+  detailed = false,
+  profile: Profile = {},
+  urgent = false,
+) {
   const lines = answers.filter((a) => a.answer.trim()).map((a) => `- ${a.question} → ${a.answer}`);
   return `Request: ${JSON.stringify(request)}
 ${lines.length ? `Their answers:\n${lines.join('\n')}` : 'They skipped the questions: write for the most common situation and say which one you assumed.'}${
     detailed
       ? '\nThis is the detailed version they asked for after reading a first guide and answering follow-up questions: go deeper, with more exact steps, numbers and edge cases, about one and a half times longer.'
       : ''
-  }${profilePrompt(profile)}`;
+  }${urgent ? URGENT : ''}${profilePrompt(profile)}`;
 }

@@ -14,6 +14,8 @@ import { ProfileView } from './ProfileView';
 import { hasProfile } from '@/lib/profile';
 import { setTint, shuffleTints, type Tint } from '@/lib/tint';
 import { watchTextHalos } from '@/lib/text-halos';
+import { firstActions, planQuestions } from '@/lib/risk';
+import { t } from '@/lib/i18n';
 
 type Stage =
   | { name: 'ask' }
@@ -38,6 +40,8 @@ type Stage =
       key: number;
       /** Back from filling in "About you": the guide says it was saved. */
       profileSaved?: boolean;
+      /** An emergency: a short guide, with the first actions shown over it at once (src/lib/risk.ts). */
+      urgent?: string;
     }
   /** "About you": from the menu (back to home) or from the offer at the end of a guide (back to that guide). */
   | { name: 'profile'; from?: SavedGuide; edit?: number }
@@ -102,16 +106,24 @@ export function App() {
     } else setStage({ name: 'questions', request, data: null }); // retry from the questions screen
     let opened = false;
     try {
-      const data = await fetchQuestions(request, {
-        // The first question opens the screen while the model is still writing the rest.
-        onUpdate: (d) => {
-          if (!live() || d.unclear || !d.questions.length) return;
-          opened = true;
-          setPending(false);
-          setStage({ name: 'questions', request, data: d, loading: true });
-        },
-      });
+      // The model only names the risk class; planQuestions decides the questions (src/lib/risk.ts).
+      const data = planQuestions(
+        await fetchQuestions(request, {
+          // The first question opens the screen while the model is still writing the rest.
+          onUpdate: (raw) => {
+            const d = planQuestions(raw, t());
+            if (!live() || d.unclear || !d.questions.length) return;
+            opened = true;
+            setPending(false);
+            setStage({ name: 'questions', request, data: d, loading: true });
+          },
+        }),
+        t(),
+      );
       if (!live()) return;
+      // Happening to them now (a cut, a burn): no questions, first actions at once, a short emergency guide.
+      if (data.risk === 'urgent' && !opened)
+        return setStage({ name: 'guide', request, answers: [], key: Date.now(), urgent: firstActions(data, t()) });
       // Not understood (e.g. "Bb"): ask what they meant instead of guessing a guide.
       if (data.unclear && !opened) setStage({ name: 'unclear', request, suggestions: data.suggestions });
       // Nothing to clarify: go straight to writing.
@@ -217,6 +229,15 @@ export function App() {
             loading={stage.loading ?? false}
             error={stage.error}
             onRetry={() => ask(stage.request)}
+            onUrgent={(answers) =>
+              setStage({
+                name: 'guide',
+                request: stage.request,
+                answers,
+                key: Date.now(),
+                urgent: firstActions(stage.data, t()),
+              })
+            }
             onBack={() => {
               const from = stage.deeper?.from;
               if (from)
@@ -244,6 +265,8 @@ export function App() {
             detailed={stage.detailed ?? stage.saved?.detailed ?? false}
             onHome={home}
             profileSaved={stage.profileSaved ?? false}
+            urgent={!!stage.urgent}
+            firstActions={stage.urgent}
             onProfile={(from) => setStage({ name: 'profile', from })}
             onDeeper={(data, from) =>
               setStage({

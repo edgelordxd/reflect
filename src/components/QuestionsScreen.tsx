@@ -1,10 +1,10 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Answer, Questions } from '@/lib/schema';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
 import { Composer } from './Composer';
-import { SafetyPopup } from './SafetyPopup';
+import { isNow } from '@/lib/risk';
 import { setTint, type Tint } from '@/lib/tint';
 import { useT } from '@/lib/i18n';
 
@@ -19,6 +19,7 @@ export function QuestionsScreen({
   onRetry,
   onBack,
   onDone,
+  onUrgent,
 }: {
   request: string;
   /** This flow's colour order: question i floods the background with tints[i]. */
@@ -32,15 +33,14 @@ export function QuestionsScreen({
   onRetry: () => void;
   onBack: () => void;
   onDone: (answers: Answer[]) => void;
+  /** "Yes, right now" to the app's safety question: stop asking and write the emergency guide. */
+  onUrgent: (answers: Answer[]) => void;
 }) {
   const s = useT();
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [own, setOwn] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
-  // The safety warning opens over the questions once; after "Got it" the person answers as usual.
-  const [safetySeen, setSafetySeen] = useState(false);
-  const closeSafety = useCallback(() => setSafetySeen(true), []);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => setTint(tints[i]), [tints, i]);
@@ -62,6 +62,10 @@ export function QuestionsScreen({
     const next = [...answers.slice(0, i), { question: q.text, answer: text.trim() }];
     setAnswers(next);
     setPicked(text);
+    if (isNow(q, text)) {
+      timer.current = setTimeout(() => onUrgent(next), 220);
+      return;
+    }
     // A short beat so the tap is seen, then the next question slides in.
     timer.current = setTimeout(() => {
       setPicked(null);
@@ -144,12 +148,6 @@ export function QuestionsScreen({
           </>
         )}
       </section>
-
-      {data?.safety && !safetySeen && (
-        <SafetyPopup title={s.staySafe} onClose={closeSafety}>
-          <p>{data.safety}</p>
-        </SafetyPopup>
-      )}
 
       {q && (
         <Composer

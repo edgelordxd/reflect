@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Answer, Block, BlockOf, Questions } from '@/lib/schema';
 import { fetchQuestions, streamGuide } from '@/lib/client';
 import { saveGuide, type SavedGuide } from '@/lib/store';
@@ -7,6 +7,7 @@ import { GuideSections, SkelCard } from './GuideSections';
 import { GuideIdContext } from './guide-context';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
+import { SafetyPopup } from './SafetyPopup';
 import { useT } from '@/lib/i18n';
 import { dismissProfileOffer, hasProfile, profileOfferSeen } from '@/lib/profile';
 
@@ -22,6 +23,8 @@ export function GuideScreen({
   onProfile,
   onRefine,
   onDeeper,
+  urgent = false,
+  firstActions,
 }: {
   request: string;
   answers: Answer[];
@@ -36,8 +39,13 @@ export function GuideScreen({
   onRefine: (note: string) => void;
   /** Opens the follow-up round with its questions and this guide to come back to. */
   onDeeper: (data: Questions, from: SavedGuide) => void;
+  /** An emergency (src/lib/risk.ts): a short emergency guide is written while firstActions cover the screen. */
+  urgent?: boolean;
+  firstActions?: string;
 }) {
   const s = useT();
+  const [firstOpen, setFirstOpen] = useState(!!firstActions);
+  const closeFirst = useCallback(() => setFirstOpen(false), []);
   const [blocks, setBlocks] = useState<Block[]>(saved?.blocks ?? []);
   const [phase, setPhase] = useState<Phase>(saved ? 'done' : 'loading');
   const [error, setError] = useState('');
@@ -84,13 +92,14 @@ export function GuideScreen({
       },
       ctrl.signal,
       detailed,
+      urgent,
     ).catch((err) => {
       if (ctrl.signal.aborted) return;
       setError((err as Error).message);
       setPhase('error');
     });
     return () => ctrl.abort();
-  }, [request, answers, saved, run, detailed, gid]);
+  }, [request, answers, saved, run, detailed, urgent, gid]);
 
   useEffect(() => {
     if (phase !== 'loading') return;
@@ -262,6 +271,11 @@ export function GuideScreen({
 
         <GuideSections body={body} writing={writing} end={end} onTab={setTab} />
       </main>
+      {firstActions && firstOpen && (
+        <SafetyPopup title={s.staySafe} onClose={closeFirst}>
+          <p>{firstActions}</p>
+        </SafetyPopup>
+      )}
     </GuideIdContext.Provider>
   );
 }

@@ -5,22 +5,19 @@ import { isMock, QUESTION_MAX_TOKENS, questionModel } from '@/lib/model';
 import { limited, MAX_REQUEST, readAnswers } from '@/lib/limit';
 import { mockFollowUps, mockQuestions } from '@/lib/mock';
 import { cleanProfile, type Profile } from '@/lib/profile';
+import { readRisk } from '@/lib/risk';
 
-/* If the model is slow or returns something odd, the person still gets three useful generic
-   questions instead of an error: the guide matters more than perfect questions. */
+/* If the model is slow or returns something odd, the person still gets useful generic questions instead of an
+   error (the guide matters more than perfect questions): the app's safety question plus these two. */
 function fallback(request: string): Questions {
   return {
     unclear: false,
     suggestions: [],
     topic: request.slice(0, 60),
+    // Unknown risk counts as 'depends': the app adds its own "Is this happening right now?" as the first question.
+    risk: 'depends',
     safety: null,
     questions: [
-      {
-        id: 'situation',
-        text: 'What is your situation right now?',
-        why: 'Decides where the guide starts and what it can skip.',
-        options: ['Need it right now', 'Planning ahead', 'Just curious'],
-      },
       {
         id: 'level',
         text: 'How familiar are you with this?',
@@ -114,6 +111,7 @@ async function streamQuestions(
       unclear: p.unclear === true,
       suggestions: [],
       topic: typeof p.topic === 'string' ? p.topic : request.slice(0, 60),
+      risk: deeper ? undefined : readRisk(p.risk),
       safety: typeof p.safety === 'string' ? p.safety : null,
       count: typeof p.count === 'number' ? p.count : undefined,
       questions: valid,
@@ -149,7 +147,8 @@ async function streamQuestions(
     if (final.success) return send(final.data, true);
     // The end did not validate: keep the questions that did, or fall back.
     const snap = snapshot(partial, Array.isArray(partial.questions) ? partial.questions.length : 0) ?? last;
-    if (snap?.questions.length) return send(snap, true);
+    // An emergency has no questions by design: its class and first actions are enough.
+    if (snap && (snap.questions.length || snap.risk === 'urgent')) return send(snap, true);
     throw new Error(`questions did not validate: ${final.error.message.slice(0, 200)}`);
   } catch (err) {
     console.error('questions failed', err);
