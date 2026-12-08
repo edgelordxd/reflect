@@ -47,6 +47,7 @@ async function writeGuide(request, answers, mode, profile) {
   const end = events.at(-1);
   return {
     blocks,
+    sources: events.find((e) => e.kind === 'sources')?.sources,
     stats: end?.kind === 'done' ? (end.stats ?? {}) : {},
     error: end?.kind === 'error' ? end.message : end?.kind === 'done' ? null : 'stream ended without done',
     ms: Date.now() - started,
@@ -174,9 +175,11 @@ export default class ReflectProvider {
           ...(await writeGuide(v.request, answers, stageMode, v.profile)),
         });
       }
-      // Sources, as the app asks for them after a guide is done (src/lib/sources.ts needsSources).
+      // Sources as the app gets them: specialist guides bring them in their stream (searched before writing), other
+      // guides with a key number ask /api/sources after they are done (src/lib/sources.ts needsSources).
       const main = meta.guides.find((g) => g.label === 'main');
-      if (main && !main.mode.urgent && (main.mode.expert || main.blocks.some((b) => b.type === 'stat'))) {
+      if (main?.sources) meta.sources = main.sources;
+      else if (main && !main.mode.urgent && !main.mode.expert && main.blocks.some((b) => b.type === 'stat')) {
         const title = main.blocks.find((b) => b.type === 'meta')?.title ?? '';
         const res = await fetch(BASE + '/api/sources', {
           method: 'POST',
@@ -185,14 +188,19 @@ export default class ReflectProvider {
           signal: AbortSignal.timeout(40_000),
         });
         meta.sources = res.ok ? ((await res.json()).sources ?? []) : [];
-        // Open every link the app would show: sources must be real, reachable pages.
-        for (const s of meta.sources) {
-          const page = await fetch(s.url, { redirect: 'follow', signal: AbortSignal.timeout(15_000) }).catch(
-            () => null,
-          );
-          s.status = page?.status ?? 'no answer';
-          s.alive = !!page && page.status < 400;
-        }
+      } else if (main?.mode.expert && !main.mode.urgent) meta.sources = [];
+      // Open every link the app would show: sources must be real, reachable pages. 401/403/429 mean the site turns
+      // away scripts (a person in a browser gets the page), so only "not found", server errors and silence count as dead.
+      for (const s of meta.sources ?? []) {
+        const page = await fetch(s.url, {
+          redirect: 'follow',
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140 Safari/537.36',
+          },
+          signal: AbortSignal.timeout(15_000),
+        }).catch(() => null);
+        s.status = page?.status ?? 'no answer';
+        s.alive = !!page && (page.status < 400 || [401, 403, 429].includes(page.status));
       }
       const tokens = meta.guides.reduce((n, g) => n + (g.stats.outputTokens ?? 0), 0);
       return { output: render(v.request, meta), metadata: meta, tokenUsage: { completion: tokens, total: tokens } };

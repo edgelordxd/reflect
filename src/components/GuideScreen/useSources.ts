@@ -16,12 +16,15 @@ type Args = {
   expert: boolean;
   urgent: boolean;
   saved?: SavedGuide;
+  /** Pages the guide route searched before writing (specialist topics): shown as they are, no second search. */
+  streamed?: Source[];
 };
 
-/** Sources for laws, money and health: searched once after the guide is done, then kept with the saved guide. */
-export function useSources({ request, answers, guideId, blocks, done, expert, urgent, saved }: Args) {
-  const [sources, setSources] = useState<Source[]>(saved?.sources ?? []);
-  const wanted = done && !urgent && !saved?.sources && needsSources(blocks, expert);
+/** Sources under a guide. Specialist guides (laws, money, health) bring theirs from the search done before writing;
+ *  other guides with a key number are searched once after they are done. Either way they are kept with the guide. */
+export function useSources({ request, answers, guideId, blocks, done, expert, urgent, saved, streamed }: Args) {
+  const [searched, setSearched] = useState<Source[]>(saved?.sources ?? []);
+  const wanted = done && !urgent && !expert && !saved?.sources && needsSources(blocks);
 
   useEffect(() => {
     if (!wanted) return;
@@ -30,7 +33,7 @@ export function useSources({ request, answers, guideId, blocks, done, expert, ur
 
     void fetchSources(request, title, answers, controller.signal).then((found) => {
       if (controller.signal.aborted) return;
-      setSources(found);
+      setSearched(found);
 
       // Kept with the guide (even an empty list), so reopening it does not search again.
       const stored = loadGuides().find((guide) => guide.id === guideId);
@@ -42,5 +45,5 @@ export function useSources({ request, answers, guideId, blocks, done, expert, ur
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wanted, request, guideId]);
 
-  return sources;
+  return streamed?.length ? streamed : searched;
 }

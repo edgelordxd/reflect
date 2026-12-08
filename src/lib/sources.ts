@@ -4,9 +4,9 @@ import type { Block } from './schema';
 import type { Source } from '@/types/guide';
 import { MAX_SOURCE_TITLE, MAX_SOURCES } from './constants/sources';
 
-/** Laws, money and health (intent expert) and any guide with a key number: facts a reader should be able to check. */
-export const needsSources = (blocks: Block[], expert: boolean) =>
-  expert || blocks.some((block) => block.type === 'stat');
+/** A guide with a key number gets sources after it is written (specialist guides are searched before, on the server):
+ *  a figure a reader should be able to check. */
+export const needsSources = (blocks: Block[]) => blocks.some((block) => block.type === 'stat');
 
 /** https pages only, one per site, at most MAX_SOURCES, with a readable title. */
 export function cleanSources(raw: { url?: unknown; title?: unknown }[]): Source[] {

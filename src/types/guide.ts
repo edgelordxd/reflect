@@ -10,6 +10,7 @@ export type QuestionsEvent = { data: Questions; done: boolean };
 /** What the guide endpoint streams to the browser, one JSON object per line. */
 export type GuideEvent =
   | { kind: 'block'; block: Block }
+  | { kind: 'sources'; sources: Source[] }
   | { kind: 'error'; message: string }
   | { kind: 'done'; stats?: Record<string, number | undefined> };
 

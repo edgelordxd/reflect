@@ -5,7 +5,7 @@ import { loadPhoto, streamGuide } from '@/lib/client';
 import { saveGuide } from '@/lib/store';
 import { applyRails, expertNote } from '@/lib/rails';
 import { getStrings } from '@/lib/i18n';
-import type { Answer, GuideMode, SavedGuide } from '@/types/guide';
+import type { Answer, GuideMode, SavedGuide, Source } from '@/types/guide';
 import type { GuidePhase } from './types';
 import { MIN_BLOCKS_TO_KEEP } from './constants';
 
@@ -46,6 +46,8 @@ export function useGuideStream({
   });
 
   const [blocks, setBlocks] = useState<Block[]>(saved?.blocks ?? []);
+  // Pages the server searched before writing (specialist topics), kept with the guide.
+  const [sources, setSources] = useState<Source[] | undefined>(saved?.sources);
   const [phase, setPhase] = useState<GuidePhase>(saved ? 'done' : 'loading');
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -62,6 +64,7 @@ export function useGuideStream({
     expert,
     roadmap,
     step,
+    sources,
   });
 
   useEffect(() => {
@@ -71,6 +74,7 @@ export function useGuideStream({
 
     // Specialist topics open with the app's own note, never the model's words.
     let received: Block[] = expert ? [expertNote(getStrings())] : [];
+    let receivedSources: Source[] | undefined;
 
     const asSaved = (): SavedGuide => ({
       id: guideId,
@@ -83,6 +87,7 @@ export function useGuideStream({
       expert,
       roadmap,
       step,
+      sources: receivedSources,
     });
 
     streamGuide(
@@ -98,6 +103,12 @@ export function useGuideStream({
           received.push(event.block);
           setBlocks([...received]);
           setPhase('streaming');
+          return;
+        }
+
+        if (event.kind === 'sources') {
+          receivedSources = event.sources;
+          setSources(event.sources);
           return;
         }
 
@@ -135,6 +146,7 @@ export function useGuideStream({
   /** Starts again from empty blocks and 'loading'. */
   const retry = () => {
     setBlocks([]);
+    setSources(undefined);
     setPhase('loading');
     setError('');
     setAttempt((previous) => previous + 1);
@@ -143,5 +155,5 @@ export function useGuideStream({
   /** This guide as it is now, for screens that come back to it (follow-ups, "About you"). */
   const snapshot = () => toSaved(blocks);
 
-  return { guideId, blocks, phase, error, retry, snapshot };
+  return { guideId, blocks, sources, phase, error, retry, snapshot };
 }

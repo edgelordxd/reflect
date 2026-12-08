@@ -52,6 +52,11 @@ test('check yourself: the answer and why show right after a tap, never blocking'
 });
 
 test('key number card and sources from a search on a money topic', async ({ app, page }) => {
+  // A specialist topic is searched before the guide is written: the sources come with it, no second search.
+  const afterSearches: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/api/sources')) afterSearches.push(request.url());
+  });
   await app.open();
   await app.ask('understand a mortgage');
   for (const option of ['Just exploring', '150-300k', '10-20%', '25 years', 'Fixed']) await app.answer(option);
@@ -61,4 +66,5 @@ test('key number card and sources from a search on a money topic', async ({ app,
   await page.getByRole('tab', { name: /Ask/ }).click();
   const sources = page.getByRole('region', { name: 'Sources' });
   await expect(sources.getByRole('link', { name: /tax\.gov\.ua/ })).toHaveAttribute('href', 'https://tax.gov.ua/');
+  expect(afterSearches).toHaveLength(0);
 });

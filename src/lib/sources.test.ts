@@ -2,10 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { cleanSources, needsSources } from './sources';
 
 describe('needsSources', () => {
-  it('asks for sources for specialist topics and guides with a key number', () => {
-    expect(needsSources([], true)).toBe(true);
-    expect(needsSources([{ type: 'stat', title: 'Tax', value: '4 496 UAH', caption: '', rows: [] }], false)).toBe(true);
-    expect(needsSources([{ type: 'text', md: 'hi' }], false)).toBe(false);
+  it('asks for sources after writing only for guides with a key number', () => {
+    expect(needsSources([{ type: 'stat', title: 'Tax', value: '4 496 UAH', caption: '', rows: [] }])).toBe(true);
+    expect(needsSources([{ type: 'text', md: 'hi' }])).toBe(false);
   });
 });
 

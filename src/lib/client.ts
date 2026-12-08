@@ -117,7 +117,7 @@ export async function streamGuide(
   await readLines(response, signal, (value) => {
     const event = value as GuideEvent;
     if (!event?.kind) return;
-    if (event.kind !== 'block') finished = true;
+    if (event.kind === 'done' || event.kind === 'error') finished = true;
     onEvent(event);
   });
 

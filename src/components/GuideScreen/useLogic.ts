@@ -34,6 +34,7 @@ export function useLogic(props: GuideScreenProps) {
     expert: !!props.expert,
     urgent: !!props.urgent,
     saved: props.saved,
+    streamed: guide.sources,
   });
 
   // Emergency: the first actions cover the screen until "Got it".

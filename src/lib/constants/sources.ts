@@ -3,3 +3,12 @@ export const MAX_SOURCES = 3;
 
 /** Longest source title shown, in characters (search results can carry whole headlines). */
 export const MAX_SOURCE_TITLE = 90;
+
+/** Longest block of facts from the search handed to the guide model, in characters (keeps the prompt small). */
+export const MAX_FACTS = 2500;
+
+/** Mock mode: fixed official pages, so the UI can be worked on without a key. */
+export const MOCK_SOURCES = [
+  { url: 'https://diia.gov.ua/services/reyestraciya-fop', title: 'Реєстрація ФОП — Дія' },
+  { url: 'https://tax.gov.ua/', title: 'Державна податкова служба України' },
+];

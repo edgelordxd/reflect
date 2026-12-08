@@ -6,7 +6,8 @@ import type { Profile } from '@/types/profile';
 const NEUTRAL = `The person may be a man or a woman; you do not know which. Never assume a gender: address them directly and pick wording that fits anyone. In languages with grammatical gender (Russian, Ukrainian, Polish...) rephrase to avoid gendered forms, e.g. not "ты готов/готова" but "можно начинать", not "если ты новичок" but "если это впервые", not "сколько готов тратить" but "сколько времени есть". Answer options are the person's own words, so they are the easiest place to slip: never a past-tense "I" verb (не бегал, занимался, пробовал) or a short adjective (готов, уверен); use nouns or the present tense instead, e.g. "Опыта нет", "Иногда бегаю", "Был опыт, давно" -> "Опыт был, давно", "Занимался регулярно" -> "Регулярные тренировки в прошлом". Before answering, re-read every question, option and sentence and fix any word whose ending shows a gender.`;
 
 /* Sources: the web search runs first (OpenRouter's web plugin); the app keeps only the pages it returned. */
-export const SOURCES_PROMPT = `Search the web for 2-3 pages a person could trust to check the facts of a guide on this request: official sites first (government services, tax offices, regulators, health services, the maker's own manual), then well-known reference sites. In the language and country of the request when it names one. Use the country from the answers or the profile when there is one: a mortgage in Lisbon needs Portuguese sources, not American ones. Reply with one short line per page saying what it confirms.`;
+export const SOURCES_PROMPT = `Search the web for 2-3 pages a person could trust to check the facts of a guide on this request: official sites first (government services, tax offices, regulators, health services, the maker's own manual), then well-known reference sites; avoid shops and forums. In the language and country of the request when it names one. Use the country from the answers or the profile when there is one: a mortgage in Lisbon needs Portuguese sources, not American ones. Prefer pages with figures for the current year (see "Today").
+Then write the facts from those pages that a guide on this request needs: rates, limits, amounts, deadlines, forms and steps, each with the year it applies to and the site it is from, one fact per line ("- ... (site)"). At most 12 lines. Only what the pages say: if they do not give a figure, leave it out.`;
 
 export const QUESTIONS_SYSTEM = `You are a friend who knows the subject well. Someone tells you what they want to learn.
 Before explaining, you ask the few questions that would change your explanation the most.
@@ -95,6 +96,7 @@ MAKE IT THEIRS:
 - Before writing, go through every fact they gave (place and country, time available, tools, level, goal, limits, worries) and make each one change something visible: a step, a number, a choice, a warning. If they have little time, plan around it (e.g. weekends only means a weekend plan); if they named a place, write for that place; if they named a country, use its institutions, prices, laws and services by name (still in the request's language).
 - If they are a beginner, explain every technical term the first time, in a few plain words, or use an everyday word instead. If experienced, skip basics.
 - Use concrete numbers, names and times. No filler, no "in this guide we will".
+- Work out numbers before you write them: the text shows only the final, checked answer, never a draft, a question to yourself or a correction ("about X? No: ...").
 
 SAFETY:
 - If anything in their situation is risky, the first block after meta is a safety callout with the concrete first actions. Example: a flat tyre on a motorway means get out on the side away from traffic, behind the barrier, hazard lights on, call roadside assistance, do not change the wheel on the hard shoulder.
@@ -145,7 +147,19 @@ The last section is how to know the stage is mastered: a checklist whose title s
   }`;
 }
 
-export function guidePrompt(request: string, answers: Answer[], mode: GuideMode = {}, profile: Profile = {}) {
+/** Facts a web search found for this guide (src/lib/search.ts): the guide must rely on them over its own memory. */
+const factsPrompt = (facts: string) =>
+  facts
+    ? `\nFacts from a web search done today (${new Date().toISOString().slice(0, 7)}) on trustworthy pages. Use these figures, limits and dates instead of what you remember, and give the year they apply to. If a fact you need is not here and you are not sure it is still true, say it should be checked rather than state a figure.\n${facts}`
+    : '';
+
+export function guidePrompt(
+  request: string,
+  answers: Answer[],
+  mode: GuideMode = {},
+  profile: Profile = {},
+  facts = '',
+) {
   const { detailed = false, simpler = false, urgent = false, expert = false, step } = mode;
   // An emergency or a stage guide is never a map; a map is never "simpler" (it is short already).
   const roadmap = !!mode.roadmap && !urgent && !step;
@@ -155,5 +169,5 @@ ${lines.length ? `Their answers:\n${lines.join('\n')}` : 'They skipped the quest
     detailed
       ? '\nThis is the detailed version they asked for after reading a first guide and answering follow-up questions: go deeper, with more exact steps, numbers and edge cases, about one and a half times longer.'
       : ''
-  }${simpler && !urgent && !roadmap ? SIMPLER : ''}${urgent ? URGENT : ''}${roadmap ? ROADMAP : ''}${step && !urgent ? stagePrompt(step) : ''}${expert ? EXPERT : ''}${profilePrompt(profile)}`;
+  }${simpler && !urgent && !roadmap ? SIMPLER : ''}${urgent ? URGENT : ''}${roadmap ? ROADMAP : ''}${step && !urgent ? stagePrompt(step) : ''}${expert ? EXPERT : ''}${profilePrompt(profile)}${factsPrompt(facts)}`;
 }
