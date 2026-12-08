@@ -35,6 +35,8 @@ const names = [
   'waves', // menu: animated background
   'globe', // menu: language
   'user-circle', // menu and guide offer: about you
+  'microphone:bold', // dictation, in the send button's place while the input is empty
+  'stop:fill', // stop dictation
 ];
 // 'name' is the duotone icon; 'name:weight' takes another weight and is keyed 'name-weight'.
 const out = names.map((entry) => {
