@@ -112,7 +112,7 @@ export function GuideScreen({
         </div>
 
         {/* Title and subtitle belong to the first tab only: later tabs start with their section. */}
-        {tab === 0 && <GuideHeader meta={meta} />}
+        {tab === 0 && <GuideHeader meta={meta} writing={writing} request={request} />}
         {guide.phase === 'error' && <GuideError message={guide.error} kept={guide.blocks.length > 0} onRetry={retry} />}
 
         <GuideSections body={body} writing={writing} waiting={writing && !!meta} end={end} onTab={setTab} />

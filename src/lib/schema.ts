@@ -85,13 +85,24 @@ export type QuestionsEvent = { data: Questions; done: boolean };
 const text = z.string().min(1);
 
 export const BlockSchema = z.discriminatedUnion('type', [
+  /* Lenient on purpose: a dropped meta line leaves a finished guide without a title. Extra items are cut, an odd
+     reading time becomes a sane one, a missing subtitle is empty. */
   z.object({
     type: z.literal('meta'),
     title: text,
-    subtitle: text,
-    forYou: z.array(text).max(4),
-    minutes: z.number().int().positive().max(120),
-    sections: z.array(text).max(8),
+    subtitle: z.string().catch(''),
+    forYou: z
+      .array(z.string())
+      .catch([])
+      .transform((a) => a.filter(Boolean).slice(0, 4)),
+    minutes: z
+      .number()
+      .catch(5)
+      .transform((m) => Math.min(120, Math.max(1, Math.round(m)))),
+    sections: z
+      .array(z.string())
+      .catch([])
+      .transform((a) => a.slice(0, 8)),
   }),
   z.object({ type: z.literal('heading'), text, tab: z.string().max(24).optional() }),
   z.object({ type: z.literal('text'), md: text }),
