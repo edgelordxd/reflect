@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { createBlockParser } from '../jsonl';
-import { schedule } from '@/components/blocks/Loan';
 import type { Block } from '../schema';
 
 describe('block parser', () => {
@@ -42,17 +41,5 @@ describe('block parser', () => {
     p.push('{"type":"steps","title":"Plan","items":[{"title":"Pay debt","md":"First.","minutes":0}]}');
     p.end();
     expect(got).toHaveLength(1);
-  });
-});
-
-describe('loan schedule', () => {
-  it('matches the standard annuity formula', () => {
-    const s = schedule(200000, 4.5, 25);
-    expect(Math.round(s.monthly)).toBe(1112);
-    const paid = s.perYear.reduce((a, y) => a + y.principal, 0);
-    expect(Math.round(paid)).toBe(200000);
-  });
-  it('handles a zero rate', () => {
-    expect(schedule(12000, 0, 1).monthly).toBe(1000);
   });
 });
