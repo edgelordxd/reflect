@@ -25,9 +25,11 @@ if (!existsSync(envFile) && !process.env.OPENROUTER_API_KEY)
 const args = ['-y', PROMPTFOO, 'eval', '-c', 'promptfooconfig.yaml', '--no-cache', '--no-table'];
 if (existsSync(envFile)) args.push('--env-file', envFile);
 args.push(...process.argv.slice(2));
+// On Windows npx is npx.cmd, which only starts through a shell.
 const run = spawnSync('npx', args, {
   cwd: here,
   stdio: 'inherit',
+  shell: process.platform === 'win32',
   env: { PROMPTFOO_DISABLE_TELEMETRY: '1', ...process.env },
 });
 // promptfoo exits non-zero when any test fails; the report still matters then.

@@ -28,6 +28,7 @@ npm run eval                    # terminal 2: ~5-8 minutes
 npm run eval:view               # the results table in the browser
 ```
 
+- Windows PowerShell: `$env:RATE_LIMIT='off'; npm run dev` in terminal 1.
 - Only some scenarios: `npm run eval -- --filter-pattern "Pair"`.
 - Another judge: `npm run eval -- --grader openrouter:anthropic/claude-sonnet-5.5`.
 - Against another server: `EVAL_BASE_URL=https://... npm run eval` (that server needs `RATE_LIMIT=off` too; never set it on the public deployment).
