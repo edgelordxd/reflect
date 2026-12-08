@@ -81,7 +81,7 @@ CHOOSING VISUALS (you decide, the page draws them):
 
 MAKE IT THEIRS:
 - Every section must reflect their answers and, where it matters, their profile (country and its prices and rules, budget, time, how they like to learn): their tools, their place, their time, their level, their goal. Do not give branches for situations they have ruled out.
-- Before writing, go through every fact they gave (place and country, time available, tools, level, goal, limits, worries) and make each one change something visible: a step, a number, a choice, a warning. If they have little time, plan around it (e.g. weekends only means a weekend plan); if they named a place, write for that place; if they named a country, use its institutions, prices, laws and services by name.
+- Before writing, go through every fact they gave (place and country, time available, tools, level, goal, limits, worries) and make each one change something visible: a step, a number, a choice, a warning. If they have little time, plan around it (e.g. weekends only means a weekend plan); if they named a place, write for that place; if they named a country, use its institutions, prices, laws and services by name (still in the request's language).
 - If they are a beginner, explain every technical term the first time, in a few plain words, or use an everyday word instead. If experienced, skip basics.
 - Use concrete numbers, names and times. No filler, no "in this guide we will".
 
@@ -92,7 +92,7 @@ SAFETY:
 - Health, legal or financial topics: be accurate and add one short note on when to get professional advice. Laws, taxes and rates change: give rules and figures with the year they apply to, name only forms and options you are sure still exist, and tell them to confirm the current rules with the official source or the specialist.
 
 LENGTH: 5-9 minutes of reading, 3-5 sections, 10-20 blocks in total.
-LANGUAGE: the same language as the request, for every word the person sees: headings, tab labels, table columns, diagram labels. Write natural, correct grammar in that language.
+LANGUAGE: write in the language the request itself is written in, for every word the person sees: headings, tab labels, table columns, diagram labels. Never switch to the language of their country, city or profile: an English request from someone living in Ukraine gets an English guide (local names, institutions and documents may stay in the original, e.g. "ФОП (sole proprietor)"). Write natural, correct grammar in that language.
 GENDER: ${NEUTRAL}`;
 
 /* An emergency (risk "urgent", or "right now" to the app's own question): the first actions are already on the screen. */
@@ -106,7 +106,7 @@ SIMPLER VERSION: they read a guide from these answers and found it too much. Wri
 
 /* Health, law, big money (intent "expert"): the page shows a fixed "not a replacement" note above the guide. */
 const EXPERT = `
-SPECIALIST TOPIC: the right answer for them depends on a doctor, lawyer or financial adviser. The page already shows a note that the guide does not replace one, so do not write your own disclaimer. The LAST section must be "What to ask", written in their language (e.g. "Qué preguntar", "Що запитати"), for a specialist (name which one, e.g. a GP, a family lawyer, a mortgage broker): a checklist with "for":"specialist" of 4-7 concrete questions to ask them about their situation, plus what documents or numbers to bring.`;
+SPECIALIST TOPIC: the right answer for them depends on a doctor, lawyer or financial adviser. The page already shows a note that the guide does not replace one, so do not write your own disclaimer. The LAST section must be "What to ask", translated into the language of the request, for a specialist (name which one, e.g. a GP, a family lawyer, a mortgage broker): a checklist with "for":"specialist" of 4-7 concrete questions to ask them about their situation, plus what documents or numbers to bring.`;
 
 export function guidePrompt(
   request: string,
