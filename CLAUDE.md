@@ -49,6 +49,7 @@ reflect: the user types what they want to learn, answers 3-5 clarifying question
 ```bash
 npm run dev       # http://localhost:3000 (MOCK=1 npm run dev for fixtures)
 npm run check     # lint, format:check, typecheck, test, build: run before every commit
+npm run eval      # evals on real models, with `RATE_LIMIT=off npm run dev` running: see evals/README.md (~$1 a run)
 npm run e2e       # Playwright: the app in a 390px Chrome, MOCK=1, flows + screenshots (builds and starts on :3100)
 npm run e2e:update  # after an intended UI change: new screenshot baselines; look at them before committing
 ```

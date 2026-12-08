@@ -35,6 +35,14 @@ describe('block parser', () => {
       sections: ['1', '2', '3', '4', '5', '6', '7', '8'],
     });
   });
+
+  it('keeps a steps block whose step has 0 minutes (no time given)', () => {
+    const got: Block[] = [];
+    const p = createBlockParser((b) => got.push(b));
+    p.push('{"type":"steps","title":"Plan","items":[{"title":"Pay debt","md":"First.","minutes":0}]}');
+    p.end();
+    expect(got).toHaveLength(1);
+  });
 });
 
 describe('loan schedule', () => {

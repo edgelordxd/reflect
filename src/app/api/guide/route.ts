@@ -60,12 +60,17 @@ export async function POST(req: Request) {
         if (!gone) controller.enqueue(enc.encode(JSON.stringify(e) + '\n'));
       };
       let blocks = 0;
+      let skipped = 0; // lines the model wrote that failed zod: the evals expect 0
+
       const parser = createBlockParser(
         (block) => {
           blocks++;
           send({ kind: 'block', block });
         },
-        (line, why) => console.warn('skipped block:', why, line.slice(0, 120)),
+        (line, why) => {
+          skipped++;
+          console.warn('skipped block:', why, line.slice(0, 120));
+        },
       );
       try {
         let firstMs = 0;
@@ -82,6 +87,7 @@ export async function POST(req: Request) {
           totalMs: Date.now() - started,
           outputTokens: usage?.outputTokens,
           reasoningTokens: usage?.outputTokenDetails?.reasoningTokens,
+          skipped,
         };
         send(blocks ? { kind: 'done', stats } : { kind: 'error', message: 'The guide came back empty. Try again.' });
       } catch (err) {

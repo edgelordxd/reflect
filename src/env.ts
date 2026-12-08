@@ -12,6 +12,8 @@ const schema = z.object({
   OPENROUTER_API_KEY: z.string().min(1).optional(),
   /** MOCK=1 forces fixtures even when a key is set (UI work, demos without spending tokens). */
   MOCK: z.enum(['0', '1']).default('0'),
+  /** RATE_LIMIT=off turns off the per-IP limit, for a local eval run (`npm run eval`). Never set it on Vercel. */
+  RATE_LIMIT: z.enum(['on', 'off']).default('on'),
   QUESTION_MODEL: z.string().min(1).default('claude-sonnet-5-5'),
   GUIDE_MODEL: z.string().min(1).default('claude-sonnet-5-5'),
   OPENROUTER_QUESTION_MODEL: z.string().min(1).default('anthropic/claude-sonnet-5.5'),

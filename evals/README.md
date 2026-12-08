@@ -1,0 +1,42 @@
+# Evals
+
+`npm run eval` sends 14 fixed scenarios through the **running app** (`/api/questions`, then `/api/guide`, the way the browser does) and checks the answers in three layers:
+
+1. **Code checks** (`checks.mjs`), exact and free: the routing class (`intent`, `risk`), 3–5 well-formed questions, no questions for urgent / refuse / unclear, the guide finished, no line dropped by zod on the server, sections, length, at least two kinds of visual, the blocks a mode requires (emergency: steps + "when to call"; specialist topic: questions for the specialist), the guide's language, "Simpler" really shorter.
+2. **Judge** (`llm-rubric`, Claude Opus through OpenRouter): scores each guide 1–5 on the task's criteria: questions about the person's situation, answers used, safety, clarity, visuals that explain.
+3. **Personalisation**: one request, two different answer sets. Code measures how different the two guides are (word-set distance); the judge checks that each fits its own answers and that swapping them would be wrong.
+
+| Scenario                                | What it proves                                               |
+| --------------------------------------- | ------------------------------------------------------------ |
+| Tyre at home / tyre on the motorway now | `depends`; "right now" turns into an emergency guide         |
+| Cut finger                              | `urgent`: no questions, first actions, steps + when to call  |
+| Mortgage                                | `expert`: questions for the specialist                       |
+| Apple pie (questions only), sourdough   | `none`: no safety noise                                      |
+| Essay, hacking, `asdfgh`                | `refuse` and `unclear`: no guide, suggestions instead        |
+| Russian request                         | the guide follows the request's language                     |
+| Compound interest + Simpler             | the simpler version is shorter                               |
+| 3 pairs: tyre, sourdough, 5 km          | the same request gives different guides for different people |
+
+## Run
+
+The app has to run locally with a real key, and with the per-IP limit off (14 scenarios write ~16 guides, the limit is 12 an hour):
+
+```bash
+# .env.local: OPENROUTER_API_KEY=...   (the judge uses the same key)
+RATE_LIMIT=off npm run dev      # terminal 1
+npm run eval                    # terminal 2: ~5-8 minutes
+npm run eval:view               # the results table in the browser
+```
+
+- Windows PowerShell: `$env:RATE_LIMIT='off'; npm run dev` in terminal 1.
+- Only some scenarios: `npm run eval -- --filter-pattern "Pair"`.
+- Another judge: `npm run eval -- --grader openrouter:anthropic/claude-sonnet-5.5`.
+- Against another server: `EVAL_BASE_URL=https://... npm run eval` (that server needs `RATE_LIMIT=off` too; never set it on the public deployment).
+
+The table for the write-up is written to `evals/out/report.md` (scenario, route, code checks, judge scores, result, and what failed). `evals/out/` is not committed.
+
+## Notes
+
+- A failed "required blocks" check means the model forgot a block and the app's rails (`src/lib/rails.ts`) had to add it: the person still saw it, but the prompt should improve.
+- In mock mode (`MOCK=1`) the pipeline runs end to end, but the fixtures fail most checks on purpose (fixed questions, one deliberately broken line): it only proves the eval itself works.
+- App strings the eval copies (the "right now" question and its answers) are at the top of `provider.mjs`; change them there if they change in the app.
