@@ -4,9 +4,9 @@ import { guidePrompt } from './prompts';
 describe('guidePrompt modes', () => {
   const answers = [{ question: 'Spare?', answer: 'Yes' }];
   it('asks for the short, plain version with simpler', () => {
-    const p = guidePrompt('change a tyre', answers, false, {}, false, false, true);
-    expect(p).toContain('SIMPLER VERSION');
-    expect(p).toContain('2-4 minutes');
+    const prompt = guidePrompt('change a tyre', answers, false, {}, false, false, true);
+    expect(prompt).toContain('SIMPLER VERSION');
+    expect(prompt).toContain('2-4 minutes');
   });
   it('leaves it out by default and in an emergency', () => {
     expect(guidePrompt('change a tyre', answers)).not.toContain('SIMPLER');

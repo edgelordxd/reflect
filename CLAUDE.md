@@ -21,14 +21,16 @@ reflect: the user types what they want to learn, answers 3-5 clarifying question
 - Guides are kept in localStorage only; there is no database or auth. The current screen, answers in progress and the open guide are kept in sessionStorage (`src/lib/session.ts`), so a reload or pull-to-refresh lands on the same place.
 - "About you" profile (`src/lib/profile.ts`, localStorage `profile:v1`): optional, offered at the end of a guide and in the menu; `client.ts` sends it with every request, routes clean it with `cleanProfile`, prompts add it via `profilePrompt`.
 - Design source of truth: the design system page (https://claude.ai/artifact/LdE2NqecN2wxPJL6s6hKdJ). Change it first, then the app.
-- Interface text lives in `src/lib/i18n.ts` (English and Ukrainian, gender-neutral); use `useT()`, never hard-code UI strings. Guides follow the request's language.
+- Interface text lives in `src/lib/i18n.ts` (English and Ukrainian, gender-neutral); use `useStrings()` (or `getStrings()` outside React), never hard-code UI strings. Guides follow the request's language.
 - Calm mode: `html[data-bg='still']` (`src/lib/prefs.ts`) freezes the liquid background and the logo waves.
 
 ## Code layout
 
-- Components only draw. Screen logic lives in hooks in `src/hooks/` (`useAppFlow`, `useGuideStream`, `useFollowUps`, `useQuestionFlow`, ...); logic that needs no React lives in `src/lib/` with tests next to it.
-- Split by job, not by size: one hook per concern, a sub-component when a part has its own state or is reused. No wrappers for one line.
-- Types used in two or more places live in `src/types/` (`guide.ts`, `flow.ts`, `profile.ts`); types inferred from zod stay next to their schema in `src/lib/schema.ts`, component props stay in the component.
+- One folder per component: `src/components/<Name>/index.tsx` (markup only), `useLogic.ts` (its state, effects and handlers, one hook that `index.tsx` calls), `types.ts` (its props and local types). A component without logic or props skips those files.
+- Screens and pieces used by several components sit at the top of `src/components/`; a part used by one component only lives in a folder inside it (`AskScreen/Menu/`, `GuideScreen/GuideSections/GuideTabs/`).
+- A big concern gets its own hook file next to `useLogic.ts`, which composes them (`App/useFlow.ts`, `GuideScreen/useGuideStream.ts`, `Composer/useKeyboardLift.ts`). Plain functions with no React go in a file named by their job (`App/stages.ts`, `Loan/schedule.ts`), with tests next to them; logic shared app-wide lives in `src/lib/`.
+- Readable for a person: full names (`visualViewport`, `animationFrameId`, `question`, `strings`), never one- or two-letter variables except `x`/`y` and `id`; a blank line between steps; a short comment where the reason is not obvious from the code.
+- Types used by several components or files live in `src/types/` (`guide.ts`, `flow.ts`, `profile.ts`); types inferred from zod stay next to their schema in `src/lib/schema.ts`.
 - Styles stay in `src/styles/` CSS with design-system tokens; no inline styles except per-item CSS variables (`--i`, `--p`).
 
 ## Rules

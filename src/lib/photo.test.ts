@@ -20,14 +20,14 @@ describe('queryStems', () => {
 describe('rank', () => {
   it('keeps only photos that name what was asked', () => {
     const got = rank([cand('Team Lotus Duxford'), cand('Car jack, 4-way lug wrench and tires')], 'lug wrench');
-    expect(got.map((c) => c.text)).toEqual(['Car jack, 4-way lug wrench and tires']);
+    expect(got.map((candidate) => candidate.text)).toEqual(['Car jack, 4-way lug wrench and tires']);
   });
   it('needs half the words of a longer query and puts better matches first', () => {
     const got = rank(
       [cand('car wheel on a road'), cand('jack lifting a car wheel'), cand('wheel')],
       'car jack lifting wheel',
     );
-    expect(got.map((c) => c.text)).toEqual(['jack lifting a car wheel', 'car wheel on a road']);
+    expect(got.map((candidate) => candidate.text)).toEqual(['jack lifting a car wheel', 'car wheel on a road']);
   });
   it('drops thin strips and tiny files', () => {
     expect(rank([cand('lug wrench', 2000, 400), cand('lug wrench', 300, 200)], 'lug wrench')).toEqual([]);
@@ -39,7 +39,7 @@ describe('rank', () => {
 
 describe('source mapping', () => {
   it('reads an Openverse result and swaps a huge original for the thumbnail', () => {
-    const c = fromOpenverse({
+    const candidate = fromOpenverse({
       url: 'https://up/big.jpg',
       thumbnail: 'https://api/thumb/',
       width: 3000,
@@ -51,12 +51,12 @@ describe('source mapping', () => {
       foreign_landing_url: 'https://land',
       tags: [{ name: 'bread' }],
     });
-    expect(c).toMatchObject({ src: 'https://api/thumb/', license: 'CC BY-SA 4.0', credit: 'Ann' });
-    expect(c?.text).toContain('bread');
+    expect(candidate).toMatchObject({ src: 'https://api/thumb/', license: 'CC BY-SA 4.0', credit: 'Ann' });
+    expect(candidate?.text).toContain('bread');
     expect(fromOpenverse({ url: 'https://u', width: 10 })).toBeNull();
   });
   it('reads a Commons page and strips HTML from the author', () => {
-    const c = fromCommons({
+    const candidate = fromCommons({
       title: 'File:Tire iron.jpg',
       imageinfo: [
         {
@@ -68,6 +68,6 @@ describe('source mapping', () => {
         },
       ],
     });
-    expect(c).toMatchObject({ credit: 'Bob', license: 'CC BY 2.0', text: 'Tire iron.jpg ' });
+    expect(candidate).toMatchObject({ credit: 'Bob', license: 'CC BY 2.0', text: 'Tire iron.jpg ' });
   });
 });

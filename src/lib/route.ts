@@ -16,20 +16,24 @@ export type Route =
   | { kind: 'questions'; data: Questions; expert: boolean };
 
 /** A missing or unknown intent counts as 'learn': the guide prompt keeps its own safety rules. */
-export function readIntent(v: unknown): Intent {
-  return v === 'expert' || v === 'unclear' || v === 'refuse' || v === 'learn' ? v : 'learn';
+export function readIntent(value: unknown): Intent {
+  return value === 'expert' || value === 'unclear' || value === 'refuse' || value === 'learn' ? value : 'learn';
 }
 
-export function readSuggestions(v: unknown): string[] {
-  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && !!x.trim()).slice(0, 3) : [];
+/** Up to three non-empty suggestions from the model, or none. */
+export function readSuggestions(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === 'string' && !!item.trim()).slice(0, 3);
 }
 
-export function route(raw: Questions, s: Dict): Route {
+export function route(raw: Questions, strings: Dict): Route {
   const intent = readIntent(raw.intent);
   if (intent === 'refuse' || intent === 'unclear')
     return { kind: intent, suggestions: readSuggestions(raw.suggestions) };
-  const data = planQuestions(raw, s);
-  if (data.risk === 'urgent') return { kind: 'urgent', firstActions: firstActions(data, s) };
+
+  const data = planQuestions(raw, strings);
+  if (data.risk === 'urgent') return { kind: 'urgent', firstActions: firstActions(data, strings) };
+
   return { kind: 'questions', data, expert: intent === 'expert' };
 }
 

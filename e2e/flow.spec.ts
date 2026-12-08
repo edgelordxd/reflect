@@ -94,7 +94,7 @@ test('reload in the middle of the questions keeps the place and the answers', as
   await app.ask('change a flat tyre');
   await app.answer('No, I am somewhere safe');
   await expect(page.getByRole('heading', { name: 'What do you have in the boot?' })).toBeVisible();
-  // A reload while questions are still arriving keeps only those that arrived (by design, src/hooks/useAppFlow.ts).
+  // A reload while questions are still arriving keeps only those that arrived (by design, src/components/App/stages.ts).
   await (await questions).finished();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'What do you have in the boot?' })).toBeVisible();

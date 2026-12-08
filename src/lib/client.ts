@@ -1,5 +1,5 @@
 import type { Questions } from './schema';
-import { t } from '@/lib/i18n';
+import { getStrings } from '@/lib/i18n';
 import { loadProfile } from '@/lib/profile';
 import type { Answer, GuideEvent, GuideMode, Photo, QuestionsEvent } from '@/types/guide';
 
@@ -12,38 +12,44 @@ export const OFFLINE_MESSAGE = 'No internet connection.';
 async function send(url: string, init: RequestInit): Promise<Response> {
   try {
     return await fetch(url, init);
-  } catch (err) {
-    if (init.signal?.aborted) throw err;
+  } catch (error) {
+    if (init.signal?.aborted) throw error;
     window.dispatchEvent(new Event(OFFLINE_EVENT));
-    throw new Error(OFFLINE_MESSAGE, { cause: err });
+    throw new Error(OFFLINE_MESSAGE, { cause: error });
   }
 }
 
 /** Reads NDJSON lines from a response body, one parsed object per complete line. False if the stream broke. */
-async function readLines(res: Response, signal: AbortSignal | undefined, onLine: (v: unknown) => void) {
-  if (!res.body) return false;
-  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-  let buf = '';
+async function readLines(response: Response, signal: AbortSignal | undefined, onLine: (value: unknown) => void) {
+  if (!response.body) return false;
+
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = '';
+
   for (;;) {
     let chunk: ReadableStreamReadResult<string>;
     try {
       chunk = await reader.read();
-    } catch (err) {
-      if (signal?.aborted) throw err;
+    } catch (error) {
+      if (signal?.aborted) throw error;
       if (!navigator.onLine) window.dispatchEvent(new Event(OFFLINE_EVENT));
       return false;
     }
+
     if (chunk.done) return true;
-    buf += chunk.value;
-    let nl: number;
-    while ((nl = buf.indexOf('\n')) !== -1) {
-      const line = buf.slice(0, nl).trim();
-      buf = buf.slice(nl + 1);
+    buffer += chunk.value;
+
+    // Hand over every complete line; a half line waits in the buffer for the next chunk.
+    let newlineAt: number;
+    while ((newlineAt = buffer.indexOf('\n')) !== -1) {
+      const line = buffer.slice(0, newlineAt).trim();
+      buffer = buffer.slice(newlineAt + 1);
       if (!line) continue;
+
       try {
         onLine(JSON.parse(line));
-      } catch (err) {
-        console.warn('[client] skipped a broken line', String(err).slice(0, 80));
+      } catch (error) {
+        console.warn('[client] skipped a broken line', String(error).slice(0, 80));
       }
     }
   }
@@ -55,30 +61,39 @@ async function readLines(res: Response, signal: AbortSignal | undefined, onLine:
  */
 export async function fetchQuestions(
   request: string,
-  opts: { deeper?: boolean; answers?: Answer[]; signal?: AbortSignal; onUpdate?: (q: Questions) => void } = {},
+  options: {
+    deeper?: boolean;
+    answers?: Answer[];
+    signal?: AbortSignal;
+    onUpdate?: (questions: Questions) => void;
+  } = {},
 ): Promise<Questions> {
-  const { deeper, answers, signal, onUpdate } = opts;
-  const res = await send('/api/questions', {
+  const { deeper, answers, signal, onUpdate } = options;
+  const response = await send('/api/questions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ request, deeper, answers, profile: loadProfile() }),
     signal,
   });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data.error ?? t().errGeneric);
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.error ?? getStrings().errGeneric);
   }
-  let last: Questions | null = null;
+
+  let latest: Questions | null = null;
   let finished = false;
-  await readLines(res, signal, (v) => {
-    const e = v as QuestionsEvent;
-    if (!e?.data) return;
-    last = e.data;
-    if (e.done) finished = true;
-    else onUpdate?.(e.data);
+
+  await readLines(response, signal, (value) => {
+    const event = value as QuestionsEvent;
+    if (!event?.data) return;
+    latest = event.data;
+    if (event.done) finished = true;
+    else onUpdate?.(event.data);
   });
-  if (last && (finished || (last as Questions).questions.length)) return last;
-  throw new Error(t().errDropped);
+
+  // A cut-off stream still counts if some questions arrived.
+  if (latest && (finished || (latest as Questions).questions.length)) return latest;
+  throw new Error(getStrings().errDropped);
 }
 
 /** Reads the guide as NDJSON events and hands each one over as soon as its line is complete. */
@@ -86,28 +101,31 @@ export async function streamGuide(
   request: string,
   answers: Answer[],
   mode: GuideMode,
-  onEvent: (e: GuideEvent) => void,
+  onEvent: (event: GuideEvent) => void,
   signal?: AbortSignal,
 ) {
-  const res = await send('/api/guide', {
+  const response = await send('/api/guide', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ request, answers, ...mode, profile: loadProfile() }),
     signal,
   });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data.error ?? t().errGuideStart);
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.error ?? getStrings().errGuideStart);
   }
+
   let finished = false;
-  await readLines(res, signal, (v) => {
-    const e = v as GuideEvent;
-    if (!e?.kind) return;
-    if (e.kind !== 'block') finished = true;
-    onEvent(e);
+
+  await readLines(response, signal, (value) => {
+    const event = value as GuideEvent;
+    if (!event?.kind) return;
+    if (event.kind !== 'block') finished = true;
+    onEvent(event);
   });
+
   // The connection dropped without a final event (timeout, phone went to sleep).
-  if (!finished) onEvent({ kind: 'error', message: t().errDroppedShort });
+  if (!finished) onEvent({ kind: 'error', message: getStrings().errDroppedShort });
 }
 
 /** Found photos by query, shared by the stream (which starts the search as soon as a photo block arrives) and the
@@ -116,31 +134,33 @@ const photos = new Map<string, Promise<Photo | null>>();
 
 export function loadPhoto(query: string): Promise<Photo | null> {
   const key = query.trim().toLowerCase();
-  let p = photos.get(key);
-  if (!p) {
-    p = fetch(`/api/photo?q=${encodeURIComponent(key)}`)
-      .then((r) => (r.ok ? (r.json() as Promise<{ photo: Photo | null }>) : { photo: null }))
+  let pending = photos.get(key);
+
+  if (!pending) {
+    pending = fetch(`/api/photo?q=${encodeURIComponent(key)}`)
+      .then((response) => (response.ok ? (response.json() as Promise<{ photo: Photo | null }>) : { photo: null }))
       .then(({ photo }) => (photo ? preload(photo) : null))
-      .catch((err) => {
-        console.warn('[photo] not loaded:', String(err).slice(0, 80));
+      .catch((error) => {
+        console.warn('[photo] not loaded:', String(error).slice(0, 80));
         photos.delete(key); // a network blip should not hide the photo for the whole visit
         return null;
       });
-    photos.set(key, p);
+    photos.set(key, pending);
   }
-  return p;
+
+  return pending;
 }
 
 /** Resolves once the browser has the file, so the photo appears whole; null if it fails to load. */
 function preload(photo: Photo): Promise<Photo | null> {
   return new Promise((resolve) => {
-    const img = new Image();
-    img.referrerPolicy = 'no-referrer';
-    img.onload = () => resolve(photo);
-    img.onerror = () => {
+    const image = new Image();
+    image.referrerPolicy = 'no-referrer';
+    image.onload = () => resolve(photo);
+    image.onerror = () => {
       console.warn('[photo] file failed to load');
       resolve(null);
     };
-    img.src = photo.src;
+    image.src = photo.src;
   });
 }

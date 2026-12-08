@@ -1,0 +1,140 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import type { Block } from '@/lib/schema';
+import { loadPhoto, streamGuide } from '@/lib/client';
+import { saveGuide } from '@/lib/store';
+import { applyRails, expertNote } from '@/lib/rails';
+import { getStrings } from '@/lib/i18n';
+import type { Answer, GuideMode, SavedGuide } from '@/types/guide';
+import type { GuidePhase } from './types';
+
+/** A guide cut off by an error is still saved when it has more blocks than this. */
+const MIN_BLOCKS_TO_KEEP = 3;
+
+type Args = GuideMode & {
+  request: string;
+  answers: Answer[];
+  /** A guide from the library: shown as it is, nothing is streamed until retry(). */
+  saved?: SavedGuide;
+  /** The first actions already on screen in an emergency; the rails reuse them. */
+  firstActions?: string;
+  /** Called once the finished guide is saved. */
+  onSaved?: (guide: SavedGuide) => void;
+};
+
+/**
+ * Streams one guide: blocks as they arrive, then the output rails (src/lib/rails.ts), then it is saved.
+ * A cut-off guide keeps the blocks that arrived and is saved if it is long enough to be useful.
+ */
+export function useGuideStream({
+  request,
+  answers,
+  saved: savedProp,
+  detailed = false,
+  simpler = false,
+  urgent = false,
+  expert = false,
+  firstActions,
+  onSaved,
+}: Args) {
+  // Only the first value counts: a guide that finishes here is handed back as `saved`, which must not restart it.
+  const [saved] = useState(savedProp);
+
+  const latestOnSaved = useRef(onSaved);
+  useEffect(() => {
+    latestOnSaved.current = onSaved;
+  });
+
+  const [blocks, setBlocks] = useState<Block[]>(saved?.blocks ?? []);
+  const [phase, setPhase] = useState<GuidePhase>(saved ? 'done' : 'loading');
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const [guideId] = useState(() => saved?.id ?? crypto.randomUUID());
+
+  const toSaved = (guideBlocks: Block[]): SavedGuide => ({
+    id: guideId,
+    request,
+    answers,
+    blocks: guideBlocks,
+    at: Date.now(),
+    detailed,
+    simpler,
+    expert,
+  });
+
+  useEffect(() => {
+    if (saved && attempt === 0) return;
+
+    const controller = new AbortController();
+
+    // Specialist topics open with the app's own note, never the model's words.
+    let received: Block[] = expert ? [expertNote(getStrings())] : [];
+
+    const asSaved = (): SavedGuide => ({
+      id: guideId,
+      request,
+      answers,
+      blocks: received,
+      at: Date.now(),
+      detailed,
+      simpler,
+      expert,
+    });
+
+    streamGuide(
+      request,
+      answers,
+      { detailed, simpler, urgent, expert },
+      (event) => {
+        if (event.kind === 'block') {
+          if (event.block.type === 'photo') void loadPhoto(event.block.query); // search now, before its tab is opened
+          received.push(event.block);
+          setBlocks([...received]);
+          setPhase('streaming');
+          return;
+        }
+
+        if (event.kind === 'done') {
+          const railed = applyRails(received, { urgent, expert, firstActions }, getStrings());
+          if (railed.added.length) {
+            console.warn('[guide] rails added missing blocks:', railed.added.join(', '));
+            received = railed.blocks;
+            setBlocks([...received]);
+          }
+
+          setPhase('done');
+          const finished = asSaved();
+          saveGuide(finished);
+          latestOnSaved.current?.(finished);
+          return;
+        }
+
+        // An error event: keep what arrived, and save it if it is long enough to be useful.
+        setError(event.message);
+        setPhase('error');
+        if (received.length > MIN_BLOCKS_TO_KEEP) saveGuide(asSaved());
+      },
+      controller.signal,
+    ).catch((streamError) => {
+      if (controller.signal.aborted) return;
+      console.error('[guide] stream failed', streamError);
+      setError((streamError as Error).message);
+      setPhase('error');
+    });
+
+    return () => controller.abort();
+  }, [request, answers, saved, attempt, detailed, simpler, urgent, expert, firstActions, guideId]);
+
+  /** Starts again from empty blocks and 'loading'. */
+  const retry = () => {
+    setBlocks([]);
+    setPhase('loading');
+    setError('');
+    setAttempt((previous) => previous + 1);
+  };
+
+  /** This guide as it is now, for screens that come back to it (follow-ups, "About you"). */
+  const snapshot = () => toSaved(blocks);
+
+  return { guideId, blocks, phase, error, retry, snapshot };
+}

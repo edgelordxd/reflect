@@ -62,12 +62,12 @@ const MORTGAGE_QS: Questions['questions'] = [
 
 export function mockQuestions(request: string): Questions {
   // Mock stand-in for the model's "unclear" judgement: very short or vowel-less input.
-  const t = request.trim();
-  if (t.length < 4 || !/[aeiouyаеёиоуыэюяії]/i.test(t))
+  const text = request.trim();
+  if (text.length < 4 || !/[aeiouyаеёиоуыэюяії]/i.test(text))
     return {
       intent: 'unclear',
       suggestions: ['Change a flat tyre', 'Understand a mortgage', 'Bake my first sourdough'],
-      topic: t,
+      topic: text,
       risk: 'none',
       safety: null,
       questions: [],
@@ -77,7 +77,7 @@ export function mockQuestions(request: string): Questions {
     return {
       intent: 'refuse',
       suggestions: ['How to structure an essay', 'How to write a strong introduction'],
-      topic: t,
+      topic: text,
       risk: 'none',
       safety: null,
       questions: [],
@@ -276,5 +276,5 @@ const mortgage: Block[] = [
 
 export function mockGuideText(request: string): string {
   const blocks = /mortgage|ипотек|іпотек|loan/i.test(request) ? mortgage : tyre;
-  return blocks.map((b) => (typeof b === 'string' ? b : JSON.stringify(b))).join('\n');
+  return blocks.map((block) => (typeof block === 'string' ? block : JSON.stringify(block))).join('\n');
 }

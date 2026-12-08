@@ -18,16 +18,18 @@ export function setBgAnimated(on: boolean) {
   try {
     localStorage.setItem(BG_KEY, on ? 'live' : 'still');
     localStorage.setItem(OFFER_KEY, '1'); // a choice made anywhere retires the first-visit offer
-  } catch (err) {
-    console.error('[bg] could not save the background choice', err);
+  } catch (error) {
+    console.error('[bg] could not save the background choice', error);
   }
-  listeners.forEach((f) => f());
+
+  listeners.forEach((notify) => notify());
 }
 
-function subscribe(f: () => void) {
-  listeners.add(f);
-  return () => listeners.delete(f);
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
 }
+
 export function useBgAnimated(): boolean {
   return useSyncExternalStore(subscribe, isBgAnimated, () => true);
 }
@@ -36,15 +38,16 @@ export function useBgAnimated(): boolean {
 export function offerSeen(): boolean {
   try {
     return localStorage.getItem(OFFER_KEY) === '1' || localStorage.getItem(BG_KEY) !== null;
-  } catch (err) {
-    console.error('[bg] could not read the offer flag', err);
+  } catch (error) {
+    console.error('[bg] could not read the offer flag', error);
     return true;
   }
 }
+
 export function dismissOffer() {
   try {
     localStorage.setItem(OFFER_KEY, '1');
-  } catch (err) {
-    console.error('[bg] could not save the offer flag', err);
+  } catch (error) {
+    console.error('[bg] could not save the offer flag', error);
   }
 }

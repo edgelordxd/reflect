@@ -44,7 +44,7 @@ const en = {
   listening: 'Listening…',
   micBlocked: 'Microphone access is off',
   back: 'Back',
-  ofTotal: (i: number, n: number) => `${i} of ${n}`,
+  ofTotal: (current: number, total: number) => `${current} of ${total}`,
   staySafe: 'First, stay safe',
   gotIt: 'Got it',
   callEmergency: 'Call 112',
@@ -102,10 +102,10 @@ const en = {
   keptAbove: 'What arrived is kept above.',
   keptAnswers: 'Your answers are kept, so retrying takes one tap.',
   deeperTitle: 'Want a more detailed guide?',
-  deeperText: (n: number) =>
-    `Answer ${n} more ${n === 1 ? 'question' : 'questions'} about what is still open, and get a deeper version written for you.`,
+  deeperText: (count: number) =>
+    `Answer ${count} more ${count === 1 ? 'question' : 'questions'} about what is still open, and get a deeper version written for you.`,
   deeperTextLoading: 'A few more questions about what is still open, and a deeper version written for you.',
-  answerMore: (n: number) => `Answer ${n} more`,
+  answerMore: (count: number) => `Answer ${count} more`,
   askMore: 'Ask me more',
   fitTitle: 'Did this fit your situation?',
   fitText: 'Ask for a different take. Your answers stay the same.',
@@ -118,18 +118,18 @@ const en = {
   photo: 'Photo',
   guideSections: 'Guide sections',
   next: (tab: string) => `Next: ${tab}`,
-  min: (n: number) => `${n} min`,
+  min: (count: number) => `${count} min`,
   monthly: 'Monthly',
   interestTotal: 'Interest in total',
   interest: 'Interest',
   paysOff: 'Pays off the loan',
-  years: (n: number) => `Years 1–${n}`,
+  years: (count: number) => `Years 1–${count}`,
   rate: 'Rate',
   yearsLabel: 'Years',
-  less: (l: string) => `Less ${l}`,
-  more: (l: string) => `More ${l}`,
-  loanAria: (n: number) => `Each year's payments split into interest and principal over ${n} years`,
-  flip: (y: number) => `From year ${y} most of each payment lowers the debt. `,
+  less: (label: string) => `Less ${label}`,
+  more: (label: string) => `More ${label}`,
+  loanAria: (count: number) => `Each year's payments split into interest and principal over ${count} years`,
+  flip: (year: number) => `From year ${year} most of each payment lowers the debt. `,
   libEmpty: 'No guides yet. The ones you get are kept here, on this device.',
   deleteGuide: 'Delete guide',
   offlineTitle: 'No connection',
@@ -142,13 +142,13 @@ const en = {
   errOffline: 'No internet connection.',
   aboutYou: 'About you',
   profileOfferTitle: 'Make the next guides fit you',
-  profileOfferText: (n: number) =>
-    `${n} short questions about you, about a minute. Next time there is less to ask. Kept only on this device.`,
+  profileOfferText: (count: number) =>
+    `${count} short questions about you, about a minute. Next time there is less to ask. Kept only on this device.`,
   fillIn: 'Fill in',
   notNow: 'Not now',
   skip: 'Skip',
   profileSaved: 'Saved. The next guides will take it into account.',
-  profileCount: (n: number, total: number) => `${n} of ${total}`,
+  profileCount: (count: number, total: number) => `${count} of ${total}`,
   profileEmpty: 'Not filled in',
   profileIntro: 'Every guide takes this into account. Kept only on this device. Tap a line to change it.',
   notAnswered: 'Not answered',
@@ -234,7 +234,7 @@ const uk: Dict = {
   listening: 'Слухаю…',
   micBlocked: 'Доступ до мікрофона вимкнено',
   back: 'Назад',
-  ofTotal: (i, n) => `${i} з ${n}`,
+  ofTotal: (current, total) => `${current} з ${total}`,
   staySafe: 'Спершу безпека',
   gotIt: 'Зрозуміло',
   callEmergency: 'Подзвонити 112',
@@ -292,10 +292,10 @@ const uk: Dict = {
   keptAbove: 'Те, що встигло прийти, лишилося вище.',
   keptAnswers: 'Твої відповіді збережено, повтор в один дотик.',
   deeperTitle: 'Хочеш детальніший гайд?',
-  deeperText: (n) =>
-    `Ще ${n} ${n === 1 ? 'відповідь' : n < 5 ? 'відповіді' : 'відповідей'} про те, що лишилося відкритим, і отримаєш глибшу версію саме для тебе.`,
+  deeperText: (count) =>
+    `Ще ${count} ${count === 1 ? 'відповідь' : count < 5 ? 'відповіді' : 'відповідей'} про те, що лишилося відкритим, і отримаєш глибшу версію саме для тебе.`,
   deeperTextLoading: 'Ще кілька запитань про те, що лишилося відкритим, і глибша версія саме для тебе.',
-  answerMore: (n) => `Ще ${n} ${n === 1 ? 'відповідь' : n < 5 ? 'відповіді' : 'відповідей'}`,
+  answerMore: (count) => `Ще ${count} ${count === 1 ? 'відповідь' : count < 5 ? 'відповіді' : 'відповідей'}`,
   askMore: 'Запитай ще',
   fitTitle: 'Чи підійшло це до твоєї ситуації?',
   fitText: 'Попроси інший варіант. Відповіді лишаються ті самі.',
@@ -306,18 +306,18 @@ const uk: Dict = {
   photo: 'Фото',
   guideSections: 'Розділи гайду',
   next: (tab) => `Далі: ${tab}`,
-  min: (n) => `${n} хв`,
+  min: (count) => `${count} хв`,
   monthly: 'Щомісяця',
   interestTotal: 'Відсотки загалом',
   interest: 'Відсотки',
   paysOff: 'Гасить борг',
-  years: (n) => `Роки 1–${n}`,
+  years: (count) => `Роки 1–${count}`,
   rate: 'Ставка',
   yearsLabel: 'Роки',
-  less: (l) => `Менше: ${l}`,
-  more: (l) => `Більше: ${l}`,
-  loanAria: (n) => `Платежі кожного року, поділені на відсотки й тіло боргу, за ${n} років`,
-  flip: (y) => `З ${y}-го року більша частина платежу гасить борг. `,
+  less: (label) => `Менше: ${label}`,
+  more: (label) => `Більше: ${label}`,
+  loanAria: (count) => `Платежі кожного року, поділені на відсотки й тіло боргу, за ${count} років`,
+  flip: (year) => `З ${year}-го року більша частина платежу гасить борг. `,
   libEmpty: 'Гайдів ще немає. Ті, що отримаєш, зберігаються тут, на цьому пристрої.',
   deleteGuide: 'Видалити гайд',
   offlineTitle: "Немає з'єднання",
@@ -330,13 +330,13 @@ const uk: Dict = {
   errOffline: 'Немає інтернету.',
   aboutYou: 'Про тебе',
   profileOfferTitle: 'Наступні гайди — під тебе',
-  profileOfferText: (n: number) =>
-    `${n} коротких запитань про тебе, приблизно хвилина. Наступного разу питати доведеться менше. Зберігається лише на цьому пристрої.`,
+  profileOfferText: (count: number) =>
+    `${count} коротких запитань про тебе, приблизно хвилина. Наступного разу питати доведеться менше. Зберігається лише на цьому пристрої.`,
   fillIn: 'Заповнити',
   notNow: 'Не зараз',
   skip: 'Пропустити',
   profileSaved: 'Збережено. Наступні гайди це врахують.',
-  profileCount: (n: number, total: number) => `${n} з ${total}`,
+  profileCount: (count: number, total: number) => `${count} з ${total}`,
   profileEmpty: 'Не заповнено',
   profileIntro: 'Кожен гайд це враховує. Зберігається лише на цьому пристрої. Торкнись рядка, щоб змінити.',
   notAnswered: 'Без відповіді',
@@ -406,10 +406,10 @@ const listeners = new Set<() => void>();
 
 function initial(): Lang {
   try {
-    const v = localStorage.getItem(KEY);
-    if (v === 'en' || v === 'uk') return v;
-  } catch (err) {
-    console.error('[lang] could not read the saved language', err);
+    const saved = localStorage.getItem(KEY);
+    if (saved === 'en' || saved === 'uk') return saved;
+  } catch (error) {
+    console.error('[lang] could not read the saved language', error);
   }
   return navigator.language?.toLowerCase().startsWith('uk') ? 'uk' : 'en';
 }
@@ -423,24 +423,26 @@ export function getLang(): Lang {
   return current;
 }
 
-export function setLang(l: Lang) {
-  current = l;
-  document.documentElement.lang = l;
+export function setLang(lang: Lang) {
+  current = lang;
+  document.documentElement.lang = lang;
+
   try {
-    localStorage.setItem(KEY, l);
-  } catch (err) {
-    console.error('[lang] could not save the language', err);
+    localStorage.setItem(KEY, lang);
+  } catch (error) {
+    console.error('[lang] could not save the language', error);
   }
-  listeners.forEach((f) => f());
+
+  listeners.forEach((notify) => notify());
 }
 
-function subscribe(f: () => void) {
-  listeners.add(f);
-  return () => listeners.delete(f);
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
 }
 
 /** Interface strings for the current language; the server render and hydration use English. */
-export function useT(): Dict {
+export function useStrings(): Dict {
   return useSyncExternalStore(
     subscribe,
     () => DICT[getLang()],
@@ -451,6 +453,6 @@ export function useLang(): Lang {
   return useSyncExternalStore(subscribe, getLang, () => 'en' as Lang);
 }
 /** For non-React code (client.ts errors). */
-export function t(): Dict {
+export function getStrings(): Dict {
   return DICT[getLang()];
 }
