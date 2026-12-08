@@ -172,13 +172,6 @@ export const BlockSchema = z.discriminatedUnion('type', [
     mermaid: text,
     caption: text,
   }),
-  z.object({
-    type: z.literal('photo'),
-    /** Short English search words for one physical thing; the server finds an openly licensed photo (src/lib/photo.ts). */
-    query: z.string().min(2).max(60),
-    alt: text,
-    caption: text,
-  }),
   /* A project's map (roadmap mode): its stages in order; each one opens its own detailed guide on request.
      More than 10 stages are cut rather than the whole block dropped. */
   z.object({
@@ -194,8 +187,6 @@ export const BlockSchema = z.discriminatedUnion('type', [
           time: z.string().catch(''),
           /** What to buy or prepare for this stage, if anything. */
           need: z.string().optional(),
-          /** Short English search words for the stage's key physical thing; the card shows its photo if found. */
-          photo: z.string().min(2).max(60).optional().catch(undefined),
         }),
       )
       .min(ROADMAP_MIN_STAGES)
@@ -207,10 +198,16 @@ export const BlockSchema = z.discriminatedUnion('type', [
     title: text,
     value: text,
     caption: z.string().catch(''),
+    // A row without a label or a value says nothing: it is dropped, the other rows stay.
     rows: z
-      .array(z.object({ label: text, value: text }))
+      .array(z.object({ label: z.string().catch(''), value: z.string().catch('') }))
       .catch([])
-      .transform((rows) => rows.slice(0, STAT_MAX_ROWS)),
+      .transform((rows) =>
+        rows
+          .map((row) => ({ label: row.label.trim(), value: row.value.trim() }))
+          .filter((row) => row.label && row.value)
+          .slice(0, STAT_MAX_ROWS),
+      ),
     note: z.string().optional(),
   }),
   /* "Check yourself": optional multiple-choice questions with the answer shown at once. A question whose answer

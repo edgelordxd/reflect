@@ -3,7 +3,6 @@ import { test as base, expect, type Page } from '@playwright/test';
 /* Shared setup for every e2e test:
    - a fresh "returning visitor": intro and motion offer already seen, calm background (no moving canvas);
    - Math.random seeded, so question colours and diagram ids are the same on every run;
-   - photo search answered "nothing found" (no network to Openverse/Commons in tests);
    - a separate fake IP per test, so the in-memory rate limit (12 guides an hour) never trips. */
 
 export const test = base.extend<{ app: App }>({
@@ -22,7 +21,6 @@ export const test = base.extend<{ app: App }>({
       };
     });
     await page.setExtraHTTPHeaders({ 'x-forwarded-for': fakeIp() });
-    await page.route('**/api/photo**', (r) => r.fulfill({ json: { photo: null } }));
     await provide(page);
   },
   app: async ({ page }, provide) => {

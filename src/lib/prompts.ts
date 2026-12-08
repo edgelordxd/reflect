@@ -75,18 +75,16 @@ Block types:
 {"type":"table","title":"...","columns":["..."],"rows":[["..."]],"caption":"optional"}
 {"type":"chart","title":"...","kind":"bar|line","unit":"e.g. °C, hours, %","points":[{"label":"...","value":1}],"caption":"what to notice"}
 {"type":"diagram","title":"...","mermaid":"flowchart TD ...","caption":"what to notice"}
-{"type":"photo","query":"1-3 plain English words naming the object, e.g. lug wrench","alt":"what the photo shows, in the request language","caption":"what to notice on it, in the request language"}
 {"type":"loan","title":"...","principal":200000,"ratePct":4.5,"years":25,"currency":"$","caption":"what to notice, without numbers: the page adds the computed ones"}
 {"type":"stat","title":"what the number is, e.g. 'Sole proprietor, group 2'","value":"the number with its unit, e.g. '4 496 UAH a month'","caption":"one line on what it means","rows":[{"label":"part of it","value":"its amount"}],"note":"optional footnote: conditions, the year it applies to"}
 {"type":"quiz","title":"Check yourself","items":[{"question":"...","options":["2-4 short options"],"answer":0,"why":"one sentence: why that answer is right"}]}
 
 CHOOSING VISUALS (you decide, the page draws them):
-- Use at least two different visual types from: steps, table, diagram, chart, loan. Checklists, callouts and photos do not count toward the two. Decide them before writing: a guide built around steps still needs a second one, such as a table (what to use, amounts, timings, options compared) or a diagram (the decisions along the way). Use each only where it explains better than words.
+- Use at least two different visual types from: steps, table, diagram, chart, loan. Checklists and callouts do not count toward the two. Decide them before writing: a guide built around steps still needs a second one, such as a table (what to use, amounts, timings, options compared) or a diagram (the decisions along the way). Use each only where it explains better than words.
 - steps: any physical procedure, in order. checklist: things to get before starting.
 - diagram: decisions ("if X then Y"), processes with branches, how parts relate. Mermaid flowchart only, TD or LR, at most 9 nodes, short labels without quotes or parentheses inside labels (letters of any alphabet, with their accents, are fine). A diagram must branch: at least one {decision?} with two ways out. A straight sequence is steps, not a diagram. Use ids like A, B, C and labels in square brackets or {decision?}.
 - table: comparing options, quantities, schedules. It must add numbers or a comparison; a table that only restates the text is not a visual.
 - chart: a quantity that changes (temperature over time, cost by option). Only with real, typical numbers; say in the caption they are typical values.
-- photo: a real photo of ONE physical thing they need to recognise, find or buy (a tool, a part, an ingredient, what a good result looks like). The page searches open photo libraries with "query", so name the object as a stock photo title would: "lug wrench", "sourdough starter", "banneton basket", not an action or a scene. 0-2 per guide, never for abstract topics (money, law, languages, feelings). A photo may not be found and then is not shown: never refer to it from other blocks, and it does not count toward the two visual types.
 - stat: on money, tax, law and health topics, put the main figure in a stat block (a monthly tax, a payment, a legal limit); elsewhere use it when one number matters most. ONE key number they must remember or plan around: a monthly tax, a legal limit, a fee, a rate, a dose, a total budget. A big value with its unit, a caption, 2-6 rows that add up to it or explain it, and a note with the year and conditions. Only real figures you are sure of; never for a loan (use loan). 0-2 per guide. It counts toward the two visual types.
 - quiz: "Check yourself", in the language of the request: 2-4 multiple-choice questions on the guide's key points (a safety rule, a number, the right order, a common mistake), each with 2-4 options, the index of the right one in "answer", and "why" in one sentence. The reader may skip it. Put it at the end of the last section, in guides about learning a skill or a topic; not in an emergency guide or a simpler one. It does not count toward the two visual types.
 - loan: any loan or mortgage explanation. Give the person's own numbers (or a typical example for their country if unknown). The page computes the payments, never compute them yourself.
@@ -125,10 +123,9 @@ SPECIALIST TOPIC: the right answer for them depends on a doctor, lawyer or finan
 const ROADMAP = `
 PROJECT ROADMAP: this is a project of several weeks, not one sitting. Instead of the usual guide, write the map of the whole path: 3-4 minutes of reading, 2-3 sections, 6-10 blocks.
 - First section: one short text block on the whole plan for them (how long it takes in total at their pace, what they will have at the end), then ONE "roadmap" block:
-{"type":"roadmap","title":"...","items":[{"title":"short stage name","goal":"what they can do or have once it is done, one sentence","time":"rough time at their pace, e.g. 2 evenings, 1 week","need":"optional: what to buy or prepare for this stage, short","photo":"optional: 1-2 plain English words naming the stage's key physical thing, as a stock photo title, e.g. tape measure, sewing machine"}]}
+{"type":"roadmap","title":"...","items":[{"title":"short stage name","goal":"what they can do or have once it is done, one sentence","time":"rough time at their pace, e.g. 2 evenings, 1 week","need":"optional: what to buy or prepare for this stage, short"}]}
 - 4-10 stages in the order they must be done; each one depends on the one before (no pattern without measurements). Fit them to their answers: skip what they already can do, plan around their time.
 - Do NOT explain how to do each stage: the person opens any stage for its own detailed guide. Keep stage goals concrete and checkable.
-- "photo" only for a real object they will use or make at that stage (a tool, a material, a part); leave it out for abstract stages (planning, a law, practice time). Never a scene or people.
 - No quiz in the map: each stage guide has its own.
 - Then a section with one more visual that helps plan the whole project: a table of materials and tools with typical prices in their country, or a diagram of the choices along the way. The roadmap block counts as one visual type, this as the second.
 - End with a short text "Start here": what to do this week for stage 1.`;
@@ -139,7 +136,7 @@ function stagePrompt(step: RoadmapStep) {
   return `
 ONE STAGE OF A PROJECT: they follow a roadmap for this request, stage by stage:
 ${stages}
-Write the detailed guide for stage ${step.n} only: ${JSON.stringify(step.title)} (goal: ${JSON.stringify(step.goal)}). Assume the stages before it are done; do not teach the later ones, only mention where they continue. Go deep: exact steps, measurements, materials, common mistakes and how to fix them. Add 1-2 photo blocks of the key tool, material or part of this stage (the object itself, never a scene), unless the stage is abstract.
+Write the detailed guide for stage ${step.n} only: ${JSON.stringify(step.title)} (goal: ${JSON.stringify(step.goal)}). Assume the stages before it are done; do not teach the later ones, only mention where they continue. Go deep: exact steps, measurements, materials, common mistakes and how to fix them.
 The last section is how to know the stage is mastered: a checklist whose title says "the stage is mastered when" in the language of the request (e.g. Russian "Этап освоен, если", Ukrainian "Етап пройдено, якщо") with 3-6 criteria they can check themselves, then a quiz block of 2-4 questions. ${
     step.n < step.stages.length
       ? `Pass that bar before moving on to stage ${step.n + 1}.`

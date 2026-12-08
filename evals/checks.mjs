@@ -4,8 +4,7 @@
  * They read the raw data the provider puts in metadata (evals/provider.mjs).
  */
 
-/** Kinds of visual that count toward "two kinds", as the guide prompt counts them: photos may not be found, so they
-    don't count, nor do checklists and callouts. */
+/** Kinds of visual that count toward "two kinds", as the guide prompt counts them: checklists and callouts don't. */
 const VISUALS = ['diagram', 'chart', 'table', 'steps', 'loan', 'roadmap', 'stat'];
 
 const ok = (pass, reason) => ({ pass, score: pass ? 1 : 0, reason });

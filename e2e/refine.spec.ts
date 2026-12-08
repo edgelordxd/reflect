@@ -63,6 +63,11 @@ test('key number card and sources from a search on a money topic', async ({ app,
   await app.guideDone();
   await page.getByRole('tab', { name: /Numbers/ }).click();
   await expect(page.locator('.stat').getByText('$1,112')).toBeVisible();
+  // Long row values wrap inside the card: nothing wider than the screen, no row without its value.
+  await expect(page.locator('.stat').getByText(/check it with your bank/)).toBeVisible();
+  await expect(page.locator('.stat-row')).toHaveCount(3);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
   await page.getByRole('tab', { name: /Ask/ }).click();
   const sources = page.getByRole('region', { name: 'Sources' });
   await expect(sources.getByRole('link', { name: /tax\.gov\.ua/ })).toHaveAttribute('href', 'https://tax.gov.ua/');

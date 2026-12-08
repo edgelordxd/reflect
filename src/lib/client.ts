@@ -1,7 +1,7 @@
 import type { Questions } from './schema';
 import { getStrings } from '@/lib/i18n';
 import { loadProfile } from '@/lib/profile';
-import type { Answer, GuideEvent, GuideMode, Photo, QuestionsEvent, Source } from '@/types/guide';
+import type { Answer, GuideEvent, GuideMode, QuestionsEvent, Source } from '@/types/guide';
 import { OFFLINE_EVENT, OFFLINE_MESSAGE } from './constants/client';
 import { LOG_PREVIEW } from './constants';
 
@@ -125,10 +125,6 @@ export async function streamGuide(
   if (!finished) onEvent({ kind: 'error', message: getStrings().errDroppedShort });
 }
 
-/** Found photos by query, shared by the stream (which starts the search as soon as a photo block arrives) and the
- *  block itself, so the search and the download run while the person reads the text above. null = no photo. */
-const photos = new Map<string, Promise<Photo | null>>();
-
 /** Real pages behind a guide's facts, from a web search on the server; [] when there are none or it fails. */
 export async function fetchSources(
   request: string,
@@ -151,37 +147,4 @@ export async function fetchSources(
     if (!signal?.aborted) console.warn('[sources] not loaded:', String(error).slice(0, LOG_PREVIEW));
     return [];
   }
-}
-
-export function loadPhoto(query: string): Promise<Photo | null> {
-  const key = query.trim().toLowerCase();
-  let pending = photos.get(key);
-
-  if (!pending) {
-    pending = fetch(`/api/photo?q=${encodeURIComponent(key)}`)
-      .then((response) => (response.ok ? (response.json() as Promise<{ photo: Photo | null }>) : { photo: null }))
-      .then(({ photo }) => (photo ? preload(photo) : null))
-      .catch((error) => {
-        console.warn('[photo] not loaded:', String(error).slice(0, LOG_PREVIEW));
-        photos.delete(key); // a network blip should not hide the photo for the whole visit
-        return null;
-      });
-    photos.set(key, pending);
-  }
-
-  return pending;
-}
-
-/** Resolves once the browser has the file, so the photo appears whole; null if it fails to load. */
-function preload(photo: Photo): Promise<Photo | null> {
-  return new Promise((resolve) => {
-    const image = new Image();
-    image.referrerPolicy = 'no-referrer';
-    image.onload = () => resolve(photo);
-    image.onerror = () => {
-      console.warn('[photo] file failed to load');
-      resolve(null);
-    };
-    image.src = photo.src;
-  });
 }

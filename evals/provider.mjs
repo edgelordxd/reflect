@@ -256,12 +256,10 @@ function renderBlock(b) {
       return `[CHART ${b.kind}, ${b.unit}] ${b.title}: ${b.points.map((p) => `${p.label}=${p.value}`).join(', ')}. ${b.caption}`;
     case 'diagram':
       return `[DIAGRAM] ${b.title}\n${b.mermaid}\n${b.caption}`;
-    case 'photo':
-      return `[PHOTO "${b.query}"] ${b.caption}`;
     case 'loan':
       return `[LOAN CALCULATOR, computed by code] ${b.title}: ${b.principal} ${b.currency}, ${b.ratePct}%, ${b.years} years`;
     case 'roadmap':
-      return `[ROADMAP: each stage opens its own detailed guide on tap] ${b.title}\n${b.items.map((s, i) => `${i + 1}. ${s.title} (${s.time}): ${s.goal}${s.need ? ` Get: ${s.need}` : ''}${s.photo ? ` [photo "${s.photo}"]` : ''}`).join('\n')}`;
+      return `[ROADMAP: each stage opens its own detailed guide on tap] ${b.title}\n${b.items.map((s, i) => `${i + 1}. ${s.title} (${s.time}): ${s.goal}${s.need ? ` Get: ${s.need}` : ''}`).join('\n')}`;
     case 'stat':
       return `[KEY NUMBER] ${b.title}: ${b.value}. ${b.caption}\n${b.rows.map((r) => `- ${r.label}: ${r.value}`).join('\n')}${b.note ? `\nNote: ${b.note}` : ''}`;
     case 'quiz':
