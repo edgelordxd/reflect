@@ -15,7 +15,7 @@ const names = [
   'info',
   'check',
   'clock',
-  'list-checks',
+  'list-numbers', // numbered list block (was the checklist, user 2026-12-08)
   'tree-structure',
   'table',
   'chart-bar',

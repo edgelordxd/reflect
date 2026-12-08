@@ -34,29 +34,6 @@ export function saveGuide(g: SavedGuide) {
 export function removeGuide(id: string) {
   try {
     localStorage.setItem(KEY, JSON.stringify(loadGuides().filter((x) => x.id !== id)));
-    localStorage.removeItem(checksKey(id));
+    localStorage.removeItem(`checks:v1:${id}`); // ticks from the old checklist block
   } catch {}
-}
-
-/* Ticked checklist items, per guide: { "<block index>": [true, false, ...] }. Kept apart from the guide itself so a
-   tick does not rewrite the whole guide list. */
-const checksKey = (guideId: string) => `checks:v1:${guideId}`;
-
-export function loadChecks(guideId: string, block: number): boolean[] {
-  try {
-    const all = JSON.parse(localStorage.getItem(checksKey(guideId)) ?? '{}') as Record<string, boolean[]>;
-    return Array.isArray(all[block]) ? all[block] : [];
-  } catch {
-    return [];
-  }
-}
-
-export function saveChecks(guideId: string, block: number, done: boolean[]) {
-  try {
-    const all = JSON.parse(localStorage.getItem(checksKey(guideId)) ?? '{}') as Record<string, boolean[]>;
-    all[block] = done;
-    localStorage.setItem(checksKey(guideId), JSON.stringify(all));
-  } catch (err) {
-    console.error('[store] save checks failed', err);
-  }
 }
