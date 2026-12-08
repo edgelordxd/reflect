@@ -14,8 +14,9 @@ import { useDictation } from '@/lib/dictation';
  * Browsers that shrink the page instead (Android, interactive-widget=resizes-content) need no lift. ?kb=debug shows
  * the numbers above the input.
  *
- * Dictation: while the input is empty the round button is a microphone (only where the browser can recognise speech),
- * and the words appear in the input as they are said; once there is text it is the send arrow again.
+ * Dictation: a microphone sits inside the input at its right end (only where the browser can recognise speech); the
+ * words appear in the input as they are said. The send button stays the send button (user: a button that changes
+ * with the input is counter-intuitive).
  */
 export function Composer({
   value,
@@ -98,9 +99,6 @@ export function Composer({
     mic.stop();
     if (!busy && value.trim()) onSubmit();
   };
-  // Separate keys: a stop tap must never turn into a submit when the button swaps under the finger.
-  // The mic takes the send button's place only while there is nothing to send, so the bar never gains a button.
-  const showMic = mic.supported && !busy && (listening || !value.trim());
   return (
     <form
       className="ask-bar m-enter"
@@ -112,49 +110,49 @@ export function Composer({
     >
       {above && <div className="ask-above">{above}</div>}
       <div className="ask-lift">
-        <textarea
-          ref={field}
-          className="glass-strong"
-          aria-label={label}
-          aria-labelledby={labelledBy}
-          value={value}
-          maxLength={maxLength}
-          rows={1}
-          placeholder={listening ? s.listening : mic.state === 'blocked' ? s.micBlocked : placeholder}
-          readOnly={busy}
-          onChange={(e) => {
-            onChange(e.target.value);
-            grow(e.target);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-              e.preventDefault();
-              send();
-            }
-          }}
-        />
-        {showMic ? (
-          <button
-            key="mic"
-            type="button"
-            className={`ask-send mic${listening ? ' on' : ''}`}
-            aria-label={listening ? s.stopDictation : s.dictate}
-            aria-pressed={listening}
-            onClick={() => (listening ? mic.stop() : mic.start(value))}
-          >
-            <Icon name={listening ? 'stop-fill' : 'microphone-bold'} size={24} />
-          </button>
-        ) : (
-          <button
-            key="send"
-            className={`ask-send${busy ? ' busy' : ''}`}
-            aria-label={busy ? s.preparing : sendLabel}
-            aria-busy={busy}
-            disabled={busy || !value.trim()}
-          >
-            {busy ? <span className="spin" aria-hidden="true" /> : <Icon name="arrow-right-bold" size={24} />}
-          </button>
-        )}
+        <div className={`ask-field${mic.supported ? ' has-mic' : ''}`}>
+          <textarea
+            ref={field}
+            className="glass-strong"
+            aria-label={label}
+            aria-labelledby={labelledBy}
+            value={value}
+            maxLength={maxLength}
+            rows={1}
+            placeholder={listening ? s.listening : mic.state === 'blocked' ? s.micBlocked : placeholder}
+            readOnly={busy}
+            onChange={(e) => {
+              onChange(e.target.value);
+              grow(e.target);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                send();
+              }
+            }}
+          />
+          {mic.supported && (
+            <button
+              type="button"
+              className={`ask-mic${listening ? ' on' : ''}`}
+              aria-label={listening ? s.stopDictation : s.dictate}
+              aria-pressed={listening}
+              disabled={busy}
+              onClick={() => (listening ? mic.stop() : mic.start(value))}
+            >
+              <Icon name={listening ? 'stop-fill' : 'microphone-bold'} size={22} />
+            </button>
+          )}
+        </div>
+        <button
+          className={`ask-send${busy ? ' busy' : ''}`}
+          aria-label={busy ? s.preparing : sendLabel}
+          aria-busy={busy}
+          disabled={busy || !value.trim()}
+        >
+          {busy ? <span className="spin" aria-hidden="true" /> : <Icon name="arrow-right-bold" size={24} />}
+        </button>
         {busy && (
           <span className="sr-only" role="status">
             {s.preparingStatus}
