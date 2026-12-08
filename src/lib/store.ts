@@ -9,6 +9,8 @@ export type SavedGuide = {
   at: number;
   /** The detailed version, written after the follow-up questions. */
   detailed?: boolean;
+  /** The short, plain version ("Simpler" at the end of a guide). */
+  simpler?: boolean;
   /** Health, law, big money: written with the "does not replace a specialist" note (src/lib/route.ts). */
   expert?: boolean;
 };

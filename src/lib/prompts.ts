@@ -95,6 +95,10 @@ GENDER: ${NEUTRAL}`;
 const URGENT = `
 EMERGENCY: this is happening to them right now, and the page has already shown the very first actions. Write a short emergency guide instead of the usual one: 1-2 minutes of reading, 2-3 sections, 5-9 blocks. Do not write a safety callout block. Start with numbered steps of what to do now, then a short checklist "Call for help now if:" with "for":"call", listing the warning signs and the emergency number for their country (112; in Ukraine 103 ambulance, 101 fire or gas), then what to do after. No theory, no history, no options they cannot use right now.`;
 
+/* "Simpler" at the end of a guide: the same answers, a much shorter and plainer guide. Overrides LENGTH. */
+const SIMPLER = `
+SIMPLER VERSION: they read a guide from these answers and found it too much. Write a much simpler one instead of the usual length: 2-4 minutes of reading, 2-3 sections, 5-10 blocks. Only the main steps they really need, in plain everyday words: no jargon (if a term is unavoidable, explain it in a few words), short sentences, no optional extras, edge cases or theory. Keep any safety callout. One visual besides text is enough.`;
+
 /* Health, law, big money (intent "expert"): the page shows a fixed "not a replacement" note above the guide. */
 const EXPERT = `
 SPECIALIST TOPIC: the right answer for them depends on a doctor, lawyer or financial adviser. The page already shows a note that the guide does not replace one, so do not write your own disclaimer. The LAST section must be "What to ask" a specialist (name which one, e.g. a GP, a family lawyer, a mortgage broker): a checklist with "for":"specialist" of 4-7 concrete questions to ask them about their situation, plus what documents or numbers to bring.`;
@@ -106,6 +110,7 @@ export function guidePrompt(
   profile: Profile = {},
   urgent = false,
   expert = false,
+  simpler = false,
 ) {
   const lines = answers.filter((a) => a.answer.trim()).map((a) => `- ${a.question} → ${a.answer}`);
   return `Request: ${JSON.stringify(request)}
@@ -113,5 +118,5 @@ ${lines.length ? `Their answers:\n${lines.join('\n')}` : 'They skipped the quest
     detailed
       ? '\nThis is the detailed version they asked for after reading a first guide and answering follow-up questions: go deeper, with more exact steps, numbers and edge cases, about one and a half times longer.'
       : ''
-  }${urgent ? URGENT : ''}${expert ? EXPERT : ''}${profilePrompt(profile)}`;
+  }${simpler && !urgent ? SIMPLER : ''}${urgent ? URGENT : ''}${expert ? EXPERT : ''}${profilePrompt(profile)}`;
 }

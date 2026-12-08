@@ -99,14 +99,17 @@ export function ProfileOffer({ onFill, onDismiss }: { onFill: () => void; onDism
 }
 
 /** "Did it fit?": a simpler version, or a new guide. */
-export function FitPanel({ onSimpler, onNew }: { onSimpler: () => void; onNew: () => void }) {
+/** onSimpler is left out on a guide that is already the simpler version. */
+export function FitPanel({ onSimpler, onNew }: { onSimpler?: () => void; onNew: () => void }) {
   const s = useT();
   return (
     <Offer className="fit" icon="arrow-clockwise" title={s.fitTitle} text={s.fitText}>
       <div className="row">
-        <button className="btn sec" onClick={onSimpler}>
-          {s.simpler}
-        </button>
+        {onSimpler && (
+          <button className="btn sec" onClick={onSimpler}>
+            {s.simpler}
+          </button>
+        )}
         <button className="btn sec has-ic" onClick={onNew}>
           <Icon name="pencil-simple" /> {s.newGuide}
         </button>

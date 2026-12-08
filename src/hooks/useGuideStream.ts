@@ -28,6 +28,7 @@ export function useGuideStream({
   answers,
   saved: savedProp,
   detailed = false,
+  simpler = false,
   urgent = false,
   expert = false,
   firstActions,
@@ -52,6 +53,7 @@ export function useGuideStream({
     blocks: b,
     at: Date.now(),
     detailed,
+    simpler,
     expert,
   });
 
@@ -63,7 +65,7 @@ export function useGuideStream({
     streamGuide(
       request,
       answers,
-      { detailed, urgent, expert },
+      { detailed, simpler, urgent, expert },
       (e) => {
         if (e.kind === 'block') {
           if (e.block.type === 'photo') void loadPhoto(e.block.query); // search now, before its tab is opened
@@ -78,13 +80,14 @@ export function useGuideStream({
             setBlocks([...got]);
           }
           setPhase('done');
-          const g: SavedGuide = { id: gid, request, answers, blocks: got, at: Date.now(), detailed, expert };
+          const g: SavedGuide = { id: gid, request, answers, blocks: got, at: Date.now(), detailed, simpler, expert };
           saveGuide(g);
           savedRef.current?.(g);
         } else {
           setError(e.message);
           setPhase('error');
-          if (got.length > 3) saveGuide({ id: gid, request, answers, blocks: got, at: Date.now(), detailed, expert });
+          if (got.length > 3)
+            saveGuide({ id: gid, request, answers, blocks: got, at: Date.now(), detailed, simpler, expert });
         }
       },
       ctrl.signal,
@@ -95,7 +98,7 @@ export function useGuideStream({
       setPhase('error');
     });
     return () => ctrl.abort();
-  }, [request, answers, saved, run, detailed, urgent, expert, firstActions, gid]);
+  }, [request, answers, saved, run, detailed, simpler, urgent, expert, firstActions, gid]);
 
   /** Starts again from empty blocks and 'loading'. */
   const retry = () => {

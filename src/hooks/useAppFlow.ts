@@ -14,6 +14,8 @@ export type GuideStage = {
   answers: Answer[];
   saved?: SavedGuide;
   detailed?: boolean;
+  /** The short, plain version asked for with "Simpler" at the end of a guide. */
+  simpler?: boolean;
   /** Changes for every new guide, so the guide screen starts fresh. */
   key: number;
   /** Back from filling in "About you": the guide says it was saved. */

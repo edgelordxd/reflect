@@ -81,8 +81,8 @@ export async function fetchQuestions(
   throw new Error(t().errDropped);
 }
 
-/** How the guide is written: the detailed version, an emergency guide, a specialist topic (src/lib/route.ts). */
-export type GuideMode = { detailed?: boolean; urgent?: boolean; expert?: boolean };
+/** How the guide is written: the detailed version, a simpler one, an emergency guide, a specialist topic (src/lib/route.ts). */
+export type GuideMode = { detailed?: boolean; simpler?: boolean; urgent?: boolean; expert?: boolean };
 
 /** Reads the guide as NDJSON events and hands each one over as soon as its line is complete. */
 export async function streamGuide(

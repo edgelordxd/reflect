@@ -14,7 +14,6 @@ import { DeeperOffer, FitPanel, GuideEnd, ProfileOffer, ProfileSaved } from './G
 import { useT } from '@/lib/i18n';
 
 /** The note sent when the person asks for a simpler version (read by the model, never shown). */
-const SIMPLER = 'Make it simpler and shorter, fewer terms';
 
 /** One guide: streamed (useGuideStream) or opened from the library, read one tab at a time, with offers at the end. */
 export function GuideScreen({
@@ -22,10 +21,11 @@ export function GuideScreen({
   answers,
   saved,
   detailed,
+  simpler = false,
   onHome,
   profileSaved,
   onProfile,
-  onRefine,
+  onSimpler,
   onDeeper,
   onSaved,
   urgent = false,
@@ -37,12 +37,15 @@ export function GuideScreen({
   saved?: SavedGuide;
   /** This is already the detailed version (after the follow-up round): no further round is offered. */
   detailed: boolean;
+  /** Already the short, plain version: "Simpler" is not offered again. */
+  simpler?: boolean;
   onHome: () => void;
   /** Just back from "About you": say it was saved instead of offering it. */
   profileSaved: boolean;
   /** Opens "About you" with this guide to come back to. */
   onProfile: (from: SavedGuide) => void;
-  onRefine: (note: string) => void;
+  /** Writes the short, plain version from the same answers (a mode of its own in the prompt). */
+  onSimpler: () => void;
   /** Opens the follow-up round with its questions and this guide to come back to. */
   onDeeper: (data: Questions, from: SavedGuide) => void;
   /** The guide finished and was saved. */
@@ -54,7 +57,17 @@ export function GuideScreen({
   firstActions?: string;
 }) {
   const s = useT();
-  const guide = useGuideStream({ request, answers, saved, detailed, urgent, expert, firstActions, onSaved });
+  const guide = useGuideStream({
+    request,
+    answers,
+    saved,
+    detailed,
+    simpler,
+    urgent,
+    expert,
+    firstActions,
+    onSaved,
+  });
   const done = guide.phase === 'done';
   const followUps = useFollowUps(request, answers, done && !detailed, (q) => onDeeper(q, guide.snapshot()));
   const profileOffer = useProfileOffer();
@@ -81,7 +94,7 @@ export function GuideScreen({
       {!profileSaved && profileOffer.show && (
         <ProfileOffer onFill={() => onProfile(guide.snapshot())} onDismiss={profileOffer.dismiss} />
       )}
-      <FitPanel onSimpler={() => onRefine(SIMPLER)} onNew={onHome} />
+      <FitPanel onSimpler={simpler ? undefined : onSimpler} onNew={onHome} />
     </>
   ) : null;
 
