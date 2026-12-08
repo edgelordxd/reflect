@@ -1,4 +1,5 @@
 /* Loading Mermaid and preparing the model's diagram source for it. Browser only, no React. */
+import { FLOWCHART_LAYOUT } from './constants';
 
 /** Resolves a CSS colour expression (tokens use var() and color-mix) to rgb() or hex for Mermaid's theme. */
 function cssColor(expression: string) {
@@ -29,7 +30,7 @@ export function loadMermaid() {
       securityLevel: 'strict',
       theme: 'base',
       fontFamily: getComputedStyle(document.body).fontFamily,
-      flowchart: { curve: 'basis', padding: 14, nodeSpacing: 28, rankSpacing: 40, useMaxWidth: true },
+      flowchart: FLOWCHART_LAYOUT,
 
       // App look: white frosted nodes (opacity and corners come from .diagram in app.css), ink text, soft grey lines.
       themeVariables: {

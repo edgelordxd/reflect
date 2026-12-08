@@ -1,4 +1,5 @@
 'use client';
+import { MAX_ANSWER } from '@/lib/constants';
 import { Composer } from '../Composer';
 import { Icon } from '../Icon';
 import { Logo } from '../Logo';
@@ -86,7 +87,7 @@ export function QuestionsScreen(props: QuestionsScreenProps) {
           label={strings.ownAnswer}
           placeholder={strings.ownPlaceholder}
           sendLabel={strings.sendAnswer}
-          maxLength={200}
+          maxLength={MAX_ANSWER}
         />
       )}
     </main>

@@ -5,9 +5,7 @@ import { useStrings } from '@/lib/i18n';
 import { loadProfile, saveProfile } from '@/lib/profile';
 import type { Profile } from '@/types/profile';
 import type { ProfileScreenProps } from './types';
-
-/** A short beat after a tap, so the picked option is seen before the next question slides in. */
-const BEAT_MS = 220;
+import { BEAT_MS } from './constants';
 
 /** One "About you" question at a time: the answers so far, the typed answer, moving on and saving at the end. */
 export function useLogic({ start = 0, single = false, onBack, onDone }: ProfileScreenProps) {

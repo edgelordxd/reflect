@@ -1,5 +1,6 @@
 'use client';
 import { Icon } from '../../../Icon';
+import { SKELETON_HEIGHT } from './constants';
 import type { MermaidDiagramProps } from './types';
 import { useLogic } from './useLogic';
 
@@ -20,7 +21,7 @@ export function MermaidDiagram({ block }: MermaidDiagramProps) {
       {svg ? (
         <div className="diagram m-fade" dangerouslySetInnerHTML={{ __html: svg }} />
       ) : (
-        <div className="skel-card" style={{ height: 220 }} aria-hidden="true" />
+        <div className="skel-card" style={{ height: SKELETON_HEIGHT }} aria-hidden="true" />
       )}
 
       <p className="vis-cap">{block.caption}</p>

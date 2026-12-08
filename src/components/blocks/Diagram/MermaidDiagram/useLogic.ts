@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useId, useState } from 'react';
 import { loadMermaid, sourcesToTry } from './mermaid';
+import { LOG_PREVIEW } from './constants';
 
 /** Renders the diagram to SVG, trying simpler versions of the source until one parses. */
 export function useLogic(source: string) {
@@ -21,7 +22,7 @@ export function useLogic(source: string) {
           if (mounted) setSvg(rendered.svg);
           return;
         } catch (error) {
-          console.warn('[diagram] mermaid could not parse', String(error).slice(0, 80));
+          console.warn('[diagram] mermaid could not parse', String(error).slice(0, LOG_PREVIEW));
         }
       }
 

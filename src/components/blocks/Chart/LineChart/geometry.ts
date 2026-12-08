@@ -1,14 +1,5 @@
 /* Where the line chart's points go in its SVG. Plain functions: no React. */
-
-export const WIDTH = 320;
-export const HEIGHT = 160;
-export const PADDING = { left: 8, right: 8, top: 16, bottom: 28 };
-
-/** The y of the x axis, at the bottom of the plot area. */
-export const AXIS_Y = HEIGHT - PADDING.bottom;
-
-/** At most ~6 x labels fit on a phone. */
-const MAX_LABELS = 6;
+import { WIDTH, HEIGHT, PADDING, AXIS_Y, MAX_LABELS } from './constants';
 
 /** Maps the values onto the SVG: point positions, the line path, the shaded area under it, and which labels to show. */
 export function lineGeometry(values: number[]) {

@@ -3,10 +3,19 @@ import { FollowUpsSchema, QuestionsSchema, type Questions } from '@/lib/schema';
 import { toSnapshot } from '@/lib/questions-stream';
 import { FOLLOWUPS_SYSTEM, followUpsPrompt, QUESTIONS_SYSTEM, questionsPrompt } from '@/lib/prompts';
 import { isMock, QUESTION_MAX_TOKENS, questionModel } from '@/lib/model';
-import { limited, MAX_REQUEST, readAnswers } from '@/lib/limit';
+import { limited, readAnswers } from '@/lib/limit';
+import { MAX_REQUEST } from '@/lib/constants';
 import { mockFollowUps, mockQuestions } from '@/lib/mock';
 import { cleanProfile } from '@/lib/profile';
 import { isModelRefusal, readSuggestions, refusal } from '@/lib/route';
+import {
+  FALLBACK_FOLLOW_UPS,
+  FALLBACK_QUESTIONS,
+  LOG_PREVIEW,
+  MAX_TOPIC,
+  MOCK_QUESTION_MS,
+  QUESTIONS_PER_HOUR,
+} from './constants';
 import type { QuestionsEvent } from '@/types/guide';
 import type { Profile } from '@/types/profile';
 
@@ -16,24 +25,11 @@ function fallback(request: string): Questions {
   return {
     intent: 'learn',
     suggestions: [],
-    topic: request.slice(0, 60),
+    topic: request.slice(0, MAX_TOPIC),
     // Unknown risk counts as 'depends': the app adds its own "Is this happening right now?" as the first question.
     risk: 'depends',
     safety: null,
-    questions: [
-      {
-        id: 'level',
-        text: 'How familiar are you with this?',
-        why: 'Decides how much is explained and which terms are used.',
-        options: ['Complete beginner', 'Know the basics', 'Done it before'],
-      },
-      {
-        id: 'time',
-        text: 'How much time do you have?',
-        why: 'Decides how detailed the steps are.',
-        options: ['10 minutes', 'An hour', 'A weekend'],
-      },
-    ],
+    questions: FALLBACK_QUESTIONS,
   };
 }
 
@@ -42,16 +38,9 @@ function followUpsFallback(request: string): Questions {
   return {
     intent: 'learn',
     suggestions: [],
-    topic: request.slice(0, 60),
+    topic: request.slice(0, MAX_TOPIC),
     safety: null,
-    questions: [
-      {
-        id: 'focus',
-        text: 'What should the detailed guide go deeper on?',
-        why: 'Decides which part gets the extra steps and numbers.',
-        options: ['The steps', 'Costs and numbers', 'What can go wrong'],
-      },
-    ],
+    questions: FALLBACK_FOLLOW_UPS,
   };
 }
 
@@ -59,7 +48,7 @@ export async function POST(httpRequest: Request) {
   const body = await httpRequest.json().catch(() => null);
   const request = typeof body?.request === 'string' ? body.request.trim().slice(0, MAX_REQUEST) : '';
   if (!request) return Response.json({ error: 'Write what you want to learn.' }, { status: 400 });
-  if (limited(httpRequest, 30))
+  if (limited(httpRequest, QUESTIONS_PER_HOUR))
     return Response.json({ error: 'Too many requests. Try again in an hour.' }, { status: 429 });
 
   // deeper: the follow-up round after the first guide, built on the answers given so far.
@@ -76,7 +65,7 @@ export async function POST(httpRequest: Request) {
         const data = deeper ? mockFollowUps() : mockQuestions(request);
         for (let shown = 1; shown < data.questions.length; shown++) {
           send({ ...data, count: data.questions.length, questions: data.questions.slice(0, shown) }, false);
-          await new Promise((resolve) => setTimeout(resolve, 700));
+          await new Promise((resolve) => setTimeout(resolve, MOCK_QUESTION_MS));
         }
         send(data, true);
         controller.close();
@@ -139,7 +128,7 @@ async function streamQuestions(
     }
     const final = schema.safeParse(partial);
     const finishReason = await Promise.resolve(result.finishReason).catch((error) => {
-      console.warn('questions finish reason unavailable', String(error).slice(0, 120));
+      console.warn('questions finish reason unavailable', String(error).slice(0, LOG_PREVIEW));
       return undefined;
     });
     // One line per request so the routing class can be checked in the logs (no request text: it may be private).
@@ -162,7 +151,7 @@ async function streamQuestions(
       return send(completeSnapshot, true);
     if (partial.intent === 'unclear' || partial.intent === 'refuse')
       return send({ ...snapshot(partial, 0)!, suggestions: readSuggestions(partial.suggestions) }, true);
-    throw new Error(`questions did not validate: ${final.error.message.slice(0, 200)}`);
+    throw new Error(`questions did not validate: ${final.error.message.slice(0, LOG_PREVIEW)}`);
   } catch (error) {
     console.error('questions failed, generic fallback (risk depends)', error);
     if (last) return send(last, true); // already showing some: keep them, stop here

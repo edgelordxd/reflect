@@ -1,5 +1,6 @@
 import { formatValue } from '../format';
-import { AXIS_Y, HEIGHT, PADDING, WIDTH, lineGeometry } from './geometry';
+import { AXIS_Y, HEIGHT, PADDING, WIDTH } from './constants';
+import { lineGeometry } from './geometry';
 import type { LineChartProps } from './types';
 
 /** A line over time, with the area under it shaded and a few values and labels. */

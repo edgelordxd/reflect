@@ -2,19 +2,21 @@ import { streamText } from 'ai';
 import { createBlockParser } from '@/lib/jsonl';
 import { GUIDE_SYSTEM, guidePrompt } from '@/lib/prompts';
 import { GUIDE_MAX_TOKENS, guideModel, isMock } from '@/lib/model';
-import { limited, MAX_REQUEST, readAnswers } from '@/lib/limit';
+import { limited, readAnswers } from '@/lib/limit';
+import { MAX_REQUEST } from '@/lib/constants';
 import { mockGuideText } from '@/lib/mock';
 import { cleanProfile } from '@/lib/profile';
 import type { GuideEvent } from '@/types/guide';
+import { GUIDES_PER_HOUR, LOG_PREVIEW, MOCK_CHUNK_MS, MOCK_CHUNK_SIZE } from './constants';
 
 export const maxDuration = 180;
 
 /** Mock: the fixture text, cut into chunks with small delays, so the UI sees a real stream. */
 async function* mockStream(request: string) {
   const text = mockGuideText(request);
-  for (let start = 0; start < text.length; start += 40) {
-    await new Promise((resolve) => setTimeout(resolve, 25));
-    yield text.slice(start, start + 40);
+  for (let start = 0; start < text.length; start += MOCK_CHUNK_SIZE) {
+    await new Promise((resolve) => setTimeout(resolve, MOCK_CHUNK_MS));
+    yield text.slice(start, start + MOCK_CHUNK_SIZE);
   }
 }
 
@@ -22,7 +24,7 @@ export async function POST(httpRequest: Request) {
   const body = await httpRequest.json().catch(() => null);
   const request = typeof body?.request === 'string' ? body.request.trim().slice(0, MAX_REQUEST) : '';
   if (!request) return Response.json({ error: 'Write what you want to learn.' }, { status: 400 });
-  if (limited(httpRequest, 12))
+  if (limited(httpRequest, GUIDES_PER_HOUR))
     return Response.json({ error: 'Too many guides. Try again in an hour.' }, { status: 429 });
   const answers = readAnswers(body?.answers);
 
@@ -70,7 +72,7 @@ export async function POST(httpRequest: Request) {
         },
         (line, why) => {
           skipped++;
-          console.warn('skipped block:', why, line.slice(0, 120));
+          console.warn('skipped block:', why, line.slice(0, LOG_PREVIEW));
         },
       );
       try {

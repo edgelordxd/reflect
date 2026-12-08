@@ -1,15 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { rightHalf } from '@/lib/logo-shape';
-
-/** The right half in its resting shape: shown on the first paint and whenever motion is off. */
-export const STILL_RIGHT_HALF = rightHalf();
-
-/** One full breath of the wave peaks, in seconds. */
-const BREATH_SECONDS = 4;
-
-/** A long pause between frames (a background tab) is counted as this much, so the waves never jump. */
-const MAX_FRAME_MS = 64;
+import { BREATH_SECONDS, MAX_FRAME_MS, STILL_RIGHT_HALF } from './constants';
 
 /** Motion is off: reduced motion in the system or the app, or calm mode (html[data-bg='still'], menu switch). */
 function isStill() {

@@ -7,9 +7,7 @@ import { applyRails, expertNote } from '@/lib/rails';
 import { getStrings } from '@/lib/i18n';
 import type { Answer, GuideMode, SavedGuide } from '@/types/guide';
 import type { GuidePhase } from './types';
-
-/** A guide cut off by an error is still saved when it has more blocks than this. */
-const MIN_BLOCKS_TO_KEEP = 3;
+import { MIN_BLOCKS_TO_KEEP } from './constants';
 
 type Args = GuideMode & {
   request: string;

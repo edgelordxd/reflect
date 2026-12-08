@@ -1,12 +1,13 @@
 /* Loan maths. The model only picks the inputs; every number on screen is computed here. Plain functions: no React. */
+import { MONTHS_PER_YEAR } from './constants';
 
 /** Interest and principal paid in one year of the loan. */
 export type LoanYear = { interest: number; principal: number };
 
 /** Standard annuity schedule (the same payment every month), summed per year. */
 export function loanSchedule(principal: number, ratePct: number, years: number) {
-  const months = years * 12;
-  const monthlyRate = ratePct / 100 / 12;
+  const months = years * MONTHS_PER_YEAR;
+  const monthlyRate = ratePct / 100 / MONTHS_PER_YEAR;
   const monthly =
     monthlyRate === 0 ? principal / months : (principal * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -months));
 
@@ -17,7 +18,7 @@ export function loanSchedule(principal: number, ratePct: number, years: number) 
     let interestThisYear = 0;
     let principalThisYear = 0;
 
-    for (let month = 0; month < 12; month++) {
+    for (let month = 0; month < MONTHS_PER_YEAR; month++) {
       const interest = balance * monthlyRate;
       interestThisYear += interest;
       principalThisYear += monthly - interest;

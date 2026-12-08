@@ -1,11 +1,6 @@
 'use client';
 import { useEffect, type RefObject } from 'react';
-
-/** The gap between the input and an on-screen keyboard, in pixels. */
-const KEYBOARD_GAP = 12;
-
-/** Less hidden page than this is a browser bar, not a keyboard. */
-const KEYBOARD_MIN_HEIGHT = 80;
+import { KEYBOARD_GAP, KEYBOARD_MIN_HEIGHT } from './constants';
 
 /**
  * Keeps the input 12px above an on-screen keyboard by setting --lift on its form (CSS moves only this row, with a GPU
