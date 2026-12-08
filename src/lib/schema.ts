@@ -137,7 +137,7 @@ export const BlockSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('table'),
     title: text,
-    columns: z.array(text).min(2).max(5),
+    columns: z.array(z.string()).min(2).max(5), // a comparison table may leave the corner cell empty
     rows: z.array(z.array(z.string())).min(1).max(12),
     caption: z.string().optional(),
   }),
