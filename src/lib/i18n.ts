@@ -112,6 +112,8 @@ const en = {
   simpler: 'Simpler',
   disclaimer: 'Written by AI from your answers. For anything risky, double-check with a professional.',
   overview: 'Overview',
+  /** Credit under a found photo: "Photo: author · licence". */
+  photo: 'Photo',
   guideSections: 'Guide sections',
   next: (tab: string) => `Next: ${tab}`,
   min: (n: number) => `${n} min`,
@@ -298,6 +300,7 @@ const uk: Dict = {
   simpler: 'Простіше',
   disclaimer: 'Написано ШІ за твоїми відповідями. Якщо є ризик, перевір у фахівця.',
   overview: 'Огляд',
+  photo: 'Фото',
   guideSections: 'Розділи гайду',
   next: (tab) => `Далі: ${tab}`,
   min: (n) => `${n} хв`,

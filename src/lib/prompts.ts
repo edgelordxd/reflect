@@ -65,6 +65,7 @@ Block types:
 {"type":"table","title":"...","columns":["..."],"rows":[["..."]],"caption":"optional"}
 {"type":"chart","title":"...","kind":"bar|line","unit":"e.g. °C, hours, %","points":[{"label":"...","value":1}],"caption":"what to notice"}
 {"type":"diagram","title":"...","mermaid":"flowchart TD ...","caption":"what to notice"}
+{"type":"photo","query":"1-3 plain English words naming the object, e.g. lug wrench","alt":"what the photo shows, in the request language","caption":"what to notice on it, in the request language"}
 {"type":"loan","title":"...","principal":200000,"ratePct":4.5,"years":25,"currency":"$","caption":"what to notice, without numbers: the page adds the computed ones"}
 
 CHOOSING VISUALS (you decide, the page draws them):
@@ -73,6 +74,7 @@ CHOOSING VISUALS (you decide, the page draws them):
 - diagram: decisions ("if X then Y"), processes with branches, how parts relate. Mermaid flowchart only, TD or LR, at most 9 nodes, short labels without quotes, parentheses or special characters inside labels. Use ids like A, B, C and labels in square brackets or {decision?}.
 - table: comparing options, quantities, schedules.
 - chart: a quantity that changes (temperature over time, cost by option). Only with real, typical numbers; say in the caption they are typical values.
+- photo: a real photo of ONE physical thing they need to recognise, find or buy (a tool, a part, an ingredient, what a good result looks like). The page searches open photo libraries with "query", so name the object as a stock photo title would: "lug wrench", "sourdough starter", "banneton basket", not an action or a scene. 0-2 per guide, never for abstract topics (money, law, languages, feelings). A photo may not be found and then is not shown: never refer to it from other blocks, and it does not count toward the two visual types.
 - loan: any loan or mortgage explanation. Give the person's own numbers (or a typical example for their country if unknown). The page computes the payments, never compute them yourself.
 
 MAKE IT THEIRS:

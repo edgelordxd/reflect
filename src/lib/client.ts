@@ -1,4 +1,5 @@
 import type { Answer, GuideEvent, Questions, QuestionsEvent } from './schema';
+import type { Photo } from './photo';
 import { t } from '@/lib/i18n';
 import { loadProfile } from '@/lib/profile';
 
@@ -110,4 +111,39 @@ export async function streamGuide(
   });
   // The connection dropped without a final event (timeout, phone went to sleep).
   if (!finished) onEvent({ kind: 'error', message: t().errDroppedShort });
+}
+
+/** Found photos by query, shared by the stream (which starts the search as soon as a photo block arrives) and the
+ *  block itself, so the search and the download run while the person reads the text above. null = no photo. */
+const photos = new Map<string, Promise<Photo | null>>();
+
+export function loadPhoto(query: string): Promise<Photo | null> {
+  const key = query.trim().toLowerCase();
+  let p = photos.get(key);
+  if (!p) {
+    p = fetch(`/api/photo?q=${encodeURIComponent(key)}`)
+      .then((r) => (r.ok ? (r.json() as Promise<{ photo: Photo | null }>) : { photo: null }))
+      .then(({ photo }) => (photo ? preload(photo) : null))
+      .catch((err) => {
+        console.warn('[photo] not loaded:', String(err).slice(0, 80));
+        photos.delete(key); // a network blip should not hide the photo for the whole visit
+        return null;
+      });
+    photos.set(key, p);
+  }
+  return p;
+}
+
+/** Resolves once the browser has the file, so the photo appears whole; null if it fails to load. */
+function preload(photo: Photo): Promise<Photo | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.referrerPolicy = 'no-referrer';
+    img.onload = () => resolve(photo);
+    img.onerror = () => {
+      console.warn('[photo] file failed to load');
+      resolve(null);
+    };
+    img.src = photo.src;
+  });
 }

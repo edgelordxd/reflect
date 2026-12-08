@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { Answer, Block } from '@/lib/schema';
-import { streamGuide, type GuideMode } from '@/lib/client';
+import { loadPhoto, streamGuide, type GuideMode } from '@/lib/client';
 import { saveGuide, type SavedGuide } from '@/lib/store';
 import { applyRails, expertNote } from '@/lib/rails';
 import { t } from '@/lib/i18n';
@@ -66,6 +66,7 @@ export function useGuideStream({
       { detailed, urgent, expert },
       (e) => {
         if (e.kind === 'block') {
+          if (e.block.type === 'photo') void loadPhoto(e.block.query); // search now, before its tab is opened
           got.push(e.block);
           setBlocks([...got]);
           setPhase('streaming');
