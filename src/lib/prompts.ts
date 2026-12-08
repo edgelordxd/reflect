@@ -59,7 +59,7 @@ Block types:
 {"type":"heading","text":"section title, same as in meta.sections","tab":"the same section in ONE word (two at most), for a tab label, e.g. 'Prepare', 'Steps', 'Afterwards'"}
 {"type":"text","md":"1-3 short paragraphs. Markdown: **bold**, *italic*, lists with - "}
 {"type":"callout","tone":"safety|tip|note","title":"...","md":"..."}
-{"type":"checklist","title":"What you need","items":[{"label":"...","note":"optional"}]}
+{"type":"checklist","title":"What you need","items":[{"label":"...","note":"optional"}],"for":"only when asked below: call | specialist"}
 {"type":"steps","title":"...","items":[{"title":"short imperative","md":"how, in 1-3 sentences","minutes":2,"warning":"optional, only real risks"}]}
 {"type":"table","title":"...","columns":["..."],"rows":[["..."]],"caption":"optional"}
 {"type":"chart","title":"...","kind":"bar|line","unit":"e.g. °C, hours, %","points":[{"label":"...","value":1}],"caption":"what to notice"}
@@ -90,11 +90,11 @@ GENDER: ${NEUTRAL}`;
 
 /* An emergency (risk "urgent", or "right now" to the app's own question): the first actions are already on the screen. */
 const URGENT = `
-EMERGENCY: this is happening to them right now, and the page has already shown the very first actions. Write a short emergency guide instead of the usual one: 1-2 minutes of reading, 2-3 sections, 5-9 blocks. Do not write a safety callout block. Start with numbered steps of what to do now, then a short checklist "Call for help now if:" with the warning signs and the emergency number for their country (112; in Ukraine 103 ambulance, 101 fire or gas), then what to do after. No theory, no history, no options they cannot use right now.`;
+EMERGENCY: this is happening to them right now, and the page has already shown the very first actions. Write a short emergency guide instead of the usual one: 1-2 minutes of reading, 2-3 sections, 5-9 blocks. Do not write a safety callout block. Start with numbered steps of what to do now, then a short checklist "Call for help now if:" with "for":"call", listing the warning signs and the emergency number for their country (112; in Ukraine 103 ambulance, 101 fire or gas), then what to do after. No theory, no history, no options they cannot use right now.`;
 
 /* Health, law, big money (intent "expert"): the page shows a fixed "not a replacement" note above the guide. */
 const EXPERT = `
-SPECIALIST TOPIC: the right answer for them depends on a doctor, lawyer or financial adviser. The page already shows a note that the guide does not replace one, so do not write your own disclaimer. The LAST section must be "What to ask" a specialist (name which one, e.g. a GP, a family lawyer, a mortgage broker): a checklist of 4-7 concrete questions to ask them about their situation, plus what documents or numbers to bring.`;
+SPECIALIST TOPIC: the right answer for them depends on a doctor, lawyer or financial adviser. The page already shows a note that the guide does not replace one, so do not write your own disclaimer. The LAST section must be "What to ask" a specialist (name which one, e.g. a GP, a family lawyer, a mortgage broker): a checklist with "for":"specialist" of 4-7 concrete questions to ask them about their situation, plus what documents or numbers to bring.`;
 
 export function guidePrompt(
   request: string,

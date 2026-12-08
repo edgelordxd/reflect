@@ -66,6 +66,26 @@ const en = {
   refuseTitle: 'I can’t help with that one',
   refuseText: (any: boolean) =>
     `reflect writes guides for learning something. ${any ? 'Maybe one of these, or write what you want to learn.' : 'Write what you want to learn.'}`,
+  railStepsTitle: 'What to do now',
+  railStepsFirst: 'First actions',
+  railCallTitle: 'Call 112 now if',
+  railCallTab: 'Call',
+  railCallItems: [
+    'Bleeding does not stop after 10 minutes of firm pressure, or blood spurts',
+    'Someone is unconscious, confused or struggling to breathe',
+    'There is chest pain, a seizure or signs of a severe allergic reaction',
+    'A burn is larger than a palm, or on the face, hands or groin',
+    'You are not sure: calling is always allowed',
+  ],
+  railAskTitle: 'What to ask a specialist',
+  railAskTab: 'Ask',
+  railAskItems: [
+    'What are my options in my exact situation?',
+    'What are the risks and downsides of each option?',
+    'What will it cost, and how long will it take?',
+    'What documents, numbers or test results should I bring?',
+    'What should I watch for, and when should I come back?',
+  ],
   expertTitle: 'Not a replacement for a specialist',
   expertText:
     'This guide helps you understand the topic and prepare. Decisions about your health, a legal case or big money are best checked with a professional: the last section lists what to ask them.',
@@ -229,6 +249,26 @@ const uk: Dict = {
   refuseTitle: 'З цим допомогти не вийде',
   refuseText: (any) =>
     `reflect пише гайди, щоб чогось навчитися. ${any ? 'Можливо, щось із цього, або напиши, чого хочеш навчитися.' : 'Напиши, чого хочеш навчитися.'}`,
+  railStepsTitle: 'Що робити зараз',
+  railStepsFirst: 'Перші дії',
+  railCallTitle: 'Телефонуй 112 просто зараз, якщо',
+  railCallTab: 'Дзвінок',
+  railCallItems: [
+    'Кров не зупиняється після 10 хвилин сильного притискання або б’є струменем',
+    'Людина без свідомості, сплутана або важко дихає',
+    'Біль у грудях, судоми чи ознаки сильної алергічної реакції',
+    'Опік більший за долоню або на обличчі, руках чи в паху',
+    'Є сумнів: подзвонити можна завжди',
+  ],
+  railAskTitle: 'Що запитати у фахівця',
+  railAskTab: 'Запитання',
+  railAskItems: [
+    'Які варіанти є саме в моїй ситуації?',
+    'Які ризики й мінуси кожного варіанта?',
+    'Скільки це коштуватиме і скільки триватиме?',
+    'Які документи, цифри чи аналізи взяти з собою?',
+    'На що звертати увагу і коли прийти знову?',
+  ],
   expertTitle: 'Не замінює фахівця',
   expertText:
     'Цей гайд допоможе розібратися в темі й підготуватися. Рішення щодо здоров’я, юридичної справи чи великих грошей краще перевірити з фахівцем: в останньому розділі є запитання до нього.',

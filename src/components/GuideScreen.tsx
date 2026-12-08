@@ -8,6 +8,7 @@ import { GuideIdContext } from './guide-context';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
 import { SafetyPopup } from './SafetyPopup';
+import { applyRails, expertNote } from '@/lib/rails';
 import { t, useT } from '@/lib/i18n';
 import { dismissProfileOffer, hasProfile, profileOfferSeen } from '@/lib/profile';
 
@@ -75,7 +76,7 @@ export function GuideScreen({
   useEffect(() => {
     if (saved && run === 0) return;
     const ctrl = new AbortController();
-    const got: Block[] = expert ? [{ type: 'callout', tone: 'note', title: t().expertTitle, md: t().expertText }] : [];
+    let got: Block[] = expert ? [expertNote(t())] : [];
     streamGuide(
       request,
       answers,
@@ -85,6 +86,13 @@ export function GuideScreen({
           setBlocks([...got]);
           setPhase('streaming');
         } else if (e.kind === 'done') {
+          // Output rails: the blocks this mode requires are checked in code, missing ones added (src/lib/rails.ts).
+          const railed = applyRails(got, { urgent, expert, firstActions }, t());
+          if (railed.added.length) {
+            console.warn('[guide] rails added missing blocks:', railed.added.join(', '));
+            got = railed.blocks;
+            setBlocks([...got]);
+          }
           setPhase('done');
           saveGuide({ id: gid, request, answers, blocks: got, at: Date.now(), detailed, expert });
         } else {
@@ -103,7 +111,7 @@ export function GuideScreen({
       setPhase('error');
     });
     return () => ctrl.abort();
-  }, [request, answers, saved, run, detailed, urgent, expert, gid]);
+  }, [request, answers, saved, run, detailed, urgent, expert, firstActions, gid]);
 
   useEffect(() => {
     if (phase !== 'loading') return;
