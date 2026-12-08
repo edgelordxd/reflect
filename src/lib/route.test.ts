@@ -25,6 +25,13 @@ describe('route', () => {
     expect(route(base({ intent: 'unclear', suggestions: ['Change a tyre'] }), strings).kind).toBe('unclear');
   });
 
+  it('project scope: the usual questions, then a roadmap', () => {
+    const routed = route(base({ scope: 'project' }), strings);
+    expect(routed.kind === 'questions' && routed.roadmap).toBe(true);
+    const single = route(base({}), strings);
+    expect(single.kind === 'questions' && single.roadmap).toBe(false);
+  });
+
   it('refuse wins over urgent', () => {
     expect(route(base({ intent: 'refuse', risk: 'urgent' }), strings).kind).toBe('refuse');
   });

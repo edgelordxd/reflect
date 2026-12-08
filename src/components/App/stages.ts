@@ -2,14 +2,15 @@
 import type { Answer, SavedGuide } from '@/types/guide';
 import type { GuideStage, Stage } from '@/types/flow';
 
-/** A saved guide, opened as it is. */
-export const savedGuideStage = (guide: SavedGuide, profileSaved?: boolean): GuideStage => ({
+/** A saved guide, opened as it is. A stage guide can be given its roadmap to go back to. */
+export const savedGuideStage = (guide: SavedGuide, profileSaved?: boolean, parent?: SavedGuide): GuideStage => ({
   name: 'guide',
   request: guide.request,
   answers: guide.answers,
   saved: guide,
   key: guide.at,
   profileSaved,
+  parent,
 });
 
 /** A guide to write now. */

@@ -1920,3 +1920,21 @@ button.menu-row:hover {
   display: block;
   margin: 0;
 }
+
+/* Roadmap block (big topics, src/lib/roadmap.ts): the steps layout, with a goal, what to get and a button per stage
+   that opens the stage's own guide. A stage already written shows a tick in its number. */
+.roadmap .step-title {
+  margin-bottom: 4px;
+}
+.road-goal {
+  margin: 0;
+}
+.road-need {
+  margin: 4px 0 0;
+}
+.road-open {
+  margin-top: 12px;
+}
+.roadmap .step.written .step-n .ic {
+  color: inherit;
+}

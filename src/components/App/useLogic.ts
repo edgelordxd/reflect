@@ -2,6 +2,8 @@
 import { hasProfile } from '@/lib/profile';
 import { firstActions } from '@/lib/risk';
 import { getStrings } from '@/lib/i18n';
+import { findStageGuide } from '@/lib/roadmap';
+import { loadGuides } from '@/lib/store';
 import type { Questions } from '@/lib/schema';
 import type { Answer, SavedGuide } from '@/types/guide';
 import { newGuideStage, savedGuideStage, withoutChangeAnswer } from './stages';
@@ -45,7 +47,7 @@ export function useLogic() {
     setStage(
       deeper
         ? newGuideStage(request, [...deeper.prior, ...answers], { detailed: true, expert: deeper.from.expert })
-        : newGuideStage(request, answers, { expert: current.expert }),
+        : newGuideStage(request, answers, { expert: current.expert, roadmap: current.roadmap }),
     );
   };
 
@@ -55,7 +57,53 @@ export function useLogic() {
     detailed: current.detailed ?? current.saved?.detailed ?? false,
     expert: current.expert ?? current.saved?.expert ?? false,
     simpler: current.simpler ?? current.saved?.simpler ?? false,
+    roadmap: current.roadmap ?? current.saved?.roadmap ?? false,
+    step: current.step ?? current.saved?.step,
   });
+
+  /** Back from a stage guide goes to its roadmap (as saved now, with the stage ticked); from any other guide, home. */
+  const leaveGuide = (current: StageOf<'guide'>) => {
+    const parentId = guideModes(current).step?.parentId;
+    const parent = loadGuides().find((guide) => guide.id === parentId) ?? current.parent;
+    if (parent) setStage(savedGuideStage(parent));
+    else home();
+  };
+
+  /** A stage of a roadmap: opened again if it was written before, else written now from the same answers. */
+  const openStage = (current: StageOf<'guide'>, roadmapGuide: SavedGuide, index: number) => {
+    const map = roadmapGuide.blocks.find((block) => block.type === 'roadmap');
+    const item = map?.type === 'roadmap' ? map.items[index] : undefined;
+    if (!map || map.type !== 'roadmap' || !item) return;
+
+    const written = findStageGuide(loadGuides(), roadmapGuide.id, index + 1);
+    if (written) return setStage(savedGuideStage(written, false, roadmapGuide));
+
+    const step = {
+      n: index + 1,
+      title: item.title,
+      goal: item.goal,
+      stages: map.items.map((stage) => stage.title),
+      parentId: roadmapGuide.id,
+    };
+    setStage(
+      newGuideStage(current.request, withoutChangeAnswer(current.answers), {
+        step,
+        parent: roadmapGuide,
+        expert: guideModes(current).expert,
+      }),
+    );
+  };
+
+  /** "Step-by-step plan" on a guide, or "One short guide" on a roadmap: the same answers in the other shape. */
+  const switchShape = (current: StageOf<'guide'>) => {
+    const modes = guideModes(current);
+    setStage(
+      newGuideStage(current.request, withoutChangeAnswer(current.answers), {
+        roadmap: !modes.roadmap,
+        expert: modes.expert,
+      }),
+    );
+  };
 
   const openProfileFromGuide = (from: SavedGuide) => setStage({ name: 'profile', from });
 
@@ -91,5 +139,8 @@ export function useLogic() {
     openProfileFromGuide,
     openFollowUps,
     writeSimplerGuide,
+    leaveGuide,
+    openStage,
+    switchShape,
   };
 }

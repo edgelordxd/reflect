@@ -89,7 +89,7 @@ export function App() {
         );
 
       case 'guide': {
-        const { detailed, expert, simpler } = app.guideModes(stage);
+        const { detailed, expert, simpler, roadmap, step } = app.guideModes(stage);
         return (
           <GuideScreen
             key={stage.key}
@@ -98,7 +98,12 @@ export function App() {
             saved={stage.saved}
             detailed={detailed}
             simpler={simpler}
+            roadmap={roadmap}
+            step={step}
             onHome={home}
+            onBack={() => app.leaveGuide(stage)}
+            onOpenStage={(from, index) => app.openStage(stage, from, index)}
+            onSwitchShape={() => app.switchShape(stage)}
             profileSaved={stage.profileSaved ?? false}
             urgent={!!stage.urgent}
             expert={expert}

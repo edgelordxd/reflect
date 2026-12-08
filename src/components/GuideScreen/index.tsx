@@ -11,20 +11,29 @@ import { GuideSections } from './GuideSections';
 import { ProfileOffer } from './ProfileOffer';
 import { ProfileSaved } from './ProfileSaved';
 import { ReadProgress } from './ReadProgress';
+import { RoadmapContext } from './RoadmapContext';
 import type { GuideScreenProps } from './types';
 import { useLogic } from './useLogic';
 
 /** One guide: streamed (useGuideStream) or opened from the library, read one tab at a time, with offers at the end. */
 export function GuideScreen(props: GuideScreenProps) {
-  const { request, detailed, simpler = false, onHome, profileSaved, onSimpler, firstActions } = props;
+  const { request, simpler = false, roadmap = false, step, urgent, onHome, onBack, profileSaved, onSimpler } = props;
+  const { firstActions, onSwitchShape } = props;
   const { strings, guide, done, writing, followUps, profileOffer, tab, setTab, meta, body, ...screen } =
     useLogic(props);
+
+  // The second button of "Did it fit?": back to the plan from a stage, else the other shape (never in an emergency).
+  const alternative = step
+    ? { label: strings.backToPlan, onClick: onBack }
+    : urgent
+      ? undefined
+      : { label: roadmap ? strings.oneGuide : strings.makePlan, onClick: onSwitchShape };
 
   const end = done ? (
     <>
       <GuideEnd />
 
-      {!detailed && !followUps.failed && (
+      {screen.offersFollowUps && !followUps.failed && (
         <DeeperOffer count={followUps.ready?.questions.length} waiting={followUps.wanted} onOpen={followUps.open} />
       )}
 
@@ -33,39 +42,45 @@ export function GuideScreen(props: GuideScreenProps) {
         <ProfileOffer onFill={screen.fillProfile} onDismiss={profileOffer.dismiss} />
       )}
 
-      <FitPanel onSimpler={simpler ? undefined : onSimpler} onNew={onHome} />
+      <FitPanel
+        onSimpler={simpler || roadmap || step ? undefined : onSimpler}
+        alternative={alternative}
+        onNew={onHome}
+      />
     </>
   ) : null;
 
   return (
     <GuideIdContext.Provider value={guide.guideId}>
-      <main className="wrap guide" aria-busy={writing}>
-        <ReadProgress />
+      <RoadmapContext.Provider value={screen.roadmapActions}>
+        <main className="wrap guide" aria-busy={writing}>
+          <ReadProgress />
 
-        <div className="topbar">
-          <button className="navbtn" aria-label={strings.newGuide} onClick={onHome}>
-            <Icon name="arrow-left-bold" size={22} />
-          </button>
-          <p className="topbar-req" title={request}>
-            {request}
-          </p>
-        </div>
+          <div className="topbar">
+            <button className="navbtn" aria-label={step ? strings.backToPlan : strings.newGuide} onClick={onBack}>
+              <Icon name="arrow-left-bold" size={22} />
+            </button>
+            <p className="topbar-req" title={request}>
+              {step ? `${strings.stageOf(step.n, step.stages.length)} · ${step.title}` : request}
+            </p>
+          </div>
 
-        {/* Title and subtitle belong to the first tab only: later tabs start with their section. */}
-        {tab === 0 && <GuideHeader meta={meta} writing={writing} request={request} />}
+          {/* Title and subtitle belong to the first tab only: later tabs start with their section. */}
+          {tab === 0 && <GuideHeader meta={meta} writing={writing} request={request} />}
 
-        {guide.phase === 'error' && (
-          <GuideError message={guide.error} kept={guide.blocks.length > 0} onRetry={screen.retry} />
+          {guide.phase === 'error' && (
+            <GuideError message={guide.error} kept={guide.blocks.length > 0} onRetry={screen.retry} />
+          )}
+
+          <GuideSections body={body} writing={writing} waiting={writing && !!meta} end={end} onTab={setTab} />
+        </main>
+
+        {firstActions && screen.firstActionsOpen && (
+          <SafetyPopup title={strings.staySafe} onClose={screen.closeFirstActions} call>
+            <p>{firstActions}</p>
+          </SafetyPopup>
         )}
-
-        <GuideSections body={body} writing={writing} waiting={writing && !!meta} end={end} onTab={setTab} />
-      </main>
-
-      {firstActions && screen.firstActionsOpen && (
-        <SafetyPopup title={strings.staySafe} onClose={screen.closeFirstActions} call>
-          <p>{firstActions}</p>
-        </SafetyPopup>
-      )}
+      </RoadmapContext.Provider>
     </GuideIdContext.Provider>
   );
 }

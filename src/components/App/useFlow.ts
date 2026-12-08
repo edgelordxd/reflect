@@ -85,6 +85,7 @@ export function useFlow() {
               data: partialRoute.data,
               loading: true,
               expert: partialRoute.expert,
+              roadmap: partialRoute.roadmap,
             };
             setPending(false);
             setStage(questionsShown ? onlyWhileAsking(update) : update);
@@ -98,7 +99,7 @@ export function useFlow() {
       if (routed.kind === 'questions') {
         if (!routed.data.questions.length && !questionsShown) {
           // Nothing to clarify: go straight to writing.
-          setStage(newGuideStage(request, [], { expert: routed.expert }));
+          setStage(newGuideStage(request, [], { expert: routed.expert, roadmap: routed.roadmap }));
         } else {
           const update: Stage = {
             name: 'questions',
@@ -106,6 +107,7 @@ export function useFlow() {
             data: routed.data,
             loading: false,
             expert: routed.expert,
+            roadmap: routed.roadmap,
           };
           setStage(questionsShown ? onlyWhileAsking(update) : update);
         }

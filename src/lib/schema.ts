@@ -1,10 +1,11 @@
 import { z } from 'zod';
-import { RISKS, INTENTS } from './constants/schema';
+import { RISKS, INTENTS, SCOPES, ROADMAP_MAX_STAGES, ROADMAP_MIN_STAGES } from './constants/schema';
 
 /* ---------- Clarifying questions ---------- */
 
 export type Risk = (typeof RISKS)[number];
 export type Intent = (typeof INTENTS)[number];
+export type Scope = (typeof SCOPES)[number];
 
 export const QuestionSchema = z.object({
   id: z.string().describe('short slug, e.g. "situation"'),
@@ -27,6 +28,12 @@ export const QuestionsSchema = z.object({
       'unclear: up to 3 guesses of what they might want to learn; refuse: up to 3 related things they could learn instead; else []. In their language',
     ),
   topic: z.string().describe('the request restated as a 2-5 word topic, in the user language'),
+  /* One guide or a roadmap of stages; the app picks the guide's shape from it (src/lib/roadmap.ts). */
+  scope: z
+    .enum(SCOPES)
+    .describe(
+      'project: a skill or result built over weeks in stages that depend on each other, usually a hands-on craft with materials to choose (sew shirts, build a bookshelf, learn guitar, renovate a bathroom). single: one task or one topic for one sitting (sew on a button, change a tyre, understand a mortgage)',
+    ),
   /* The model only classifies; the app decides what the person sees for each class (src/lib/risk.ts). */
   risk: z
     .enum(RISKS)
@@ -52,7 +59,7 @@ export const QuestionsSchema = z.object({
 });
 
 /** Follow-up round after the first guide: the model decides how many (1-3) by what the first answers left open. */
-export const FollowUpsSchema = QuestionsSchema.omit({ risk: true, intent: true }).extend({
+export const FollowUpsSchema = QuestionsSchema.omit({ risk: true, intent: true, scope: true }).extend({
   count: z.number().int().min(1).max(3).describe('how many follow-up questions you will ask (decide first)'),
   questions: z
     .array(QuestionSchema)
@@ -63,11 +70,13 @@ export const FollowUpsSchema = QuestionsSchema.omit({ risk: true, intent: true }
 
 export type Question = z.infer<typeof QuestionSchema>;
 /** count is the model's plan, known before the questions arrive; fixtures and fallbacks may leave it out.
-    risk and intent are only in the first round; missing ones count as 'depends' and 'learn' (src/lib/route.ts). */
-export type Questions = Omit<z.infer<typeof QuestionsSchema>, 'count' | 'risk' | 'intent'> & {
+    risk, intent and scope are only in the first round; missing ones count as 'depends', 'learn' and 'single'
+    (src/lib/route.ts). */
+export type Questions = Omit<z.infer<typeof QuestionsSchema>, 'count' | 'risk' | 'intent' | 'scope'> & {
   count?: number;
   risk?: Risk;
   intent?: Intent;
+  scope?: Scope;
 };
 
 /* ---------- Guide blocks ----------
@@ -161,6 +170,26 @@ export const BlockSchema = z.discriminatedUnion('type', [
     query: z.string().min(2).max(60),
     alt: text,
     caption: text,
+  }),
+  /* A project's map (roadmap mode): its stages in order; each one opens its own detailed guide on request.
+     More than 10 stages are cut rather than the whole block dropped. */
+  z.object({
+    type: z.literal('roadmap'),
+    title: text,
+    items: z
+      .array(
+        z.object({
+          title: text,
+          /** What they can do once this stage is done. */
+          goal: text,
+          /** Rough time, in words: "2 evenings", "1 week". */
+          time: z.string().catch(''),
+          /** What to buy or prepare for this stage, if anything. */
+          need: z.string().optional(),
+        }),
+      )
+      .min(ROADMAP_MIN_STAGES)
+      .transform((items) => items.slice(0, ROADMAP_MAX_STAGES)),
   }),
   z.object({
     type: z.literal('loan'),

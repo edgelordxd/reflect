@@ -4,6 +4,7 @@ import { Checklist } from './Checklist';
 import { Diagram } from './Diagram';
 import { Loan } from './Loan';
 import { Photo } from './Photo';
+import { Roadmap } from './Roadmap';
 import { Steps } from './Steps';
 import { Table } from './Table';
 import { TextBlock } from './TextBlock';
@@ -32,6 +33,8 @@ export function BlockView({ block }: BlockViewProps) {
       return <Photo block={block} />;
     case 'loan':
       return <Loan block={block} />;
+    case 'roadmap':
+      return <Roadmap block={block} />;
     case 'meta':
       return null; // drawn by the guide header
   }

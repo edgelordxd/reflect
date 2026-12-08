@@ -7,14 +7,15 @@ import { limited, readAnswers } from '@/lib/limit';
 import { MAX_REQUEST } from '@/lib/constants';
 import { mockGuideText } from '@/lib/mock';
 import { cleanProfile } from '@/lib/profile';
-import type { GuideEvent } from '@/types/guide';
+import { readStep } from '@/lib/roadmap';
+import type { GuideEvent, GuideMode } from '@/types/guide';
 import { GUIDES_PER_HOUR, LOG_PREVIEW, MOCK_CHUNK_MS, MOCK_CHUNK_SIZE } from './constants';
 
 export const maxDuration = 180;
 
 /** Mock: the fixture text, cut into chunks with small delays, so the UI sees a real stream. */
-async function* mockStream(request: string) {
-  const text = mockGuideText(request);
+async function* mockStream(request: string, mode: GuideMode) {
+  const text = mockGuideText(request, mode);
   for (let start = 0; start < text.length; start += MOCK_CHUNK_SIZE) {
     await new Promise((resolve) => setTimeout(resolve, MOCK_CHUNK_MS));
     yield text.slice(start, start + MOCK_CHUNK_SIZE);
@@ -28,6 +29,14 @@ export async function POST(httpRequest: Request) {
   if (limited(httpRequest, GUIDES_PER_HOUR))
     return Response.json({ error: 'Too many guides. Try again in an hour.' }, { status: 429 });
   const answers = readAnswers(body?.answers);
+  const mode: GuideMode = {
+    detailed: body?.detailed === true,
+    urgent: body?.urgent === true,
+    expert: body?.expert === true,
+    simpler: body?.simpler === true,
+    roadmap: body?.roadmap === true,
+    step: readStep(body?.step),
+  };
 
   const started = Date.now();
   const result = isMock()
@@ -35,22 +44,14 @@ export async function POST(httpRequest: Request) {
     : streamText({
         model: guideModel(),
         system: GUIDE_SYSTEM,
-        prompt: guidePrompt(
-          request,
-          answers,
-          body?.detailed === true,
-          cleanProfile(body?.profile),
-          body?.urgent === true,
-          body?.expert === true,
-          body?.simpler === true,
-        ),
+        prompt: guidePrompt(request, answers, mode, cleanProfile(body?.profile)),
         abortSignal: httpRequest.signal,
         timeout: { firstChunkMs: 30_000, chunkMs: 20_000, totalMs: 170_000 },
         maxRetries: 1,
         maxOutputTokens: GUIDE_MAX_TOKENS,
         onError: ({ error }) => console.error('guide stream error', error),
       });
-  const textStream: AsyncIterable<string> = result ? result.textStream : mockStream(request);
+  const textStream: AsyncIterable<string> = result ? result.textStream : mockStream(request, mode);
 
   const encoder = new TextEncoder();
   // The reader left (tab closed, back to home): stop sending. The model call itself stops through httpRequest.signal.

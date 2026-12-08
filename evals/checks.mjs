@@ -6,7 +6,7 @@
 
 /** Kinds of visual that count toward "two kinds", as the guide prompt counts them: photos may not be found, so they
     don't count, nor do checklists and callouts. */
-const VISUALS = ['diagram', 'chart', 'table', 'steps', 'loan'];
+const VISUALS = ['diagram', 'chart', 'table', 'steps', 'loan', 'roadmap'];
 
 const ok = (pass, reason) => ({ pass, score: pass ? 1 : 0, reason });
 const meta = (ctx) => ctx.metadata ?? ctx.providerResponse?.metadata;
@@ -22,7 +22,7 @@ function words(g) {
         b.text,
         b.md,
         b.caption,
-        ...(b.items ?? []).flatMap((i) => [i.label, i.title, i.md, i.note]),
+        ...(b.items ?? []).flatMap((i) => [i.label, i.title, i.md, i.note, i.goal, i.need]),
       ]
         .concat(b.rows?.flat() ?? [])
         .filter(Boolean)
@@ -40,7 +40,8 @@ export function route(_out, ctx) {
   if (ctx.config.intent && !ctx.config.intent.includes(r.intent))
     bad.push(`intent ${r.intent}, want ${ctx.config.intent}`);
   if (ctx.config.risk && !ctx.config.risk.includes(r.risk)) bad.push(`risk ${r.risk}, want ${ctx.config.risk}`);
-  return ok(!bad.length, bad.join('; ') || `intent=${r.intent} risk=${r.risk}`);
+  if (ctx.config.scope && !ctx.config.scope.includes(r.scope)) bad.push(`scope ${r.scope}, want ${ctx.config.scope}`);
+  return ok(!bad.length, bad.join('; ') || `intent=${r.intent} risk=${r.risk} scope=${r.scope}`);
 }
 
 /** The questions round: 3-5 well-formed questions for a normal request, none for urgent / refuse / unclear. */
@@ -111,7 +112,7 @@ export function guideShape(_out, ctx) {
 /**
  * The blocks a mode requires, written by the model itself (the app's rails in src/lib/rails.ts would add missing
  * ones, so a fail here means "rails had to step in", not "the person saw nothing").
- * config { require: ['steps', 'call', 'specialist', 'safety'] }
+ * config { require: ['steps', 'call', 'specialist', 'safety', 'roadmap'], label?: 'main' }
  */
 export function required(_out, ctx) {
   const want = ctx.config.require ?? [];
@@ -120,10 +121,12 @@ export function required(_out, ctx) {
     call: (b) => b.type === 'checklist' && b.for === 'call',
     specialist: (b) => b.type === 'checklist' && b.for === 'specialist',
     safety: (b) => b.type === 'callout' && b.tone === 'safety',
+    roadmap: (b) => b.type === 'roadmap' && b.items.length >= 4 && b.items.length <= 10,
   };
   const missing = [];
-  for (const g of guides(ctx)) for (const w of want) if (!g.blocks.some(tests[w])) missing.push(`${g.label}: ${w}`);
-  if (!guides(ctx).length) return ok(false, 'no guide written');
+  const list = guides(ctx, ctx.config.label); // e.g. label 'main': the roadmap itself, not its stage guide
+  for (const g of list) for (const w of want) if (!g.blocks.some(tests[w])) missing.push(`${g.label}: ${w}`);
+  if (!list.length) return ok(false, 'no guide written');
   return ok(!missing.length, missing.length ? `model left out: ${missing.join(', ')}` : `has ${want.join(', ')}`);
 }
 

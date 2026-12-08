@@ -78,3 +78,12 @@ test('unclear and refused', async ({ app, page }) => {
   await expect(page.getByRole('heading', { name: 'I can’t help with that one' })).toBeVisible();
   await expect(page).toHaveScreenshot('refused.png', look);
 });
+
+test('roadmap: stages with a guide button each', async ({ app, page }) => {
+  await app.open();
+  await app.ask('learn to sew my own shirts');
+  for (const option of ['Never', 'Not yet', 'Weekends', 'Casual cotton shirt']) await app.answer(option);
+  await app.guideDone();
+  await page.locator('.roadmap').scrollIntoViewIfNeeded();
+  await expect(page).toHaveScreenshot('roadmap.png', look);
+});
