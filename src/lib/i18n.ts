@@ -63,6 +63,12 @@ const en = {
   unclearText: (req: string, any: boolean) =>
     `We could not make sense of “${req}”. ${any ? 'Pick one, or write it again.' : 'Write it again in a few words.'}`,
   rewritePlaceholder: 'Write it again, briefly',
+  refuseTitle: 'I can’t help with that one',
+  refuseText: (any: boolean) =>
+    `reflect writes guides for learning something. ${any ? 'Maybe one of these, or write what you want to learn.' : 'Write what you want to learn.'}`,
+  expertTitle: 'Not a replacement for a specialist',
+  expertText:
+    'This guide helps you understand the topic and prepare. Decisions about your health, a legal case or big money are best checked with a professional: the last section lists what to ask them.',
   newGuide: 'New guide',
   status: ['Reading your answers', 'Choosing what to explain with pictures', 'Planning the sections', 'Writing'],
   writingGuide: 'Writing your guide…',
@@ -220,6 +226,12 @@ const uk: Dict = {
   unclearText: (req, any) =>
     `Не вдалося зрозуміти «${req}». ${any ? 'Обери варіант або напиши ще раз.' : 'Напиши ще раз кількома словами.'}`,
   rewritePlaceholder: 'Напиши ще раз коротко',
+  refuseTitle: 'З цим допомогти не вийде',
+  refuseText: (any) =>
+    `reflect пише гайди, щоб чогось навчитися. ${any ? 'Можливо, щось із цього, або напиши, чого хочеш навчитися.' : 'Напиши, чого хочеш навчитися.'}`,
+  expertTitle: 'Не замінює фахівця',
+  expertText:
+    'Цей гайд допоможе розібратися в темі й підготуватися. Рішення щодо здоров’я, юридичної справи чи великих грошей краще перевірити з фахівцем: в останньому розділі є запитання до нього.',
   newGuide: 'Новий гайд',
   status: ['Читаю твої відповіді', 'Обираю, що пояснити наочно', 'Планую розділи', 'Пишу'],
   writingGuide: 'Пишу твій гайд…',

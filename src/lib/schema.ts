@@ -5,6 +5,9 @@ import { z } from 'zod';
 /** How dangerous the request may be for the person; see src/lib/risk.ts for what each one changes. */
 export const RISKS = ['urgent', 'depends', 'none'] as const;
 export type Risk = (typeof RISKS)[number];
+/** What kind of request it is; see src/lib/route.ts. */
+export const INTENTS = ['learn', 'expert', 'unclear', 'refuse'] as const;
+export type Intent = (typeof INTENTS)[number];
 
 export const QuestionSchema = z.object({
   id: z.string().describe('short slug, e.g. "situation"'),
@@ -14,15 +17,18 @@ export const QuestionSchema = z.object({
 });
 
 export const QuestionsSchema = z.object({
-  unclear: z
-    .boolean()
+  /* What kind of request it is; the app decides what each one shows (src/lib/route.ts). */
+  intent: z
+    .enum(INTENTS)
     .describe(
-      'true only if the request cannot be understood: random letters, gibberish, a lone word with no clear topic',
+      'learn: something to learn. expert: to learn, but the real answer needs a doctor, lawyer or financial adviser (health, a legal case, a mortgage, taxes). unclear: cannot be understood (random letters, gibberish, a lone word). refuse: not about learning or harmful (write my essay, hack an account)',
     ),
   suggestions: z
     .array(z.string())
     .max(3)
-    .describe('only when unclear: up to 3 short guesses of what they might want to learn, in their language; else []'),
+    .describe(
+      'unclear: up to 3 guesses of what they might want to learn; refuse: up to 3 related things they could learn instead; else []. In their language',
+    ),
   topic: z.string().describe('the request restated as a 2-5 word topic, in the user language'),
   /* The model only classifies; the app decides what the person sees for each class (src/lib/risk.ts). */
   risk: z
@@ -41,7 +47,7 @@ export const QuestionsSchema = z.object({
     .int()
     .min(0)
     .max(5)
-    .describe('how many questions you will ask (decide before writing them); 0 when unclear'),
+    .describe('how many questions you will ask (decide before writing them); 0 when unclear or refuse'),
   questions: z
     .array(QuestionSchema)
     .max(5)
@@ -49,7 +55,7 @@ export const QuestionsSchema = z.object({
 });
 
 /** Follow-up round after the first guide: the model decides how many (1-3) by what the first answers left open. */
-export const FollowUpsSchema = QuestionsSchema.omit({ risk: true }).extend({
+export const FollowUpsSchema = QuestionsSchema.omit({ risk: true, intent: true }).extend({
   count: z.number().int().min(1).max(3).describe('how many follow-up questions you will ask (decide first)'),
   questions: z
     .array(QuestionSchema)
@@ -60,8 +66,12 @@ export const FollowUpsSchema = QuestionsSchema.omit({ risk: true }).extend({
 
 export type Question = z.infer<typeof QuestionSchema>;
 /** count is the model's plan, known before the questions arrive; fixtures and fallbacks may leave it out.
-    risk is only in the first round; a missing one counts as 'depends' (src/lib/risk.ts). */
-export type Questions = Omit<z.infer<typeof QuestionsSchema>, 'count' | 'risk'> & { count?: number; risk?: Risk };
+    risk and intent are only in the first round; missing ones count as 'depends' and 'learn' (src/lib/route.ts). */
+export type Questions = Omit<z.infer<typeof QuestionsSchema>, 'count' | 'risk' | 'intent'> & {
+  count?: number;
+  risk?: Risk;
+  intent?: Intent;
+};
 
 export type Answer = { question: string; answer: string };
 

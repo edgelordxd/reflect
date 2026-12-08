@@ -6,12 +6,13 @@ import { limited, MAX_REQUEST, readAnswers } from '@/lib/limit';
 import { mockFollowUps, mockQuestions } from '@/lib/mock';
 import { cleanProfile, type Profile } from '@/lib/profile';
 import { readRisk } from '@/lib/risk';
+import { readIntent, readSuggestions } from '@/lib/route';
 
 /* If the model is slow or returns something odd, the person still gets useful generic questions instead of an
    error (the guide matters more than perfect questions): the app's safety question plus these two. */
 function fallback(request: string): Questions {
   return {
-    unclear: false,
+    intent: 'learn',
     suggestions: [],
     topic: request.slice(0, 60),
     // Unknown risk counts as 'depends': the app adds its own "Is this happening right now?" as the first question.
@@ -37,7 +38,7 @@ function fallback(request: string): Questions {
 /* Follow-up fallback: one open question still lets the person steer the detailed guide. */
 function followUpsFallback(request: string): Questions {
   return {
-    unclear: false,
+    intent: 'learn',
     suggestions: [],
     topic: request.slice(0, 60),
     safety: null,
@@ -108,7 +109,7 @@ async function streamQuestions(
       .map((r) => r.data);
     if (valid.length < upTo) return null;
     return {
-      unclear: p.unclear === true,
+      intent: deeper ? undefined : readIntent(p.intent),
       suggestions: [],
       topic: typeof p.topic === 'string' ? p.topic : request.slice(0, 60),
       risk: deeper ? undefined : readRisk(p.risk),
@@ -132,7 +133,8 @@ async function streamQuestions(
     let partial: Record<string, unknown> = {};
     for await (const p of result.partialOutputStream) {
       partial = p as Record<string, unknown>;
-      if (partial.unclear === true) continue; // unclear requests wait for the suggestions at the end
+      // unclear and refused requests have no questions; they wait for the suggestions at the end
+      if (partial.intent === 'unclear' || partial.intent === 'refuse') continue;
       const n = Array.isArray(partial.questions) ? partial.questions.length - 1 : 0;
       if (n > sent) {
         const snap = snapshot(partial, n);
@@ -149,6 +151,8 @@ async function streamQuestions(
     const snap = snapshot(partial, Array.isArray(partial.questions) ? partial.questions.length : 0) ?? last;
     // An emergency has no questions by design: its class and first actions are enough.
     if (snap && (snap.questions.length || snap.risk === 'urgent')) return send(snap, true);
+    if (partial.intent === 'unclear' || partial.intent === 'refuse')
+      return send({ ...snapshot(partial, 0)!, suggestions: readSuggestions(partial.suggestions) }, true);
     throw new Error(`questions did not validate: ${final.error.message.slice(0, 200)}`);
   } catch (err) {
     console.error('questions failed', err);

@@ -14,13 +14,15 @@ import { ProfileView } from './ProfileView';
 import { hasProfile } from '@/lib/profile';
 import { setTint, shuffleTints, type Tint } from '@/lib/tint';
 import { watchTextHalos } from '@/lib/text-halos';
-import { firstActions, planQuestions } from '@/lib/risk';
+import { firstActions } from '@/lib/risk';
+import { route } from '@/lib/route';
 import { t } from '@/lib/i18n';
 
 type Stage =
   | { name: 'ask' }
   | { name: 'library' }
-  | { name: 'unclear'; request: string; suggestions: string[] }
+  /** Not understood ("asdf"), or refused (not about learning): suggestions and a way to write it again. */
+  | { name: 'unclear'; request: string; suggestions: string[]; refused?: boolean }
   | {
       name: 'questions';
       request: string;
@@ -30,6 +32,8 @@ type Stage =
       error?: string;
       /** Follow-up round after a first guide: its answers, and the guide to go back to. */
       deeper?: { prior: Answer[]; from: SavedGuide };
+      /** Health, law, big money: the guide gets the "does not replace a specialist" note (src/lib/route.ts). */
+      expert?: boolean;
     }
   | {
       name: 'guide';
@@ -42,6 +46,7 @@ type Stage =
       profileSaved?: boolean;
       /** An emergency: a short guide, with the first actions shown over it at once (src/lib/risk.ts). */
       urgent?: string;
+      expert?: boolean;
     }
   /** "About you": from the menu (back to home) or from the offer at the end of a guide (back to that guide). */
   | { name: 'profile'; from?: SavedGuide; edit?: number }
@@ -106,29 +111,33 @@ export function App() {
     } else setStage({ name: 'questions', request, data: null }); // retry from the questions screen
     let opened = false;
     try {
-      // The model only names the risk class; planQuestions decides the questions (src/lib/risk.ts).
-      const data = planQuestions(
+      // The model only classifies the request; route() decides the screen (src/lib/route.ts).
+      const r = route(
         await fetchQuestions(request, {
           // The first question opens the screen while the model is still writing the rest.
           onUpdate: (raw) => {
-            const d = planQuestions(raw, t());
-            if (!live() || d.unclear || !d.questions.length) return;
+            const r = route(raw, t());
+            if (!live() || r.kind !== 'questions' || !r.data.questions.length) return;
             opened = true;
             setPending(false);
-            setStage({ name: 'questions', request, data: d, loading: true });
+            setStage({ name: 'questions', request, data: r.data, loading: true, expert: r.expert });
           },
         }),
         t(),
       );
       if (!live()) return;
-      // Happening to them now (a cut, a burn): no questions, first actions at once, a short emergency guide.
-      if (data.risk === 'urgent' && !opened)
-        return setStage({ name: 'guide', request, answers: [], key: Date.now(), urgent: firstActions(data, t()) });
-      // Not understood (e.g. "Bb"): ask what they meant instead of guessing a guide.
-      if (data.unclear && !opened) setStage({ name: 'unclear', request, suggestions: data.suggestions });
-      // Nothing to clarify: go straight to writing.
-      else if (!data.questions.length && !opened) setStage({ name: 'guide', request, answers: [], key: Date.now() });
-      else setStage({ name: 'questions', request, data, loading: false });
+      if (r.kind === 'questions') {
+        // Nothing to clarify: go straight to writing.
+        if (!r.data.questions.length && !opened)
+          setStage({ name: 'guide', request, answers: [], key: Date.now(), expert: r.expert });
+        else setStage({ name: 'questions', request, data: r.data, loading: false, expert: r.expert });
+      } else if (!opened) {
+        // Happening to them now (a cut, a burn): no questions, first actions at once, a short emergency guide.
+        if (r.kind === 'urgent')
+          setStage({ name: 'guide', request, answers: [], key: Date.now(), urgent: r.firstActions });
+        // Not understood ("Bb") or not about learning: suggestions instead of a guide.
+        else setStage({ name: 'unclear', request, suggestions: r.suggestions, refused: r.kind === 'refuse' });
+      }
     } catch (e) {
       if (!live()) return;
       if (opened) {
@@ -202,6 +211,7 @@ export function App() {
           <UnclearScreen
             request={stage.request}
             suggestions={stage.suggestions}
+            refused={stage.refused ?? false}
             busy={pending}
             onAsk={ask}
             onBack={home}
@@ -251,6 +261,7 @@ export function App() {
                 answers: stage.deeper ? [...stage.deeper.prior, ...answers] : answers,
                 detailed: !!stage.deeper,
                 key: Date.now(),
+                expert: stage.deeper ? stage.deeper.from.expert : stage.expert,
               })
             }
           />
@@ -266,6 +277,7 @@ export function App() {
             onHome={home}
             profileSaved={stage.profileSaved ?? false}
             urgent={!!stage.urgent}
+            expert={stage.expert ?? stage.saved?.expert ?? false}
             firstActions={stage.urgent}
             onProfile={(from) => setStage({ name: 'profile', from })}
             onDeeper={(data, from) =>
@@ -283,6 +295,7 @@ export function App() {
                 answers: [...stage.answers.filter((a) => a.question !== REFINE), { question: REFINE, answer: note }],
                 detailed: stage.detailed ?? stage.saved?.detailed,
                 key: Date.now(),
+                expert: stage.expert ?? stage.saved?.expert,
               })
             }
           />
