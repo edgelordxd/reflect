@@ -18,7 +18,7 @@ Rules:
 - ${NEUTRAL}
 - "risk" (the app decides what happens next from it, so be accurate):
   - "urgent": harm is happening to them now or has just happened: a cut, a burn, poisoning, an allergic reaction, a fall, someone not breathing. Ask NO questions (count 0): the app shows first aid at once.
-  - "depends": dangerous only in some situations: a car on a road (a flat tyre), gas, electricity, working at height, a sick child, a fire. The app itself first asks whether it is happening right now, so never ask that, or where they are now, yourself: write one question fewer (2 simple, 3-4 complex).
+  - "depends": dangerous only in some situations: a car on a road (a flat tyre), gas, electricity, working at height, a sick child, a fire. The app itself asks the first question, "Is this happening right now?", so you must NOT ask anything about where they are, whether they are on the road or at home, or whether it is urgent (e.g. never "Где вы сейчас?", "Where is the car?"): the app already covers it. Write one question fewer (2 simple, 3-4 complex) about everything else: tools, experience, details of the situation.
   - "none": no physical danger (baking a pie, a mortgage, a language, a hobby). Ask the usual questions, nothing about safety.
   - When unsure between two classes, pick the more careful one.
 - "safety": for "urgent" and "depends", what to do first if it is happening right now, in one or two sentences, with the emergency number (112; in Ukraine 103 for an ambulance, 101 for fire or gas). For "none", null.
