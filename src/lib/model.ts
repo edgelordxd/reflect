@@ -3,7 +3,8 @@ import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import { env } from '@/env';
 
 /*
- * Fast model for questions (they must appear in a couple of seconds), stronger one for the guide.
+ * Sonnet for both (user 2026-12-08): the questions are the product's main promise, so they get the stronger model
+ * too; the home screen's calm waiting state (design system: WaitingQuestions) covers the extra seconds.
  * Provider: the Anthropic key when set, otherwise OpenRouter (same Claude models), otherwise mock mode.
  */
 // Pasted keys often carry spaces, quotes or a 'Bearer ' prefix; the header needs the bare key.
@@ -16,11 +17,11 @@ type Effort = 'none' | 'minimal';
 const pick = (direct: string, routed: string, effort: Effort) =>
   env.ANTHROPIC_API_KEY || !openrouter
     ? anthropic(direct)
-    : // Thinking before writing cost ~10 s before the first word of a guide. Haiku can turn it off; Sonnet on
-      // OpenRouter cannot ("reasoning is mandatory"), so it gets the smallest effort.
+    : // Thinking before writing cost ~10 s before the first word. Sonnet on OpenRouter cannot turn it off
+      // ("reasoning is mandatory"), so it gets the smallest effort; 'none' is for models that can (Haiku).
       openrouter(routed, { reasoning: effort === 'none' ? { enabled: false, effort } : { effort } });
 
-export const questionModel = () => pick(env.QUESTION_MODEL, env.OPENROUTER_QUESTION_MODEL, 'none');
+export const questionModel = () => pick(env.QUESTION_MODEL, env.OPENROUTER_QUESTION_MODEL, 'minimal');
 export const guideModel = () => pick(env.GUIDE_MODEL, env.OPENROUTER_GUIDE_MODEL, 'minimal');
 
 /* Output caps: a guide is ~2-4k tokens and questions well under 1k, so these only stop a runaway answer from

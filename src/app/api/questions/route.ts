@@ -100,6 +100,8 @@ async function streamQuestions(
 ) {
   const schema = deeper ? FollowUpsSchema : QuestionsSchema;
   let sent = 0;
+  const started = Date.now();
+  let firstMs = 0; // time to the first complete question: the wait the person sees
   let last: Questions | null = null;
   const snapshot = (p: Record<string, unknown>, upTo: number): Questions | null => {
     const qs = (Array.isArray(p.questions) ? p.questions : []).slice(0, upTo);
@@ -125,7 +127,7 @@ async function streamQuestions(
       prompt: deeper ? followUpsPrompt(request, answers, profile) : questionsPrompt(request, profile),
       output: Output.object({ schema }),
       abortSignal: req.signal,
-      timeout: { firstChunkMs: 10_000, totalMs: 20_000 },
+      timeout: { firstChunkMs: 15_000, totalMs: 30_000 }, // Sonnet: slower than Haiku was
       maxRetries: 1,
       maxOutputTokens: QUESTION_MAX_TOKENS,
       onError: ({ error }) => console.error('questions stream error', error),
@@ -141,6 +143,7 @@ async function streamQuestions(
         if (snap) {
           sent = n;
           last = snap;
+          firstMs ||= Date.now() - started;
           send(snap, false);
         }
       }
@@ -152,6 +155,8 @@ async function streamQuestions(
       risk: partial.risk,
       questions: Array.isArray(partial.questions) ? partial.questions.length : 0,
       valid: final.success,
+      firstMs: firstMs || undefined,
+      totalMs: Date.now() - started,
     });
     if (final.success) return send(final.data, true);
     // The end did not validate: keep the questions that did, or fall back.
