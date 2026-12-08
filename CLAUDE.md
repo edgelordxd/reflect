@@ -49,5 +49,5 @@ reflect: the user types what they want to learn, answers 3-5 clarifying question
 ```bash
 npm run dev       # http://localhost:3000 (MOCK=1 npm run dev for fixtures)
 npm run check     # lint, format:check, typecheck, test, build: run before every commit
-RATE_LIMIT=off npm run dev && npm run eval   # evals on real models: see evals/README.md (needs a key, costs ~$1)
+npm run eval      # evals on real models, with `RATE_LIMIT=off npm run dev` running: see evals/README.md (~$1 a run)
 ```
