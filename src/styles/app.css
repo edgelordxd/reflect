@@ -24,6 +24,13 @@ p {
   display: grid;
   gap: 16px;
 }
+/* Text halos (.rb::before) reach 32px past the text: on a phone that widened the page by ~20px, so fixed layers
+   (the background, popups) became wider than the screen. Clip sideways on narrow screens only. */
+@media (max-width: 760px) {
+  .wrap {
+    overflow-x: clip;
+  }
+}
 .cap {
   display: inline-flex;
   align-items: center;
@@ -1576,4 +1583,85 @@ button.menu-row:hover {
 .menu-row small.menu-hint {
   color: var(--muted);
   font-weight: 500;
+}
+
+/* Safety popup (SafetyPopup): a liquid glass card over the dimmed page, near the top, so it is read first.
+   The callout stays in the guide underneath for later. Closed only by its button or Escape. */
+.safety-pop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: grid;
+  grid-template-columns: minmax(0, 400px);
+  align-content: start;
+  justify-content: center;
+  padding: max(12vh, calc(env(safe-area-inset-top, 0px) + 24px)) 16px 24px;
+  overflow-y: auto;
+  background: rgb(20 20 20 / 0.22);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: safety-fade var(--dur-screen) var(--ease-out) both;
+}
+.safety-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 20px 20px 16px;
+  border-radius: 28px;
+  color: var(--ink);
+  outline: none;
+  animation: safety-in var(--dur-screen) var(--ease-out) both;
+}
+.safety-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.safety-ic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--p-red) 14%, transparent);
+  color: var(--p-red);
+}
+.safety-text {
+  font-size: 17px;
+  line-height: 1.5;
+}
+.safety-text p {
+  margin: 0;
+}
+.safety-text p + p {
+  margin-top: 8px;
+}
+.safety-card .btn {
+  width: 100%;
+  margin-top: 4px;
+}
+@keyframes safety-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes safety-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .safety-pop,
+  .safety-card {
+    animation: none;
+  }
+}
+:root[data-motion='reduce'] :is(.safety-pop, .safety-card) {
+  animation: none;
 }

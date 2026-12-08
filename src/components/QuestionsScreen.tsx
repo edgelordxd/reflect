@@ -1,9 +1,10 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Answer, Questions } from '@/lib/schema';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
 import { Composer } from './Composer';
+import { SafetyPopup } from './SafetyPopup';
 import { setTint, type Tint } from '@/lib/tint';
 import { useT } from '@/lib/i18n';
 
@@ -37,6 +38,9 @@ export function QuestionsScreen({
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [own, setOwn] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
+  // The safety warning opens over the questions once; after "Got it" the person answers as usual.
+  const [safetySeen, setSafetySeen] = useState(false);
+  const closeSafety = useCallback(() => setSafetySeen(true), []);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => setTint(tints[i]), [tints, i]);
@@ -81,16 +85,6 @@ export function QuestionsScreen({
       </div>
 
       <section className="ask-hero q-main" aria-live="polite">
-        {data?.safety && (
-          <aside className="callout safety m-enter" role="alert">
-            <Icon name="shield-warning" size={22} />
-            <div className="prose">
-              <b className="callout-title">{s.staySafe}</b>
-              <p>{data.safety}</p>
-            </div>
-          </aside>
-        )}
-
         {error ? (
           <div className="q-empty m-enter">
             <Logo size={64} />
@@ -150,6 +144,12 @@ export function QuestionsScreen({
           </>
         )}
       </section>
+
+      {data?.safety && !safetySeen && (
+        <SafetyPopup title={s.staySafe} onClose={closeSafety}>
+          <p>{data.safety}</p>
+        </SafetyPopup>
+      )}
 
       {q && (
         <Composer

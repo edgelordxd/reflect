@@ -1,8 +1,9 @@
 'use client';
-import { useContext, useState } from 'react';
+import { useCallback, useContext, useState } from 'react';
 import type { BlockOf } from '@/lib/schema';
 import { Icon, type IconName } from '../Icon';
 import { Md } from '../Md';
+import { SafetyPopup } from '../SafetyPopup';
 import { GuideIdContext } from '../guide-context';
 import { loadChecks, saveChecks } from '@/lib/store';
 import { useT } from '@/lib/i18n';
@@ -31,15 +32,32 @@ export function TextBlock({ b }: { b: BlockOf<'text'> }) {
 
 const TONE: Record<BlockOf<'callout'>['tone'], IconName> = { safety: 'shield-warning', tip: 'lightbulb', note: 'info' };
 
+// Safety callouts already shown as a popup in this visit: switching tabs remounts blocks, the popup must not return.
+const shownSafety = new Set<string>();
+
 export function Callout({ b }: { b: BlockOf<'callout'> }) {
+  const guideId = useContext(GuideIdContext);
+  const key = `${guideId ?? ''}:${b.title}`;
+  const [pop, setPop] = useState(() => b.tone === 'safety' && !shownSafety.has(key));
+  const close = useCallback(() => {
+    shownSafety.add(key);
+    setPop(false);
+  }, [key]);
   return (
-    <aside className={`callout ${b.tone}`} role={b.tone === 'safety' ? 'alert' : undefined}>
-      <Icon name={TONE[b.tone]} size={22} />
-      <div className="prose">
-        <b className="callout-title">{b.title}</b>
-        <Md text={b.md} />
-      </div>
-    </aside>
+    <>
+      {pop && (
+        <SafetyPopup title={b.title} onClose={close}>
+          <Md text={b.md} />
+        </SafetyPopup>
+      )}
+      <aside className={`callout ${b.tone}`} role={b.tone === 'safety' ? 'alert' : undefined}>
+        <Icon name={TONE[b.tone]} size={22} />
+        <div className="prose">
+          <b className="callout-title">{b.title}</b>
+          <Md text={b.md} />
+        </div>
+      </aside>
+    </>
   );
 }
 
