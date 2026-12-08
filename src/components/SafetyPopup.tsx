@@ -1,0 +1,46 @@
+'use client';
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { Icon } from './Icon';
+import { useT } from '@/lib/i18n';
+
+const noop = () => () => {};
+const yes = () => true;
+const no = () => false;
+
+/**
+ * A safety warning shown over the page, so it is the first thing the person reads. Closed only by "Got it"
+ * (or Escape): a stray tap on the dimmed page must not dismiss it.
+ */
+export function SafetyPopup({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
+  const s = useT();
+  const card = useRef<HTMLDivElement>(null);
+  // False during server rendering (no document to portal into), true in the browser.
+  const mounted = useSyncExternalStore(noop, yes, no);
+  useEffect(() => {
+    if (!mounted) return;
+    card.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [mounted, onClose]);
+  if (!mounted) return null;
+  // Portal: guide blocks sit inside animated (transformed) parents, where position: fixed would not cover the screen.
+  return createPortal(
+    <div className="safety-pop" role="alertdialog" aria-modal="true" aria-labelledby="safety-title">
+      <div ref={card} className="safety-card glass-strong" tabIndex={-1}>
+        <div className="safety-head">
+          <span className="safety-ic">
+            <Icon name="shield-warning" size={24} />
+          </span>
+          <b id="safety-title">{title}</b>
+        </div>
+        <div className="safety-text prose">{children}</div>
+        <button className="btn" onClick={onClose}>
+          {s.gotIt}
+        </button>
+      </div>
+    </div>,
+    document.body,
+  );
+}
