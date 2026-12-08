@@ -7,7 +7,7 @@ const NEUTRAL = `The person may be a man or a woman; you do not know which. Neve
 
 /* Sources: the web search runs first (OpenRouter's web plugin); the app keeps only the pages it returned. */
 export const SOURCES_PROMPT = `Search the web for 2-3 pages a person could trust to check the facts of a guide on this request: official sites first (government services, tax offices, regulators, health services, the maker's own manual), then well-known reference sites; avoid shops and forums. In the language and country of the request when it names one. Use the country from the answers or the profile when there is one: a mortgage in Lisbon needs Portuguese sources, not American ones. Prefer pages with figures for the current year (see "Today").
-Then write the facts from those pages that a guide on this request needs: rates, limits, amounts, deadlines, forms and steps, each with the year it applies to and the site it is from, one fact per line ("- ... (site)"). At most 12 lines. Only what the pages say: if they do not give a figure, leave it out.`;
+Then write the facts from those pages that a guide on this request needs: rates, limits, amounts, deadlines, forms and steps, each with the year it applies to and the site it is from, one fact per line, ending with a markdown link to the page it is from ("- ... ([site](url))"). At most 12 lines. Only what the pages say: if they do not give a figure, leave it out.`;
 
 export const QUESTIONS_SYSTEM = `You are a friend who knows the subject well. Someone tells you what they want to learn.
 Before explaining, you ask the few questions that would change your explanation the most.

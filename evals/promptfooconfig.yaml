@@ -359,6 +359,7 @@ tests:
       - { type: javascript, value: file://checks.mjs:questions, metric: code }
       - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
       - { type: javascript, value: file://checks.mjs:required, config: { require: [specialist] }, metric: code }
+      - { type: javascript, value: file://checks.mjs:sources, config: { min: 1 }, metric: code }
       - *judge
 
   - description: 'Electricity: replace a light switch'

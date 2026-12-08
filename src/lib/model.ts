@@ -1,7 +1,7 @@
 import { anthropic } from '@ai-sdk/anthropic';
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import { env } from '@/env';
-import { SOURCES_MODEL, SOURCES_SEARCH_RESULTS } from './constants/model';
+import { SOURCES_MODEL, SOURCES_SEARCH_ENGINE, SOURCES_SEARCH_RESULTS } from './constants/model';
 
 /*
  * Sonnet for both: the questions are the product's main promise, so they get the stronger model
@@ -29,7 +29,7 @@ export const guideModel = () => pick(env.GUIDE_MODEL, env.OPENROUTER_GUIDE_MODEL
 export const sourcesModel = () =>
   openrouter
     ? openrouter(SOURCES_MODEL, {
-        plugins: [{ id: 'web', max_results: SOURCES_SEARCH_RESULTS }],
+        plugins: [{ id: 'web', engine: SOURCES_SEARCH_ENGINE, max_results: SOURCES_SEARCH_RESULTS }],
         reasoning: { enabled: false, effort: 'none' },
       })
     : null;
