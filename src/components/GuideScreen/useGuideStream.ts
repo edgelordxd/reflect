@@ -91,7 +91,10 @@ export function useGuideStream({
       { detailed, simpler, urgent, expert, roadmap, step },
       (event) => {
         if (event.kind === 'block') {
-          if (event.block.type === 'photo') void loadPhoto(event.block.query); // search now, before its tab is opened
+          // Search photos now, before their tab is opened.
+          if (event.block.type === 'photo') void loadPhoto(event.block.query);
+          if (event.block.type === 'roadmap')
+            for (const item of event.block.items) if (item.photo) void loadPhoto(item.photo);
           received.push(event.block);
           setBlocks([...received]);
           setPhase('streaming');

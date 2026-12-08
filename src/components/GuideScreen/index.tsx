@@ -8,6 +8,7 @@ import { GuideError } from './GuideError';
 import { GuideHeader } from './GuideHeader';
 import { GuideIdContext } from './GuideIdContext';
 import { GuideSections } from './GuideSections';
+import { GuideSources } from './GuideSources';
 import { NextStageOffer } from './NextStageOffer';
 import { ProfileOffer } from './ProfileOffer';
 import { ProfileSaved } from './ProfileSaved';
@@ -32,6 +33,7 @@ export function GuideScreen(props: GuideScreenProps) {
 
   const end = done ? (
     <>
+      <GuideSources sources={screen.sources} />
       <GuideEnd />
 
       {step && step.n < step.stages.length && <NextStageOffer step={step} onOpen={onNextStage} />}

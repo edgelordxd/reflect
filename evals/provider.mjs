@@ -174,6 +174,18 @@ export default class ReflectProvider {
           ...(await writeGuide(v.request, answers, stageMode, v.profile)),
         });
       }
+      // Sources, as the app asks for them after a guide is done (src/lib/sources.ts needsSources).
+      const main = meta.guides.find((g) => g.label === 'main');
+      if (main && !main.mode.urgent && (main.mode.expert || main.blocks.some((b) => b.type === 'stat'))) {
+        const title = main.blocks.find((b) => b.type === 'meta')?.title ?? '';
+        const res = await fetch(BASE + '/api/sources', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ request: v.request, title }),
+          signal: AbortSignal.timeout(40_000),
+        });
+        meta.sources = res.ok ? ((await res.json()).sources ?? []) : [];
+      }
       const tokens = meta.guides.reduce((n, g) => n + (g.stats.outputTokens ?? 0), 0);
       return { output: render(v.request, meta), metadata: meta, tokenUsage: { completion: tokens, total: tokens } };
     } catch (err) {
@@ -202,6 +214,8 @@ function render(request, meta) {
     out.push(`Answers: ${g.answers.map((a) => `${a.question} -> ${a.answer}`).join('; ') || '(none)'}`);
     if (g.error) out.push(`ERROR: ${g.error}`);
     g.blocks.forEach((b) => out.push(renderBlock(b)));
+    if (g.label === 'main' && meta.sources?.length)
+      out.push(`[SOURCES from a web search] ${meta.sources.map((s) => `${s.domain}: ${s.title}`).join(' | ')}`);
   }
   return out.join('\n');
 }
@@ -230,6 +244,12 @@ function renderBlock(b) {
       return `[PHOTO "${b.query}"] ${b.caption}`;
     case 'loan':
       return `[LOAN CALCULATOR, computed by code] ${b.title}: ${b.principal} ${b.currency}, ${b.ratePct}%, ${b.years} years`;
+    case 'roadmap':
+      return `[ROADMAP: each stage opens its own detailed guide on tap] ${b.title}\n${b.items.map((s, i) => `${i + 1}. ${s.title} (${s.time}): ${s.goal}${s.need ? ` Get: ${s.need}` : ''}${s.photo ? ` [photo "${s.photo}"]` : ''}`).join('\n')}`;
+    case 'stat':
+      return `[KEY NUMBER] ${b.title}: ${b.value}. ${b.caption}\n${b.rows.map((r) => `- ${r.label}: ${r.value}`).join('\n')}${b.note ? `\nNote: ${b.note}` : ''}`;
+    case 'quiz':
+      return `[QUIZ, optional] ${b.title}\n${b.items.map((q, i) => `${i + 1}. ${q.question} [${q.options.map((o, j) => (j === q.answer ? `*${o}*` : o)).join(' / ')}] why: ${q.why}`).join('\n')}`;
     default:
       return `[${b.type}]`;
   }

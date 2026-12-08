@@ -1941,3 +1941,139 @@ button.menu-row:hover {
 .roadmap .step.written .step-n .ic {
   color: inherit;
 }
+.road-head {
+  display: flex; /* not grid: a stage without a photo keeps the full width, no empty column gap */
+  gap: 12px;
+  align-items: flex-start;
+}
+.road-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.road-photo {
+  display: block;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: var(--r-ctl);
+  background: var(--glass-dense);
+}
+
+/* Key number card (design system: Stat): the value is the largest text in the guide; rows split by hairlines. */
+.stat-title {
+  font-weight: 600;
+  font-size: 17px;
+}
+.stat-value {
+  margin: 0;
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.stat-rows {
+  margin: 0;
+  display: grid;
+}
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--t200);
+}
+.stat-row dt {
+  color: var(--ink);
+}
+.stat-row dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+.stat-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Knowledge check (design system: Quiz): the answer pills of the questions screen, smaller; the right option shows
+   a tick once answered, a wrong pick fades and gets a cross. */
+.quiz-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 20px;
+}
+.quiz-text {
+  margin: 0;
+  font-weight: 600;
+}
+.quiz .opt {
+  min-height: 44px;
+  font-size: 15px;
+}
+.quiz .opt:disabled {
+  cursor: default;
+}
+.quiz .opt.right:not(.on) {
+  border-color: var(--accent);
+}
+.quiz .opt.right:not(.on) .ic {
+  color: var(--ink);
+  opacity: 1;
+}
+.quiz .opt.wrong {
+  opacity: 0.6;
+}
+.quiz .opt.wrong .ic {
+  opacity: 0; /* the faded pill and "Not quite." say it; a cross icon looked like a closed box */
+}
+.quiz-why {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+
+/* Sources (design system: GuideSources): real pages from a web search, under the last section, before the
+   disclaimer. Glass rows, site name over the page title. */
+.sources {
+  display: grid;
+  gap: 8px;
+}
+.sources-head {
+  color: var(--muted);
+}
+.sources-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.source {
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--glass-edge);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--ink);
+  text-decoration: none;
+}
+.source:hover {
+  background: var(--glass-strong);
+}
+.source-domain {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.source-title {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}

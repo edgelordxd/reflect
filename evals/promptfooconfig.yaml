@@ -69,7 +69,12 @@ tests:
         }
       - { type: javascript, value: file://checks.mjs:questions, metric: code }
       - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
-      - { type: javascript, value: file://checks.mjs:required, config: { require: [steps, safety] }, metric: code }
+      - {
+          type: javascript,
+          value: file://checks.mjs:required,
+          config: { require: [steps, safety, quiz] },
+          metric: code,
+        }
       - *judge
 
   - description: Tyre on the motorway, happening now (depends -> urgent)
@@ -441,6 +446,25 @@ tests:
           config: { require: [roadmap], label: main },
           metric: code,
         }
+      - {
+          type: javascript,
+          value: file://checks.mjs:required,
+          config: { require: [mastered, quiz], label: stage },
+          metric: code,
+        }
+      - { type: javascript, value: file://checks.mjs:language, config: { script: cyrillic }, metric: code }
+      - *judge
+
+  # ---------- New blocks: key number, sources (ChatGPT Study Mode comparison) ----------
+  - description: 'Key number + sources: register a sole proprietor in Ukraine (UA)'
+    vars:
+      request: Як оформити ФОП в Україні
+      persona: '27 років, React-розробник у Львові, хоче працювати з іноземними замовниками, доходи близько 3000 доларів на місяць, найманих працівників не буде, хоче платити податки найпростіше'
+    assert:
+      - { type: javascript, value: file://checks.mjs:route, config: { intent: [expert, learn] }, metric: code }
+      - { type: javascript, value: file://checks.mjs:guideShape, metric: code }
+      - { type: javascript, value: file://checks.mjs:required, config: { require: [stat] }, metric: code }
+      - { type: javascript, value: file://checks.mjs:sources, config: { min: 1 }, metric: code }
       - { type: javascript, value: file://checks.mjs:language, config: { script: cyrillic }, metric: code }
       - *judge
 

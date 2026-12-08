@@ -270,6 +270,24 @@ const tyre: (Block | string)[] = [
     title: 'Within 50 km',
     md: 'Re-tighten the nuts after about 50 km and take the flat to a tyre shop: many punctures are repaired for little money.',
   },
+  {
+    type: 'quiz',
+    title: 'Check yourself',
+    items: [
+      {
+        question: 'When do you loosen the wheel nuts?',
+        options: ['Before jacking up the car', 'Once the wheel is in the air'],
+        answer: 0,
+        why: 'On the ground the wheel cannot spin, so the nuts give way.',
+      },
+      {
+        question: 'How fast can you drive on a space-saver?',
+        options: ['Up to 80 km/h', 'As usual'],
+        answer: 0,
+        why: 'Thin spares are made for short, slow trips; the limit is on the wheel.',
+      },
+    ],
+  },
 ];
 
 const mortgage: Block[] = [
@@ -287,6 +305,17 @@ const mortgage: Block[] = [
     md: 'A mortgage is a loan for a home, paid back **monthly** over many years. Each payment covers interest first, and the rest lowers the debt.',
   },
   { type: 'heading', text: 'Your numbers', tab: 'Numbers' },
+  {
+    type: 'stat',
+    title: 'Your payment',
+    value: '$1,112',
+    caption: 'On $200,000 over 25 years at 4.5%, before insurance and taxes.',
+    rows: [
+      { label: 'Interest, first month', value: '$750' },
+      { label: 'Principal, first month', value: '$362' },
+    ],
+    note: 'Typical example; your bank adds fees and insurance.',
+  },
   {
     type: 'loan',
     title: '$200,000 over 25 years at 4.5%',
@@ -338,6 +367,7 @@ const roadmap: Block[] = [
         goal: 'Sew straight seams and a neat corner on scrap fabric.',
         time: '1 weekend',
         need: 'Machine, scrap cotton',
+        photo: 'sewing machine',
       },
       {
         title: 'Take your measurements',
@@ -421,6 +451,23 @@ const stage: Block[] = [
     rows: [
       ['Neck', '39 cm', '39 cm'],
       ['Chest', '98 cm', '100 cm'],
+    ],
+  },
+  {
+    type: 'checklist',
+    title: 'Stage mastered when',
+    items: [{ label: 'All 12 measurements are written down' }, { label: 'Two tries agree within 1 cm' }],
+  },
+  {
+    type: 'quiz',
+    title: 'Check yourself',
+    items: [
+      {
+        question: 'How tight should the tape be around the neck?',
+        options: ['One finger under it', 'Snug on the skin'],
+        answer: 0,
+        why: 'The finger is the ease a collar needs to close comfortably.',
+      },
     ],
   },
 ];

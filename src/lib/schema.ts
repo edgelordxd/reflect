@@ -1,5 +1,13 @@
 import { z } from 'zod';
-import { RISKS, INTENTS, SCOPES, ROADMAP_MAX_STAGES, ROADMAP_MIN_STAGES } from './constants/schema';
+import {
+  RISKS,
+  INTENTS,
+  SCOPES,
+  ROADMAP_MAX_STAGES,
+  ROADMAP_MIN_STAGES,
+  QUIZ_MAX_QUESTIONS,
+  STAT_MAX_ROWS,
+} from './constants/schema';
 
 /* ---------- Clarifying questions ---------- */
 
@@ -186,10 +194,42 @@ export const BlockSchema = z.discriminatedUnion('type', [
           time: z.string().catch(''),
           /** What to buy or prepare for this stage, if anything. */
           need: z.string().optional(),
+          /** Short English search words for the stage's key physical thing; the card shows its photo if found. */
+          photo: z.string().min(2).max(60).optional().catch(undefined),
         }),
       )
       .min(ROADMAP_MIN_STAGES)
       .transform((items) => items.slice(0, ROADMAP_MAX_STAGES)),
+  }),
+  /* A key number to remember (money, a limit, a rate): big value, caption, breakdown rows, footnote. */
+  z.object({
+    type: z.literal('stat'),
+    title: text,
+    value: text,
+    caption: z.string().catch(''),
+    rows: z
+      .array(z.object({ label: text, value: text }))
+      .catch([])
+      .transform((rows) => rows.slice(0, STAT_MAX_ROWS)),
+    note: z.string().optional(),
+  }),
+  /* "Check yourself": optional multiple-choice questions with the answer shown at once. A question whose answer
+     index points past its options is dropped, not the whole block. */
+  z.object({
+    type: z.literal('quiz'),
+    title: text,
+    items: z
+      .array(
+        z.object({
+          question: text,
+          options: z.array(text).min(2).max(4),
+          /** Index of the right option, from 0. */
+          answer: z.number().int().min(0),
+          why: text,
+        }),
+      )
+      .transform((items) => items.filter((item) => item.answer < item.options.length).slice(0, QUIZ_MAX_QUESTIONS))
+      .refine((items) => items.length > 0, 'no valid question'),
   }),
   z.object({
     type: z.literal('loan'),

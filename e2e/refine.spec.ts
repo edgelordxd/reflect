@@ -38,3 +38,27 @@ test('mortgage: expert note and a loan computed by code', async ({ app, page }) 
   await page.getByRole('tab', { name: /Numbers/ }).click();
   await expect(page.getByText('Monthly')).toBeVisible();
 });
+
+test('check yourself: the answer and why show right after a tap, never blocking', async ({ app, page }) => {
+  await app.tyreGuide();
+  await page.getByRole('tab', { name: '3 After' }).click();
+  const quiz = page.locator('.quiz');
+  await expect(quiz.getByText('Optional')).toBeVisible();
+  await quiz.getByRole('button', { name: 'Once the wheel is in the air' }).click();
+  await expect(quiz.getByText('Not quite.')).toBeVisible();
+  await expect(quiz.getByRole('button', { name: 'Before jacking up the car' })).toBeDisabled();
+  await quiz.getByRole('button', { name: 'Up to 80 km/h' }).click();
+  await expect(quiz.getByText('1 of 2 right')).toBeVisible();
+});
+
+test('key number card and sources from a search on a money topic', async ({ app, page }) => {
+  await app.open();
+  await app.ask('understand a mortgage');
+  for (const option of ['Just exploring', '150-300k', '10-20%', '25 years', 'Fixed']) await app.answer(option);
+  await app.guideDone();
+  await page.getByRole('tab', { name: /Numbers/ }).click();
+  await expect(page.locator('.stat').getByText('$1,112')).toBeVisible();
+  await page.getByRole('tab', { name: /Ask/ }).click();
+  const sources = page.getByRole('region', { name: 'Sources' });
+  await expect(sources.getByRole('link', { name: /tax\.gov\.ua/ })).toHaveAttribute('href', 'https://tax.gov.ua/');
+});

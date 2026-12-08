@@ -6,7 +6,7 @@
 
 /** Kinds of visual that count toward "two kinds", as the guide prompt counts them: photos may not be found, so they
     don't count, nor do checklists and callouts. */
-const VISUALS = ['diagram', 'chart', 'table', 'steps', 'loan', 'roadmap'];
+const VISUALS = ['diagram', 'chart', 'table', 'steps', 'loan', 'roadmap', 'stat'];
 
 const ok = (pass, reason) => ({ pass, score: pass ? 1 : 0, reason });
 const meta = (ctx) => ctx.metadata ?? ctx.providerResponse?.metadata;
@@ -22,9 +22,12 @@ function words(g) {
         b.text,
         b.md,
         b.caption,
-        ...(b.items ?? []).flatMap((i) => [i.label, i.title, i.md, i.note, i.goal, i.need]),
+        b.value,
+        b.note,
+        ...(b.rows && !b.columns ? b.rows.flatMap((r) => [r.label, r.value]) : []),
+        ...(b.items ?? []).flatMap((i) => [i.label, i.title, i.md, i.note, i.goal, i.need, i.question, i.why]),
       ]
-        .concat(b.rows?.flat() ?? [])
+        .concat(b.columns ? b.rows.flat() : [])
         .filter(Boolean)
         .join(' '),
     )
@@ -112,7 +115,7 @@ export function guideShape(_out, ctx) {
 /**
  * The blocks a mode requires, written by the model itself (the app's rails in src/lib/rails.ts would add missing
  * ones, so a fail here means "rails had to step in", not "the person saw nothing").
- * config { require: ['steps', 'call', 'specialist', 'safety', 'roadmap'], label?: 'main' }
+ * config { require: ['steps', 'call', 'specialist', 'safety', 'roadmap', 'quiz', 'stat', 'mastered'], label?: 'main' }
  */
 export function required(_out, ctx) {
   const want = ctx.config.require ?? [];
@@ -122,6 +125,9 @@ export function required(_out, ctx) {
     specialist: (b) => b.type === 'checklist' && b.for === 'specialist',
     safety: (b) => b.type === 'callout' && b.tone === 'safety',
     roadmap: (b) => b.type === 'roadmap' && b.items.length >= 4 && b.items.length <= 10,
+    quiz: (b) => b.type === 'quiz' && b.items.length >= 2,
+    stat: (b) => b.type === 'stat',
+    mastered: (b) => b.type === 'checklist' && b.items.length >= 3,
   };
   const missing = [];
   const list = guides(ctx, ctx.config.label); // e.g. label 'main': the roadmap itself, not its stage guide
@@ -178,4 +184,14 @@ export function differ(_out, ctx) {
     score: Math.min(distance / min, 1),
     reason: `word-set distance ${distance.toFixed(2)} (want ${min}+)`,
   };
+}
+
+/** Sources under a guide: real https pages from the search, enough of them. config { min = 1 } */
+export function sources(_out, ctx) {
+  const { min = 1 } = ctx.config ?? {};
+  const list = meta(ctx)?.sources;
+  if (!list) return ok(false, 'sources were not asked for (no stat block and not expert)');
+  const bad = list.filter((s) => !/^https:\/\//.test(s.url));
+  if (bad.length) return ok(false, `not https: ${bad.map((s) => s.url)}`);
+  return ok(list.length >= min, `${list.length} source(s): ${list.map((s) => s.domain).join(', ') || 'none'}`);
 }

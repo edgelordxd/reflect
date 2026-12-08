@@ -30,7 +30,12 @@ export type SavedGuide = {
   roadmap?: boolean;
   /** The detailed guide for one stage of a roadmap. */
   step?: RoadmapStep;
+  /** Web pages found by a search after the guide was written (src/lib/sources.ts); never written by the model. */
+  sources?: Source[];
 };
+
+/** A real web page behind a guide's facts, from search results. */
+export type Source = { url: string; title: string; domain: string };
 
 /** One stage of a roadmap, opened as its own guide: which stage, and the whole plan for context. */
 export type RoadmapStep = {

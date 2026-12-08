@@ -1,7 +1,7 @@
 import type { Questions } from './schema';
 import { getStrings } from '@/lib/i18n';
 import { loadProfile } from '@/lib/profile';
-import type { Answer, GuideEvent, GuideMode, Photo, QuestionsEvent } from '@/types/guide';
+import type { Answer, GuideEvent, GuideMode, Photo, QuestionsEvent, Source } from '@/types/guide';
 import { OFFLINE_EVENT, OFFLINE_MESSAGE } from './constants/client';
 import { LOG_PREVIEW } from './constants';
 
@@ -128,6 +128,24 @@ export async function streamGuide(
 /** Found photos by query, shared by the stream (which starts the search as soon as a photo block arrives) and the
  *  block itself, so the search and the download run while the person reads the text above. null = no photo. */
 const photos = new Map<string, Promise<Photo | null>>();
+
+/** Real pages behind a guide's facts, from a web search on the server; [] when there are none or it fails. */
+export async function fetchSources(request: string, title: string, signal?: AbortSignal): Promise<Source[]> {
+  try {
+    const response = await fetch('/api/sources', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ request, title }),
+      signal,
+    });
+    if (!response.ok) return [];
+    const data = (await response.json()) as { sources?: Source[] };
+    return Array.isArray(data.sources) ? data.sources : [];
+  } catch (error) {
+    if (!signal?.aborted) console.warn('[sources] not loaded:', String(error).slice(0, LOG_PREVIEW));
+    return [];
+  }
+}
 
 export function loadPhoto(query: string): Promise<Photo | null> {
   const key = query.trim().toLowerCase();
