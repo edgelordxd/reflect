@@ -1820,3 +1820,66 @@ button.menu-row:hover {
 :root[data-motion='reduce'] :is(.safety-pop, .safety-card) {
   animation: none;
 }
+/* Waiting for the questions (user 2026-12-08: smooth and relaxing): the caption's status lines dissolve into each
+   other every 3.6 s, and the send button breathes instead of spinning (design system: WaitingQuestions). */
+.wait-lines {
+  display: grid;
+}
+.wait-lines > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  animation: wait-line 10.8s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 3.6s);
+}
+@keyframes wait-line {
+  0% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(4px);
+  }
+  8%,
+  28% {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+  36%,
+  100% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(-4px);
+  }
+}
+.breath {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: breath 2.4s ease-in-out infinite;
+}
+@keyframes breath {
+  0%,
+  100% {
+    transform: scale(0.55);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wait-lines > span,
+  .breath {
+    animation: none;
+  }
+  .wait-lines > span:first-child {
+    opacity: 1;
+  }
+}
+:root[data-motion='reduce'] :is(.wait-lines > span, .breath) {
+  animation: none;
+}
+:root[data-motion='reduce'] .wait-lines > span:first-child {
+  opacity: 1;
+}

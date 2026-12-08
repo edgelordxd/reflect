@@ -12,9 +12,9 @@ const schema = z.object({
   OPENROUTER_API_KEY: z.string().min(1).optional(),
   /** MOCK=1 forces fixtures even when a key is set (UI work, demos without spending tokens). */
   MOCK: z.enum(['0', '1']).default('0'),
-  QUESTION_MODEL: z.string().min(1).default('claude-haiku-5-5'),
+  QUESTION_MODEL: z.string().min(1).default('claude-sonnet-5-5'),
   GUIDE_MODEL: z.string().min(1).default('claude-sonnet-5-5'),
-  OPENROUTER_QUESTION_MODEL: z.string().min(1).default('anthropic/claude-haiku-5.5'),
+  OPENROUTER_QUESTION_MODEL: z.string().min(1).default('anthropic/claude-sonnet-5.5'),
   OPENROUTER_GUIDE_MODEL: z.string().min(1).default('anthropic/claude-sonnet-5.5'),
 });
 

@@ -13,7 +13,7 @@ reflect: the user types what they want to learn, answers up to 3 clarifying ques
 
 ## How it works
 
-- `/api/questions`: fast model, structured output (`QuestionsSchema`), max 3 questions; any failure returns generic questions so the flow never blocks.
+- `/api/questions`: Sonnet (was Haiku until 2026-12-08), structured output (`QuestionsSchema`), 3-5 questions plus the routing classes `intent` and `risk` (`src/lib/route.ts`); any failure returns generic questions so the flow never blocks.
 - `/api/guide`: stronger model writes JSONL, one block per line; `createBlockParser` validates each line with zod and streams NDJSON events. A broken line is skipped, the rest of the guide still arrives. Timeouts per chunk and in total.
 - Numbers that must be exact (loan payments) are computed in code, never by the model.
 - Provider: `ANTHROPIC_API_KEY` if set, else `OPENROUTER_API_KEY` (same Claude models via `@openrouter/ai-sdk-provider`).

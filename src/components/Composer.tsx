@@ -150,7 +150,8 @@ export function Composer({
           aria-busy={busy}
           disabled={busy || !value.trim()}
         >
-          {busy ? <span className="spin" aria-hidden="true" /> : <Icon name="arrow-right-bold" size={24} />}
+          {/* Breathes rather than spins: a calmer wait (design system: WaitingQuestions). */}
+          {busy ? <span className="breath" aria-hidden="true" /> : <Icon name="arrow-right-bold" size={24} />}
         </button>
         {busy && (
           <span className="sr-only" role="status">

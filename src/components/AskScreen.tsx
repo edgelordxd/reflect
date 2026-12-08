@@ -87,7 +87,18 @@ export function AskScreen({
         <h2 id="ask-title" className="rb">
           {s.askTitle}
         </h2>
-        <p className="cap rb">{s.askCaption}</p>
+        {busy ? (
+          // While the questions are written: status lines dissolve into each other (design system: WaitingQuestions).
+          <p className="cap rb wait-lines" aria-hidden="true">
+            {s.waitLines.map((line, i) => (
+              <span key={line} style={{ '--i': i } as React.CSSProperties}>
+                {line}
+              </span>
+            ))}
+          </p>
+        ) : (
+          <p className="cap rb">{s.askCaption}</p>
+        )}
       </section>
 
       {/* Only the input and the button sit at the bottom, where the thumb reaches them. */}
