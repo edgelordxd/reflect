@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-/* Interface language: English or Ukrainian (user, 2026-12-07; strings from the design system README).
+/* Interface language: English or Ukrainian (strings from the design system README).
    The guide and the questions follow the language of the request, not this setting.
    Ukrainian texts are gender-neutral (informal "ти", no past-tense forms that show gender). */
 

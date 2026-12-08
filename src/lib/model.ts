@@ -3,7 +3,7 @@ import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import { env } from '@/env';
 
 /*
- * Sonnet for both (user 2026-12-08): the questions are the product's main promise, so they get the stronger model
+ * Sonnet for both: the questions are the product's main promise, so they get the stronger model
  * too; the home screen's calm waiting state (design system: WaitingQuestions) covers the extra seconds.
  * Provider: the Anthropic key when set, otherwise OpenRouter (same Claude models), otherwise mock mode.
  */

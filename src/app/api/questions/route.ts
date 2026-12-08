@@ -1,12 +1,12 @@
 import { Output, streamText } from 'ai';
-import { FollowUpsSchema, QuestionSchema, QuestionsSchema, type Questions, type QuestionsEvent } from '@/lib/schema';
+import { FollowUpsSchema, QuestionsSchema, type Questions, type QuestionsEvent } from '@/lib/schema';
+import { toSnapshot } from '@/lib/questions-stream';
 import { FOLLOWUPS_SYSTEM, followUpsPrompt, QUESTIONS_SYSTEM, questionsPrompt } from '@/lib/prompts';
 import { isMock, QUESTION_MAX_TOKENS, questionModel } from '@/lib/model';
 import { limited, MAX_REQUEST, readAnswers } from '@/lib/limit';
 import { mockFollowUps, mockQuestions } from '@/lib/mock';
 import { cleanProfile, type Profile } from '@/lib/profile';
-import { readRisk } from '@/lib/risk';
-import { readIntent, readSuggestions } from '@/lib/route';
+import { readSuggestions } from '@/lib/route';
 
 /* If the model is slow or returns something odd, the person still gets useful generic questions instead of an
    error (the guide matters more than perfect questions): the app's safety question plus these two. */
@@ -103,23 +103,7 @@ async function streamQuestions(
   const started = Date.now();
   let firstMs = 0; // time to the first complete question: the wait the person sees
   let last: Questions | null = null;
-  const snapshot = (p: Record<string, unknown>, upTo: number): Questions | null => {
-    const qs = (Array.isArray(p.questions) ? p.questions : []).slice(0, upTo);
-    const valid = qs
-      .map((q) => QuestionSchema.safeParse(q))
-      .filter((r) => r.success)
-      .map((r) => r.data);
-    if (valid.length < upTo) return null;
-    return {
-      intent: deeper ? undefined : readIntent(p.intent),
-      suggestions: [],
-      topic: typeof p.topic === 'string' ? p.topic : request.slice(0, 60),
-      risk: deeper ? undefined : readRisk(p.risk),
-      safety: typeof p.safety === 'string' ? p.safety : null,
-      count: typeof p.count === 'number' ? p.count : undefined,
-      questions: valid,
-    };
-  };
+  const snapshot = (p: Record<string, unknown>, upTo: number) => toSnapshot(p, upTo, request, deeper);
   try {
     const result = streamText({
       model: questionModel(),
@@ -169,6 +153,6 @@ async function streamQuestions(
   } catch (err) {
     console.error('questions failed, generic fallback (risk depends)', err);
     if (last) return send(last, true); // already showing some: keep them, stop here
-    send({ ...(deeper ? followUpsFallback(request) : fallback(request)), fallback: true } as Questions, true);
+    send(deeper ? followUpsFallback(request) : fallback(request), true);
   }
 }

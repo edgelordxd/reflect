@@ -119,7 +119,7 @@ export function AskScreen({
               <button className="btn sec" onClick={() => closeOffer(true)}>
                 {s.turnOff}
               </button>
-              {/* 5 s countdown ring instead of a cross (user 2026-12-07); a tap on it also keeps the motion. */}
+              {/* 5 s countdown ring instead of a cross; a tap on it also keeps the motion. */}
               <button className="close timer" aria-label={s.keepMoving} onClick={() => closeOffer(false)}>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <circle className="track" cx="12" cy="12" r="10" />

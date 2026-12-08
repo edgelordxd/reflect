@@ -11,7 +11,7 @@ type Section = { title: string; tab: string; blocks: { b: Block; index: number }
 /** Older guides and odd model output have no short tab label: take the first two words. */
 const shortLabel = (title: string) => title.split(/\s+/).slice(0, 2).join(' ');
 
-/** Safety warnings open as a popup over the guide (user 2026-12-08): they belong to no tab. */
+/** Safety warnings open as a popup over the guide: they belong to no tab. */
 const isSafety = (b: Block) => b.type === 'callout' && b.tone === 'safety';
 
 /** Splits the guide at its headings. Blocks before the first heading join the first section. Safety callouts are
@@ -110,7 +110,7 @@ function TabsLoading() {
   );
 }
 
-/* One section at a time (user's pick 2026-12-07): sticky tab row, "Next" at the bottom, end panels on the last tab. */
+/* One section at a time: sticky tab row, "Next" at the bottom, end panels on the last tab. */
 function Tabs({
   sections,
   skel,

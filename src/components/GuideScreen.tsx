@@ -1,19 +1,22 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Answer, Block, BlockOf, Questions } from '@/lib/schema';
-import { fetchQuestions, streamGuide } from '@/lib/client';
-import { saveGuide, type SavedGuide } from '@/lib/store';
+import { useCallback, useState } from 'react';
+import type { Answer, BlockOf, Questions } from '@/lib/schema';
+import type { SavedGuide } from '@/lib/store';
+import { useGuideStream } from '@/hooks/useGuideStream';
+import { useFollowUps } from '@/hooks/useFollowUps';
+import { useProfileOffer } from '@/hooks/useProfileOffer';
 import { GuideSections, SkelCard } from './GuideSections';
 import { GuideIdContext } from './guide-context';
 import { Icon } from './Icon';
-import { Logo } from './Logo';
 import { SafetyPopup } from './SafetyPopup';
-import { applyRails, expertNote } from '@/lib/rails';
-import { t, useT } from '@/lib/i18n';
-import { dismissProfileOffer, hasProfile, profileOfferSeen } from '@/lib/profile';
+import { GuideError, GuideHeader, ReadProgress, WritingPill } from './GuideStatus';
+import { DeeperOffer, FitPanel, ProfileOffer, ProfileSaved } from './GuideOffers';
+import { useT } from '@/lib/i18n';
 
-type Phase = 'loading' | 'streaming' | 'done' | 'error';
+/** The note sent when the person asks for a simpler version (read by the model, never shown). */
+const SIMPLER = 'Make it simpler and shorter, fewer terms';
 
+/** One guide: streamed (useGuideStream) or opened from the library, read one tab at a time, with offers at the end. */
 export function GuideScreen({
   request,
   answers,
@@ -48,182 +51,38 @@ export function GuideScreen({
   firstActions?: string;
 }) {
   const s = useT();
+  const guide = useGuideStream({ request, answers, saved, detailed, urgent, expert, firstActions });
+  const done = guide.phase === 'done';
+  const followUps = useFollowUps(request, answers, done && !detailed, (q) => onDeeper(q, guide.snapshot()));
+  const profileOffer = useProfileOffer();
   const [firstOpen, setFirstOpen] = useState(!!firstActions);
   const closeFirst = useCallback(() => setFirstOpen(false), []);
-  const [blocks, setBlocks] = useState<Block[]>(saved?.blocks ?? []);
-  const [phase, setPhase] = useState<Phase>(saved ? 'done' : 'loading');
-  const [error, setError] = useState('');
-  const [status, setStatus] = useState(0);
   // Open tab of the guide: the title and subtitle show on the first one only.
   const [tab, setTab] = useState(0);
-  const [run, setRun] = useState(0);
-  const [gid] = useState(() => saved?.id ?? crypto.randomUUID());
-  // "About you" is offered at the end of a guide until it is filled in or put off (design system: ProfileOffer).
-  const [offerProfile, setOfferProfile] = useState(false);
-  useEffect(() => {
-    setOfferProfile(!hasProfile() && !profileOfferSeen()); // eslint-disable-line react-hooks/set-state-in-effect -- localStorage exists only in the browser
-  }, []);
 
-  // A fresh stream starts from empty blocks and 'loading': the initial state, or retry() below resets it.
+  const meta = guide.blocks.find((b): b is BlockOf<'meta'> => b.type === 'meta');
+  const body = guide.blocks.filter((b) => b.type !== 'meta');
+  const writing = guide.phase === 'loading' || guide.phase === 'streaming';
   const retry = () => {
-    setBlocks([]);
     setTab(0);
-    setPhase('loading');
-    setError('');
-    setRun((r) => r + 1);
+    guide.retry();
   };
 
-  useEffect(() => {
-    if (saved && run === 0) return;
-    const ctrl = new AbortController();
-    let got: Block[] = expert ? [expertNote(t())] : [];
-    streamGuide(
-      request,
-      answers,
-      (e) => {
-        if (e.kind === 'block') {
-          got.push(e.block);
-          setBlocks([...got]);
-          setPhase('streaming');
-        } else if (e.kind === 'done') {
-          // Output rails: the blocks this mode requires are checked in code, missing ones added (src/lib/rails.ts).
-          const railed = applyRails(got, { urgent, expert, firstActions }, t());
-          if (railed.added.length) {
-            console.warn('[guide] rails added missing blocks:', railed.added.join(', '));
-            got = railed.blocks;
-            setBlocks([...got]);
-          }
-          setPhase('done');
-          saveGuide({ id: gid, request, answers, blocks: got, at: Date.now(), detailed, expert });
-        } else {
-          setError(e.message);
-          setPhase('error');
-          if (got.length > 3) saveGuide({ id: gid, request, answers, blocks: got, at: Date.now(), detailed, expert });
-        }
-      },
-      ctrl.signal,
-      detailed,
-      urgent,
-      expert,
-    ).catch((err) => {
-      if (ctrl.signal.aborted) return;
-      setError((err as Error).message);
-      setPhase('error');
-    });
-    return () => ctrl.abort();
-  }, [request, answers, saved, run, detailed, urgent, expert, firstActions, gid]);
-
-  useEffect(() => {
-    if (phase !== 'loading') return;
-    // four status lines (s.status), then it holds on the last
-    const t = setInterval(() => setStatus((n) => Math.min(n + 1, 3)), 1800);
-    return () => clearInterval(t);
-  }, [phase]);
-
-  // Follow-up round: fetched as soon as the guide is done, so the offer can say how many questions the model chose
-  // (1-3) and opens instantly. Not offered on the detailed version.
-  const [more, setMore] = useState<Questions | 'loading' | 'error' | null>(null);
-  const [wantMore, setWantMore] = useState(false);
-  useEffect(() => {
-    if (phase !== 'done' || detailed) return;
-    const ctrl = new AbortController();
-    setMore('loading'); // eslint-disable-line react-hooks/set-state-in-effect -- starts the request below
-    fetchQuestions(request, { deeper: true, answers, signal: ctrl.signal })
-      .then((q) => setMore(q.questions.length ? q : 'error'))
-      .catch((err: unknown) => {
-        if (ctrl.signal.aborted) return;
-        console.error('[guide] follow-up questions failed', err);
-        setMore('error');
-      });
-    return () => ctrl.abort();
-  }, [phase, detailed, request, answers]);
-  const snapshot = (): SavedGuide => ({ id: gid, request, answers, blocks, at: Date.now(), detailed, expert });
-  // Tapped before the questions arrived: open them the moment they do.
-  useEffect(() => {
-    if (wantMore && more && typeof more === 'object') onDeeper(more, snapshot());
-  });
-
-  const meta = blocks.find((b): b is BlockOf<'meta'> => b.type === 'meta');
-  const body = blocks.filter((b) => b.type !== 'meta');
-  const writing = phase === 'loading' || phase === 'streaming';
-  const end = (
+  const end = done ? (
     <>
-      {phase === 'done' && !detailed && more !== 'error' && (
-        <section className="panel deeper m-enter" aria-live="polite">
-          <div>
-            <b>{s.deeperTitle}</b>
-            <p className="cap">
-              {more && typeof more === 'object' ? s.deeperText(more.questions.length) : s.deeperTextLoading}
-            </p>
-          </div>
-          <button
-            className="btn has-ic"
-            aria-busy={wantMore}
-            disabled={wantMore}
-            onClick={() => (more && typeof more === 'object' ? onDeeper(more, snapshot()) : setWantMore(true))}
-          >
-            {wantMore ? <span className="spin" aria-hidden="true" /> : <Icon name="sparkle" />}
-            {more && typeof more === 'object' ? s.answerMore(more.questions.length) : s.askMore}
-          </button>
-        </section>
+      {!detailed && !followUps.failed && (
+        <DeeperOffer count={followUps.ready?.questions.length} waiting={followUps.wanted} onOpen={followUps.open} />
       )}
-
-      {phase === 'done' && profileSaved && (
-        <p className="cap profile-saved m-enter" role="status">
-          <Icon name="check-bold" size={18} /> {s.profileSaved}
-        </p>
+      {profileSaved && <ProfileSaved />}
+      {!profileSaved && profileOffer.show && (
+        <ProfileOffer onFill={() => onProfile(guide.snapshot())} onDismiss={profileOffer.dismiss} />
       )}
-      {phase === 'done' && !profileSaved && offerProfile && (
-        <section className="panel profile-offer m-enter">
-          <div className="fit-head">
-            <Icon name="user-circle" size={32} />
-            <div>
-              <b>{s.profileOfferTitle}</b>
-              <p className="cap">{s.profileOfferText(s.profileQs.length)}</p>
-            </div>
-          </div>
-          <div className="row">
-            <button className="btn" onClick={() => onProfile(snapshot())}>
-              {s.fillIn}
-            </button>
-            <button
-              className="btn sec"
-              onClick={() => {
-                dismissProfileOffer();
-                setOfferProfile(false);
-              }}
-            >
-              {s.notNow}
-            </button>
-          </div>
-        </section>
-      )}
-
-      {phase === 'done' && (
-        <section className="panel fit m-enter">
-          <div className="fit-head">
-            <Logo size={48} />
-            <div>
-              <b>{s.fitTitle}</b>
-              <p className="cap">{s.fitText}</p>
-            </div>
-          </div>
-          <div className="row">
-            <button className="btn sec" onClick={() => onRefine('Make it simpler and shorter, fewer terms')}>
-              {s.simpler}
-            </button>
-            <button className="btn sec has-ic" onClick={onHome}>
-              <Icon name="pencil-simple" /> {s.newGuide}
-            </button>
-          </div>
-          <p className="cap disclaimer">{s.disclaimer}</p>
-        </section>
-      )}
+      <FitPanel onSimpler={() => onRefine(SIMPLER)} onNew={onHome} />
     </>
-  );
+  ) : null;
 
   return (
-    <GuideIdContext.Provider value={gid}>
+    <GuideIdContext.Provider value={guide.gid}>
       <main className="wrap guide">
         <ReadProgress />
         <div className="topbar">
@@ -235,51 +94,16 @@ export function GuideScreen({
           </p>
         </div>
 
-        {/* Title and subtitle belong to the first tab only (user 2026-12-08): later tabs start with their section. */}
-        {tab === 0 && (
-          <header className="g-head m-enter">
-            {meta ? (
-              <>
-                <h1 className="g-title rb">{meta.title}</h1>
-                <p className="sub rb">{meta.subtitle}</p>
-              </>
-            ) : (
-              <>
-                <i className="skel-line" style={{ height: 34, width: '85%', marginTop: 8 }} />
-                <i className="skel-line" style={{ height: 16, width: '60%', marginTop: 14 }} />
-              </>
-            )}
-          </header>
-        )}
-
-        {/* A slim status pill while writing: what is happening, without pushing the text down. */}
-        {writing && (
-          <div className="writing-pill m-fade" role="status">
-            <Logo size={22} busy />
-            <span key={meta ? 'meta' : status} className="m-fade">
-              {meta ? s.writingGuide : `${s.status[status]}…`}
-            </span>
-          </div>
-        )}
-        {phase === 'loading' && (
+        {/* Title and subtitle belong to the first tab only: later tabs start with their section. */}
+        {tab === 0 && <GuideHeader meta={meta} />}
+        {writing && <WritingPill loading={guide.phase === 'loading'} hasMeta={!!meta} />}
+        {guide.phase === 'loading' && (
           <>
             <SkelCard />
             <SkelCard />
           </>
         )}
-
-        {phase === 'error' && (
-          <div className="panel notice m-enter" role="alert">
-            <Icon name="warning" size={22} />
-            <div>
-              <b>{error}</b>
-              <p className="cap">{blocks.length ? s.keptAbove : s.keptAnswers}</p>
-            </div>
-            <button className="btn" onClick={retry}>
-              <Icon name="arrow-clockwise" /> Try again
-            </button>
-          </div>
-        )}
+        {guide.phase === 'error' && <GuideError message={guide.error} kept={guide.blocks.length > 0} onRetry={retry} />}
 
         <GuideSections body={body} writing={writing} end={end} onTab={setTab} />
       </main>
@@ -289,27 +113,5 @@ export function GuideScreen({
         </SafetyPopup>
       )}
     </GuideIdContext.Provider>
-  );
-}
-
-/** Thin reading progress line at the very top: on a phone it tells how much of a long guide is left. */
-function ReadProgress() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    let raf = 0;
-    const on = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const h = document.documentElement.scrollHeight - innerHeight;
-        ref.current?.style.setProperty('--p', String(h > 0 ? Math.min(scrollY / h, 1) : 0));
-      });
-    };
-    addEventListener('scroll', on, { passive: true });
-    return () => removeEventListener('scroll', on);
-  }, []);
-  return (
-    <div className="readbar m-bar" ref={ref} aria-hidden="true">
-      <i />
-    </div>
   );
 }

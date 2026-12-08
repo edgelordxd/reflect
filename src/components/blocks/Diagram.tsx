@@ -102,8 +102,9 @@ function MermaidDiagram({ b }: { b: BlockOf<'diagram'> }) {
           const { svg } = await m.render(id + Math.random().toString(36).slice(2, 6), src);
           if (alive) setSvg(svg);
           return;
-        } catch {
-          /* try the tidied source, then give up */
+        } catch (err) {
+          // Try the tidied source, then the original, then give up.
+          console.warn('[diagram] mermaid could not parse', String(err).slice(0, 80));
         }
       }
       if (alive) setFailed(true);

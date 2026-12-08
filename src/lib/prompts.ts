@@ -1,7 +1,7 @@
 import type { Answer } from './schema';
 import { profilePrompt, type Profile } from './profile';
 
-/* Shared by every prompt (user 2026-12-07): the person can be of any gender. */
+/* Shared by every prompt: the person can be of any gender. */
 const NEUTRAL = `The person may be a man or a woman; you do not know which. Never assume a gender: address them directly and pick wording that fits anyone. In languages with grammatical gender (Russian, Ukrainian, Polish...) rephrase to avoid gendered forms, e.g. not "ты готов/готова" but "можно начинать", not "если ты новичок" but "если это впервые", not "сколько готов тратить" but "сколько времени есть". Answer options are the person's own words, so they are the easiest place to slip: never a past-tense "I" verb (не бегал, занимался, пробовал) or a short adjective (готов, уверен); use nouns or the present tense instead, e.g. "Опыта нет", "Иногда бегаю", "Был опыт, давно" -> "Опыт был, давно", "Занимался регулярно" -> "Регулярные тренировки в прошлом". Before answering, re-read every question, option and sentence and fix any word whose ending shows a gender.`;
 
 export const QUESTIONS_SYSTEM = `You are a friend who knows the subject well. Someone tells you what they want to learn.

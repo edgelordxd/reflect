@@ -1,4 +1,4 @@
-/* "About you" (user 2026-12-07): a short optional profile, offered at the end of the first guide and editable from the
+/* "About you": a short optional profile, offered at the end of the first guide and editable from the
    menu. Kept in localStorage only (no account); sent with every request so the questions and the guide can use it. */
 
 export const PROFILE_KEYS = ['place', 'learn', 'age', 'work', 'budget', 'time', 'limits'] as const;
@@ -55,7 +55,8 @@ export const hasProfile = () => Object.keys(loadProfile()).length > 0;
 export function profileOfferSeen() {
   try {
     return localStorage.getItem(OFFER) === '1';
-  } catch {
+  } catch (err) {
+    console.error('[profile] offer flag unreadable', err);
     return true;
   }
 }

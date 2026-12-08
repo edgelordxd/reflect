@@ -2,7 +2,7 @@ import type { Intent, Questions } from './schema';
 import type { Dict } from './i18n';
 import { firstActions, planQuestions } from './risk';
 
-/* Where a first request goes (user 2026-12-08). The model classifies it on two axes, intent and risk; this file alone
+/* Where a first request goes. The model classifies it on two axes, intent and risk; this file alone
    decides the screen, so every branch is predictable and testable. In order:
    - refuse  (write my essay, harmful): a polite "can't help", with things to learn instead.
    - unclear (asdf): "What did you mean?" with guesses.

@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const names = [
   'sparkle',
   'arrow-right',
-  'arrow-right:bold', // send button (user's pick, 2026-12-07)
+  'arrow-right:bold', // send button
   'arrow-left:bold', // back button, same style as send
   'check:bold', // picked answer, same style as send
   'wifi-slash', // connection lost screen
@@ -15,7 +15,7 @@ const names = [
   'info',
   'check',
   'clock',
-  'list-numbers', // numbered list block (was the checklist, user 2026-12-08)
+  'list-numbers', // numbered list block (was the checklist)
   'tree-structure',
   'table',
   'chart-bar',
