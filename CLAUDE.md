@@ -28,6 +28,7 @@ reflect: the user types what they want to learn, answers 3-5 clarifying question
 
 - Components only draw. Screen logic lives in hooks in `src/hooks/` (`useAppFlow`, `useGuideStream`, `useFollowUps`, `useQuestionFlow`, ...); logic that needs no React lives in `src/lib/` with tests next to it.
 - Split by job, not by size: one hook per concern, a sub-component when a part has its own state or is reused. No wrappers for one line.
+- Types used in two or more places live in `src/types/` (`guide.ts`, `flow.ts`, `profile.ts`); types inferred from zod stay next to their schema in `src/lib/schema.ts`, component props stay in the component.
 - Styles stay in `src/styles/` CSS with design-system tokens; no inline styles except per-item CSS variables (`--i`, `--p`).
 
 ## Rules

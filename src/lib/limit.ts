@@ -1,4 +1,4 @@
-import type { Answer } from './schema';
+import type { Answer } from '@/types/guide';
 /* A small per-IP limit so a public demo link cannot burn the API budget.
    In memory per function instance: good enough for a demo, not a billing system. */
 const hits = new Map<string, number[]>();

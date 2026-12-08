@@ -266,14 +266,6 @@ html[data-tint='magenta'] {
 .ask-send.busy:disabled {
   opacity: 1; /* waiting is not "unavailable": keep the full colour while the spinner turns */
 }
-.deeper {
-  display: grid;
-  gap: 14px;
-  padding: 20px;
-}
-.deeper .cap {
-  margin: 4px 0 0;
-}
 .deeper .btn .spin {
   width: 18px;
   height: 18px;
@@ -1047,15 +1039,6 @@ html[data-tint='magenta'] {
   flex: 1;
   min-width: 180px;
 }
-.fit {
-  display: grid;
-  gap: 14px;
-}
-.fit-head {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
 .disclaimer {
   font-size: 13px;
 }
@@ -1608,10 +1591,6 @@ button.menu-row:hover {
 
 /* "About you": the offer at the end of a guide reuses the fit panel's layout; after filling in,
    one quiet line says it was saved. The profile screen itself is the questions screen (.qs). */
-.profile-offer .fit-head > .ic {
-  flex: none;
-  color: var(--ink);
-}
 .profile-saved {
   display: flex;
   align-items: center;
@@ -1897,4 +1876,47 @@ button.menu-row:hover {
 .g-tab-wait .breath {
   width: 10px;
   height: 10px;
+}
+
+/* End of a guide: the disclaimer closes the guide, a labelled divider, then the panels about the app.
+   All three panels share one layout: icon, title over text, actions below. */
+.end-sep {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 4px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.end-sep::before,
+.end-sep::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.offer {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+}
+.offer-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.offer-head > .ic {
+  flex: none;
+  color: var(--ink);
+}
+.offer-head > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.offer-head .cap {
+  display: block;
+  margin: 0;
 }

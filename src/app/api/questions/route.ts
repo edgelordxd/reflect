@@ -1,12 +1,14 @@
 import { Output, streamText } from 'ai';
-import { FollowUpsSchema, QuestionsSchema, type Questions, type QuestionsEvent } from '@/lib/schema';
+import { FollowUpsSchema, QuestionsSchema, type Questions } from '@/lib/schema';
 import { toSnapshot } from '@/lib/questions-stream';
 import { FOLLOWUPS_SYSTEM, followUpsPrompt, QUESTIONS_SYSTEM, questionsPrompt } from '@/lib/prompts';
 import { isMock, QUESTION_MAX_TOKENS, questionModel } from '@/lib/model';
 import { limited, MAX_REQUEST, readAnswers } from '@/lib/limit';
 import { mockFollowUps, mockQuestions } from '@/lib/mock';
-import { cleanProfile, type Profile } from '@/lib/profile';
+import { cleanProfile } from '@/lib/profile';
 import { readSuggestions } from '@/lib/route';
+import type { QuestionsEvent } from '@/types/guide';
+import type { Profile } from '@/types/profile';
 
 /* If the model is slow or returns something odd, the person still gets useful generic questions instead of an
    error (the guide matters more than perfect questions): the app's safety question plus these two. */

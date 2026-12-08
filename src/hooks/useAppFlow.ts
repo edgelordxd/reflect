@@ -1,50 +1,13 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import type { Answer, Questions } from '@/lib/schema';
 import { fetchQuestions, OFFLINE_MESSAGE } from '@/lib/client';
-import { loadGuides, type SavedGuide } from '@/lib/store';
+import { loadGuides } from '@/lib/store';
 import { shuffleTints, type Tint } from '@/lib/tint';
 import { route } from '@/lib/route';
 import { t } from '@/lib/i18n';
 import { ANSWERS_KEY, clearSession, FLOW_KEY, loadSession, saveSession } from '@/lib/session';
-
-export type GuideStage = {
-  name: 'guide';
-  request: string;
-  answers: Answer[];
-  saved?: SavedGuide;
-  detailed?: boolean;
-  /** Changes for every new guide, so the guide screen starts fresh. */
-  key: number;
-  /** Back from filling in "About you": the guide says it was saved. */
-  profileSaved?: boolean;
-  /** An emergency: a short guide, with these first actions shown over it at once (src/lib/risk.ts). */
-  urgent?: string;
-  expert?: boolean;
-};
-
-export type Stage =
-  | { name: 'ask' }
-  | { name: 'library' }
-  /** Not understood ("asdf"), or refused (not about learning): suggestions and a way to write it again. */
-  | { name: 'unclear'; request: string; suggestions: string[]; refused?: boolean }
-  | {
-      name: 'questions';
-      request: string;
-      data: Questions | null;
-      /** More questions are still being written (the first ones already show). */
-      loading?: boolean;
-      error?: string;
-      /** Follow-up round after a first guide: its answers, and the guide to go back to. */
-      deeper?: { prior: Answer[]; from: SavedGuide };
-      /** Health, law, big money: the guide gets the "does not replace a specialist" note (src/lib/route.ts). */
-      expert?: boolean;
-    }
-  | GuideStage
-  /** "About you": from the menu (back to home) or from the offer at the end of a guide (back to that guide). */
-  | { name: 'profile'; from?: SavedGuide; edit?: number }
-  /** The overview of "About you" answers, from the menu once something is filled in. */
-  | { name: 'profileView' };
+import type { Answer, SavedGuide } from '@/types/guide';
+import type { GuideStage, Stage } from '@/types/flow';
 
 /** A saved guide, opened as it is. */
 export const savedGuideStage = (g: SavedGuide, profileSaved?: boolean): GuideStage => ({

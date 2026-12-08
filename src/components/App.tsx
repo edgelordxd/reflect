@@ -10,15 +10,13 @@ import { ProfileView } from './ProfileView';
 import { newGuideStage, savedGuideStage, useAppFlow } from '@/hooks/useAppFlow';
 import { useOffline } from '@/hooks/useOffline';
 import { usePageEffects } from '@/hooks/usePageEffects';
-import type { Answer } from '@/lib/schema';
 import { hasProfile } from '@/lib/profile';
 import { firstActions } from '@/lib/risk';
 import { t } from '@/lib/i18n';
+import type { Answer } from '@/types/guide';
 
-/** Sent to the guide model as a question with the person's change ("simpler", ...) as its answer. Replaces the
-    previous change, so a guide refined twice carries only the latest one. */
-const CHANGE_QUESTION = 'Change to the previous version';
-const withoutChange = (answers: Answer[]) => answers.filter((a) => a.question !== CHANGE_QUESTION);
+/** Older builds sent "Simpler" as an extra answer; saved guides may still carry it. */
+const withoutChange = (answers: Answer[]) => answers.filter((a) => a.question !== 'Change to the previous version');
 
 /** Picks the screen for the current stage and wires its buttons to the flow (src/hooks/useAppFlow.ts). */
 export function App() {
@@ -101,6 +99,7 @@ export function App() {
       case 'guide': {
         const detailed = stage.detailed ?? stage.saved?.detailed ?? false;
         const expert = stage.expert ?? stage.saved?.expert ?? false;
+        const simpler = stage.simpler ?? stage.saved?.simpler ?? false;
         return (
           <GuideScreen
             key={stage.key}
@@ -108,6 +107,7 @@ export function App() {
             answers={stage.answers}
             saved={stage.saved}
             detailed={detailed}
+            simpler={simpler}
             onHome={home}
             profileSaved={stage.profileSaved ?? false}
             urgent={!!stage.urgent}
@@ -123,14 +123,8 @@ export function App() {
                 deeper: { prior: withoutChange(from.answers), from },
               })
             }
-            onRefine={(note) =>
-              setStage(
-                newGuideStage(
-                  stage.request,
-                  [...withoutChange(stage.answers), { question: CHANGE_QUESTION, answer: note }],
-                  { detailed, expert },
-                ),
-              )
+            onSimpler={() =>
+              setStage(newGuideStage(stage.request, withoutChange(stage.answers), { simpler: true, expert }))
             }
           />
         );

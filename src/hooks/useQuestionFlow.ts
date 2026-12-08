@@ -1,9 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import type { Answer, Questions } from '@/lib/schema';
+import type { Questions } from '@/lib/schema';
 import { isNow } from '@/lib/risk';
 import { setTint, type Tint } from '@/lib/tint';
 import { ANSWERS_KEY, loadSession, saveSession } from '@/lib/session';
+import type { Answer } from '@/types/guide';
 
 /** A short beat after a tap, so the picked option is seen before the next question slides in. */
 const BEAT_MS = 220;

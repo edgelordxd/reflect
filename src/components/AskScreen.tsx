@@ -1,6 +1,5 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { SavedGuide } from '@/lib/store';
 import { APP_NAME } from '@/lib/brand';
 import { Icon } from './Icon';
 import { Menu } from './Menu';
@@ -9,6 +8,7 @@ import { dismissOffer, offerSeen, setBgAnimated, useBgAnimated } from '@/lib/pre
 import { Logo } from './Logo';
 import { Intro } from './Intro';
 import { Composer } from './Composer';
+import type { SavedGuide } from '@/types/guide';
 
 export function AskScreen({
   onAsk,

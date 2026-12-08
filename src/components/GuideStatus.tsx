@@ -8,15 +8,18 @@ import { useT } from '@/lib/i18n';
  * Title and subtitle of the guide. Until they arrive, the same calm wait as the home screen (design system:
  * WaitingGuide): a plain title, and status lines that dissolve into each other next to a breathing dot.
  */
-export function GuideHeader({ meta }: { meta?: BlockOf<'meta'> }) {
+export function GuideHeader({ meta, writing, request }: { meta?: BlockOf<'meta'>; writing: boolean; request: string }) {
   const s = useT();
   return (
     <header className="g-head m-enter">
       {meta ? (
         <>
           <h1 className="g-title rb m-fade">{meta.title}</h1>
-          <p className="sub rb m-fade">{meta.subtitle}</p>
+          {meta.subtitle && <p className="sub rb m-fade">{meta.subtitle}</p>}
         </>
+      ) : !writing ? (
+        // A finished or saved guide whose title line never arrived: the request stands in, never the wait.
+        <h1 className="g-title rb">{request}</h1>
       ) : (
         <>
           <h1 className="g-title rb">{s.guideWaitTitle}</h1>

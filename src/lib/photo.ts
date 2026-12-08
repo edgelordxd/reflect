@@ -2,17 +2,7 @@
    photo for it. Openverse (Flickr, Wikimedia and others) and Wikimedia Commons, neither needs a key. A photo is used only
    if its title or tags name what was asked and the file really loads; otherwise there is no photo and the block hides. */
 
-export type Photo = {
-  src: string;
-  width: number;
-  height: number;
-  /** Author as the source gives it, plain text. */
-  credit: string;
-  /** e.g. "CC BY 2.0", "CC0", "Public domain". */
-  license: string;
-  /** The photo's page at the source: credit and licence terms live there. */
-  link: string;
-};
+import type { Photo } from '@/types/guide';
 
 /** A found photo before the load check. text is what the match is scored on (title, tags, description). */
 export type Candidate = Photo & { text: string };
@@ -125,9 +115,11 @@ export function fromCommons(p: WmPage): Candidate | null {
 // Wikimedia asks every client for a User-Agent naming the app; no personal details.
 const UA = 'reflect-demo/0.1 (https://reflect-kohl.vercel.app)';
 const STEP_MS = 4000;
+/** Openverse often does not answer Vercel's servers in time; Commons covers it, so it gets less time to keep photos quick. */
+const OPENVERSE_MS = 2000;
 
-async function getJson(url: string): Promise<unknown> {
-  const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(STEP_MS) });
+async function getJson(url: string, timeoutMs = STEP_MS): Promise<unknown> {
+  const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(timeoutMs) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
@@ -140,7 +132,7 @@ async function searchOpenverse(query: string): Promise<Candidate[]> {
     mature: 'false',
     license_type: 'commercial', // no NC/ND: the app is a product
   }).toString();
-  const data = (await getJson(u.toString())) as { results?: OvResult[] };
+  const data = (await getJson(u.toString(), OPENVERSE_MS)) as { results?: OvResult[] };
   return (data.results ?? []).flatMap((r) => fromOpenverse(r) ?? []);
 }
 

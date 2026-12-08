@@ -18,6 +18,23 @@ describe('block parser', () => {
     expect(got.map((b) => b.type)).toEqual(['heading', 'text', 'heading']);
     expect(skipped).toHaveLength(3);
   });
+
+  it('keeps a meta line with extra items or an odd reading time (a lost meta leaves a guide without a title)', () => {
+    const got: Block[] = [];
+    const p = createBlockParser((b) => got.push(b));
+    p.push(
+      '{"type":"meta","title":"Brushing","forYou":["a","b","c","d","e"],"minutes":7.6,"sections":["1","2","3","4","5","6","7","8","9"]}',
+    );
+    p.end();
+    expect(got[0]).toEqual({
+      type: 'meta',
+      title: 'Brushing',
+      subtitle: '',
+      forYou: ['a', 'b', 'c', 'd'],
+      minutes: 8,
+      sections: ['1', '2', '3', '4', '5', '6', '7', '8'],
+    });
+  });
 });
 
 describe('loan schedule', () => {

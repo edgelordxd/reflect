@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react';
 import { Icon } from './Icon';
 import { useT } from '@/lib/i18n';
-import { loadProfile, type Profile } from '@/lib/profile';
+import { loadProfile } from '@/lib/profile';
+import type { Profile } from '@/types/profile';
 
 /* "About you" overview (design system: ProfileView): every answer on one screen, a tap on a line changes just that one. */
 export function ProfileView({ onBack, onEdit }: { onBack: () => void; onEdit: (index: number) => void }) {

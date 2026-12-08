@@ -4,7 +4,8 @@ import { Icon } from './Icon';
 import { Composer } from './Composer';
 import { setTint, shuffleTints } from '@/lib/tint';
 import { useT } from '@/lib/i18n';
-import { loadProfile, saveProfile, type Profile } from '@/lib/profile';
+import { loadProfile, saveProfile } from '@/lib/profile';
+import type { Profile } from '@/types/profile';
 
 /* "About you" (design system: ProfileScreen): the same one-question-per-screen model as the clarifying questions.
    A tap answers and moves on, typing is always possible, Skip keeps what was there. Saved on the device at the end. */

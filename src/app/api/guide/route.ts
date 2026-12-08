@@ -4,8 +4,8 @@ import { GUIDE_SYSTEM, guidePrompt } from '@/lib/prompts';
 import { GUIDE_MAX_TOKENS, guideModel, isMock } from '@/lib/model';
 import { limited, MAX_REQUEST, readAnswers } from '@/lib/limit';
 import { mockGuideText } from '@/lib/mock';
-import type { GuideEvent } from '@/lib/schema';
 import { cleanProfile } from '@/lib/profile';
+import type { GuideEvent } from '@/types/guide';
 
 export const maxDuration = 180;
 
@@ -38,6 +38,7 @@ export async function POST(req: Request) {
           cleanProfile(body?.profile),
           body?.urgent === true,
           body?.expert === true,
+          body?.simpler === true,
         ),
         abortSignal: req.signal,
         timeout: { firstChunkMs: 30_000, chunkMs: 20_000, totalMs: 170_000 },
