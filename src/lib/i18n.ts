@@ -95,7 +95,9 @@ const en = {
   expertText:
     'This guide helps you understand the topic and prepare. Decisions about your health, a legal case or big money are best checked with a professional: the last section lists what to ask them.',
   newGuide: 'New guide',
-  status: ['Reading your answers', 'Choosing what to explain with pictures', 'Planning the sections', 'Writing'],
+  guideWaitTitle: 'Writing your guide',
+  guideWaitLines: ['Reading your answers…', 'Choosing what to show with pictures…', 'Planning the sections for you…'],
+  guideTailLines: ['Writing the next part…', 'Drawing the visuals…', 'Checking it fits your answers…'],
   writingGuide: 'Writing your guide…',
   keptAbove: 'What arrived is kept above.',
   keptAnswers: 'Your answers are kept, so retrying takes one tap.',
@@ -279,7 +281,9 @@ const uk: Dict = {
   expertText:
     'Цей гайд допоможе розібратися в темі й підготуватися. Рішення щодо здоров’я, юридичної справи чи великих грошей краще перевірити з фахівцем: в останньому розділі є запитання до нього.',
   newGuide: 'Новий гайд',
-  status: ['Читаю твої відповіді', 'Обираю, що пояснити наочно', 'Планую розділи', 'Пишу'],
+  guideWaitTitle: 'Пишу твій гайд',
+  guideWaitLines: ['Читаю твої відповіді…', 'Обираю, що показати наочно…', 'Планую розділи для тебе…'],
+  guideTailLines: ['Пишу наступну частину…', 'Малюю ілюстрації…', 'Звіряю з твоїми відповідями…'],
   writingGuide: 'Пишу твій гайд…',
   keptAbove: 'Те, що встигло прийти, лишилося вище.',
   keptAnswers: 'Твої відповіді збережено, повтор в один дотик.',

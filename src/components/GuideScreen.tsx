@@ -5,11 +5,11 @@ import type { SavedGuide } from '@/lib/store';
 import { useGuideStream } from '@/hooks/useGuideStream';
 import { useFollowUps } from '@/hooks/useFollowUps';
 import { useProfileOffer } from '@/hooks/useProfileOffer';
-import { GuideSections, SkelCard } from './GuideSections';
+import { GuideSections } from './GuideSections';
 import { GuideIdContext } from './guide-context';
 import { Icon } from './Icon';
 import { SafetyPopup } from './SafetyPopup';
-import { GuideError, GuideHeader, ReadProgress, WritingPill } from './GuideStatus';
+import { GuideError, GuideHeader, ReadProgress } from './GuideStatus';
 import { DeeperOffer, FitPanel, ProfileOffer, ProfileSaved } from './GuideOffers';
 import { useT } from '@/lib/i18n';
 
@@ -27,6 +27,7 @@ export function GuideScreen({
   onProfile,
   onRefine,
   onDeeper,
+  onSaved,
   urgent = false,
   expert = false,
   firstActions,
@@ -44,6 +45,8 @@ export function GuideScreen({
   onRefine: (note: string) => void;
   /** Opens the follow-up round with its questions and this guide to come back to. */
   onDeeper: (data: Questions, from: SavedGuide) => void;
+  /** The guide finished and was saved. */
+  onSaved?: (g: SavedGuide) => void;
   /** An emergency (src/lib/risk.ts): a short emergency guide is written while firstActions cover the screen. */
   urgent?: boolean;
   /** Health, law, big money (src/lib/route.ts): a fixed note from the app opens the guide, not the model's words. */
@@ -51,7 +54,7 @@ export function GuideScreen({
   firstActions?: string;
 }) {
   const s = useT();
-  const guide = useGuideStream({ request, answers, saved, detailed, urgent, expert, firstActions });
+  const guide = useGuideStream({ request, answers, saved, detailed, urgent, expert, firstActions, onSaved });
   const done = guide.phase === 'done';
   const followUps = useFollowUps(request, answers, done && !detailed, (q) => onDeeper(q, guide.snapshot()));
   const profileOffer = useProfileOffer();
@@ -96,16 +99,9 @@ export function GuideScreen({
 
         {/* Title and subtitle belong to the first tab only: later tabs start with their section. */}
         {tab === 0 && <GuideHeader meta={meta} />}
-        {writing && <WritingPill loading={guide.phase === 'loading'} hasMeta={!!meta} />}
-        {guide.phase === 'loading' && (
-          <>
-            <SkelCard />
-            <SkelCard />
-          </>
-        )}
         {guide.phase === 'error' && <GuideError message={guide.error} kept={guide.blocks.length > 0} onRetry={retry} />}
 
-        <GuideSections body={body} writing={writing} end={end} onTab={setTab} />
+        <GuideSections body={body} writing={writing} waiting={writing && !!meta} end={end} onTab={setTab} />
       </main>
       {firstActions && firstOpen && (
         <SafetyPopup title={s.staySafe} onClose={closeFirst} call>

@@ -6,6 +6,7 @@ import { loadGuides, type SavedGuide } from '@/lib/store';
 import { shuffleTints, type Tint } from '@/lib/tint';
 import { route } from '@/lib/route';
 import { t } from '@/lib/i18n';
+import { ANSWERS_KEY, clearSession, FLOW_KEY, loadSession, saveSession } from '@/lib/session';
 
 export type GuideStage = {
   name: 'guide';
@@ -64,6 +65,16 @@ export const newGuideStage = (request: string, answers: Answer[], more: Partial<
   ...more,
 });
 
+/** What a reload can come back to. Questions still loading lost their stream, so they stop waiting; a questions screen
+    with nothing on it yet (a retry in progress) goes back home. A guide being written starts writing again. */
+function forSession(stage: Stage): Stage {
+  if (stage.name !== 'questions') return stage;
+  if (!stage.data && !stage.error) return { name: 'ask' };
+  return { ...stage, loading: false };
+}
+
+type Session = { stage: Stage; tints: Tint[] };
+
 /**
  * The app's one flow: ask → 3-5 questions → guide → optional follow-up round (1-3) → detailed guide; plus the library
  * and "About you". The current screen is one Stage value; nothing global.
@@ -81,6 +92,24 @@ export function useAppFlow() {
   useEffect(() => {
     setSaved(loadGuides()); // eslint-disable-line react-hooks/set-state-in-effect -- localStorage exists only in the browser
   }, [stage.name]);
+
+  // After a reload or pull-to-refresh: back to the same screen, answers and guide (sessionStorage, this tab only).
+  // Nothing is drawn until then, so home never flashes before the restored screen.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const kept = loadSession<Session>(FLOW_KEY);
+    if (kept?.stage?.name) {
+      setStage(forSession(kept.stage)); // eslint-disable-line react-hooks/set-state-in-effect -- sessionStorage exists only in the browser
+      setTints(Array.isArray(kept.tints) ? kept.tints : []);
+    }
+    setReady(true);
+  }, []);
+  useEffect(() => {
+    if (!ready) return;
+    saveSession(FLOW_KEY, { stage: forSession(stage), tints } satisfies Session);
+    // Answers in progress belong to the questions screen only.
+    if (stage.name !== 'questions') clearSession(ANSWERS_KEY);
+  }, [ready, stage, tints]);
 
   // Each ask is one flow; leaving it (home, back) makes its late answers stale, so they cannot reopen a screen.
   const flow = useRef(0);
@@ -147,9 +176,15 @@ export function useAppFlow() {
     setStage(savedGuideStage(g));
   };
 
+  /** A new guide finished and was saved: a reload opens it as it is instead of writing it again. */
+  const guideSaved = (key: number, g: SavedGuide) =>
+    setStage((s) => (s.name === 'guide' && s.key === key ? { ...s, saved: g } : s));
+
   return {
+    ready,
     stage,
     setStage,
+    guideSaved,
     saved,
     reloadSaved: () => setSaved(loadGuides()),
     tints,

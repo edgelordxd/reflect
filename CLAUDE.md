@@ -18,7 +18,7 @@ reflect: the user types what they want to learn, answers 3-5 clarifying question
 - Numbers that must be exact (loan payments) are computed in code, never by the model.
 - Provider: `ANTHROPIC_API_KEY` if set, else `OPENROUTER_API_KEY` (same Claude models via `@openrouter/ai-sdk-provider`).
 - Mock mode (`MOCK=1` or neither key) serves fixtures from `src/lib/mock.ts`: the app works from a fresh clone and in CI.
-- Guides are kept in localStorage only; there is no database or auth.
+- Guides are kept in localStorage only; there is no database or auth. The current screen, answers in progress and the open guide are kept in sessionStorage (`src/lib/session.ts`), so a reload or pull-to-refresh lands on the same place.
 - "About you" profile (`src/lib/profile.ts`, localStorage `profile:v1`): optional, offered at the end of a guide and in the menu; `client.ts` sends it with every request, routes clean it with `cleanProfile`, prompts add it via `profilePrompt`.
 - Design source of truth: the design system page (https://claude.ai/artifact/LdE2NqecN2wxPJL6s6hKdJ). Change it first, then the app.
 - Interface text lives in `src/lib/i18n.ts` (English and Ukrainian, gender-neutral); use `useT()`, never hard-code UI strings. Guides follow the request's language.

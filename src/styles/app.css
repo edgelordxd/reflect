@@ -1258,24 +1258,6 @@ html[data-intro] .ask > :not(.intro) {
   scroll-margin-top: 16px;
 }
 
-/* Writing status: a slim glass pill instead of a big panel. */
-.writing-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  justify-self: start;
-  min-height: 40px;
-  padding: 0 16px 0 10px;
-  border-radius: 999px;
-  border: 1px solid var(--glass-edge);
-  background: var(--glass);
-  box-shadow: var(--glass-hi), var(--glass-shadow);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  font: 500 15px var(--font);
-  color: var(--ink);
-}
-
 /* Skeletons in the app's own material: frosted glass with a soft white sheen, shaped like what they stand in for. */
 .skel-line,
 .skel-card {
@@ -1289,17 +1271,6 @@ html[data-intro] .ask > :not(.intro) {
 }
 .skel-line {
   border-radius: 999px;
-}
-/* Guide header placeholders: the height of the title and subtitle they stand in for. */
-.skel-title {
-  height: 34px;
-  width: 85%;
-  margin-top: 8px;
-}
-.skel-sub {
-  height: 16px;
-  width: 60%;
-  margin-top: 14px;
 }
 /* Questions placeholders: question, its "why" line, and option pills. */
 .q-load .skel-q {
@@ -1610,44 +1581,6 @@ button.menu-row:hover {
   margin-bottom: 12px;
 }
 
-/* Guide tabs still loading: soft pills with the skeleton sheen hold the place of tabs yet to come,
-   at the end of the tab row while the guide is written. */
-.g-tab-skel {
-  position: relative;
-  overflow: hidden;
-  flex: none;
-  display: block;
-  width: 76px;
-  height: 40px;
-  border-radius: 999px;
-  background: rgb(20 20 42 / 0.06);
-}
-.g-tab-skel:nth-child(3n + 2) {
-  width: 60px;
-}
-.g-tab-skel:nth-child(3n) {
-  width: 88px;
-}
-.g-tab-skel::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.8), transparent);
-  animation: m-sheen 1.6s var(--ease-in-out) infinite;
-}
-.g-tab-skel + .g-tab-skel::after {
-  animation-delay: 0.2s;
-}
-.g-tab-skel + .g-tab-skel + .g-tab-skel::after {
-  animation-delay: 0.4s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .g-tab-skel::after {
-    display: none;
-  }
-}
-
 /* "About you": the offer at the end of a guide reuses the fit panel's layout; after filling in,
    one quiet line says it was saved. The profile screen itself is the questions screen (.qs). */
 .profile-offer .fit-head > .ic {
@@ -1906,4 +1839,37 @@ button.menu-row:hover {
 }
 :root[data-motion='reduce'] .wait-lines > span:first-child {
   opacity: 1;
+}
+
+/* Waiting for the guide (design system: WaitingGuide): the home screen's calm wait instead of skeletons. Before the
+   first block: a plain title, then status lines dissolving into each other beside a breathing dot. While blocks
+   arrive: the same line below the newest block, and a breathing dot at the end of the tab row (more tabs coming).
+   The lines and the dot reuse .wait-lines and .breath, so reduced motion shows the first line and a still dot. */
+.g-wait {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+.g-wait .breath {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  color: var(--ink);
+}
+.g-body > .g-wait,
+.guide > .g-wait {
+  padding: 8px 0 4px;
+}
+.g-tab-wait {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--ink);
+}
+.g-tab-wait .breath {
+  width: 10px;
+  height: 10px;
 }

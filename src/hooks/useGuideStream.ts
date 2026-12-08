@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Answer, Block } from '@/lib/schema';
 import { streamGuide, type GuideMode } from '@/lib/client';
 import { saveGuide, type SavedGuide } from '@/lib/store';
@@ -15,6 +15,8 @@ type Args = GuideMode & {
   saved?: SavedGuide;
   /** The first actions already on screen in an emergency; the rails reuse them. */
   firstActions?: string;
+  /** Called once the finished guide is saved. */
+  onSaved?: (g: SavedGuide) => void;
 };
 
 /**
@@ -24,12 +26,19 @@ type Args = GuideMode & {
 export function useGuideStream({
   request,
   answers,
-  saved,
+  saved: savedProp,
   detailed = false,
   urgent = false,
   expert = false,
   firstActions,
+  onSaved,
 }: Args) {
+  // Only the first value counts: a guide that finishes here is handed back as `saved`, which must not restart it.
+  const [saved] = useState(savedProp);
+  const savedRef = useRef(onSaved);
+  useEffect(() => {
+    savedRef.current = onSaved;
+  });
   const [blocks, setBlocks] = useState<Block[]>(saved?.blocks ?? []);
   const [phase, setPhase] = useState<GuidePhase>(saved ? 'done' : 'loading');
   const [error, setError] = useState('');
@@ -68,7 +77,9 @@ export function useGuideStream({
             setBlocks([...got]);
           }
           setPhase('done');
-          saveGuide({ id: gid, request, answers, blocks: got, at: Date.now(), detailed, expert });
+          const g: SavedGuide = { id: gid, request, answers, blocks: got, at: Date.now(), detailed, expert };
+          saveGuide(g);
+          savedRef.current?.(g);
         } else {
           setError(e.message);
           setPhase('error');
