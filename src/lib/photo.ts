@@ -125,9 +125,11 @@ export function fromCommons(p: WmPage): Candidate | null {
 // Wikimedia asks every client for a User-Agent naming the app; no personal details.
 const UA = 'reflect-demo/0.1 (https://reflect-kohl.vercel.app)';
 const STEP_MS = 4000;
+/** Openverse often does not answer Vercel's servers in time; Commons covers it, so it gets less time to keep photos quick. */
+const OPENVERSE_MS = 2000;
 
-async function getJson(url: string): Promise<unknown> {
-  const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(STEP_MS) });
+async function getJson(url: string, timeoutMs = STEP_MS): Promise<unknown> {
+  const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(timeoutMs) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
@@ -140,7 +142,7 @@ async function searchOpenverse(query: string): Promise<Candidate[]> {
     mature: 'false',
     license_type: 'commercial', // no NC/ND: the app is a product
   }).toString();
-  const data = (await getJson(u.toString())) as { results?: OvResult[] };
+  const data = (await getJson(u.toString(), OPENVERSE_MS)) as { results?: OvResult[] };
   return (data.results ?? []).flatMap((r) => fromOpenverse(r) ?? []);
 }
 
