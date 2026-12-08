@@ -126,7 +126,8 @@ export const BlockSchema = z.discriminatedUnion('type', [
         z.object({
           title: text,
           md: text,
-          minutes: z.number().positive().optional(),
+          // 0 = no time given (the page hides it); rejecting it dropped a whole steps block in an eval run
+          minutes: z.number().min(0).optional(),
           warning: z.string().optional(),
         }),
       )

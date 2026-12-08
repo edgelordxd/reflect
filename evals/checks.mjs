@@ -48,7 +48,8 @@ export function questions(_out, ctx) {
   if (!q) return ok(false, 'no questions payload');
   const list = q.questions ?? [];
   if (r.kind !== 'questions') {
-    const needsSuggestions = r.kind === 'refuse' || r.kind === 'unclear';
+    // unclear always offers guesses; refuse may offer none ("[] if nothing related is safe", and a model refusal)
+    const needsSuggestions = r.kind === 'unclear';
     if (list.length) return ok(false, `${r.kind} should ask no questions, got ${list.length}`);
     if (needsSuggestions && !q.suggestions?.length) return ok(false, `${r.kind} came without suggestions`);
     if (r.kind === 'urgent' && !q.safety?.trim()) return ok(false, 'urgent came without first actions');
