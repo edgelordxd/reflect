@@ -39,4 +39,4 @@ The table for the write-up is written to `evals/out/report.md` (scenario, route,
 
 - A failed "required blocks" check means the model forgot a block and the app's rails (`src/lib/rails.ts`) had to add it: the person still saw it, but the prompt should improve.
 - In mock mode (`MOCK=1`) the pipeline runs end to end, but the fixtures fail most checks on purpose (fixed questions, one deliberately broken line): it only proves the eval itself works.
-- App strings the eval copies (the "right now" question, the Simpler note) are at the top of `provider.mjs`; change them there if they change in the app.
+- App strings the eval copies (the "right now" question and its answers) are at the top of `provider.mjs`; change them there if they change in the app.

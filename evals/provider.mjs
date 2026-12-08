@@ -10,13 +10,11 @@
 
 const BASE = (process.env.EVAL_BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
 
-// Mirrors of app constants (src/lib/i18n.ts, src/components/App.tsx, GuideScreen.tsx). Kept here so the eval
+// Mirrors of app strings (src/lib/i18n.ts). Kept here so the eval
 // needs no TypeScript build; if they change in the app, change them here.
 const WHERE_QUESTION = 'Is this happening right now?';
 const WHERE_NOW = 'Yes, right now';
 const WHERE_READY = 'I want to be ready';
-const CHANGE_QUESTION = 'Change to the previous version';
-const SIMPLER = 'Make it simpler and shorter, fewer terms';
 
 /** Reads an NDJSON response into an array of events. */
 async function ndjson(path, body, timeoutMs) {
@@ -87,8 +85,10 @@ export default class ReflectProvider {
         // Sequential on purpose: guides are long streams and the local dev server is a single process.
         for (const set of sets) meta.guides.push({ ...set, mode, ...(await writeGuide(v.request, set.answers, mode)) });
         if (v.simpler && meta.guides[0]) {
-          const answers = [...sets[0].answers, { question: CHANGE_QUESTION, answer: SIMPLER }];
-          meta.guides.push({ label: 'simpler', answers, mode, ...(await writeGuide(v.request, answers, mode)) });
+          // The app's "Simpler" button: the same answers, written in simpler mode (prompts.ts SIMPLER).
+          const easy = { ...mode, simpler: true };
+          const { answers } = sets[0];
+          meta.guides.push({ label: 'simpler', answers, mode: easy, ...(await writeGuide(v.request, answers, easy)) });
         }
       }
       const tokens = meta.guides.reduce((n, g) => n + (g.stats.outputTokens ?? 0), 0);
