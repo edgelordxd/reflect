@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     'next-env.d.ts',
     // Project ignores:
     'coverage/**',
+    'test-results/**',
+    'playwright-report/**',
   ]),
 ]);
 

@@ -1,0 +1,4 @@
+/* Hidden in screenshot tests only: the WebGL background differs from GPU to GPU. */
+canvas {
+  visibility: hidden !important;
+}
