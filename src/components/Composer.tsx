@@ -110,10 +110,9 @@ export function Composer({
     >
       {above && <div className="ask-above">{above}</div>}
       <div className="ask-lift">
-        <div className={`ask-field${mic.supported ? ' has-mic' : ''}`}>
+        <div className={`ask-field glass-strong${mic.supported ? ' has-mic' : ''}`}>
           <textarea
             ref={field}
-            className="glass-strong"
             aria-label={label}
             aria-labelledby={labelledBy}
             value={value}

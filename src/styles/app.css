@@ -195,27 +195,42 @@ html[data-tint='magenta'] {
   background: #fff;
   padding: 2px 6px;
 }
-.ask-bar textarea {
+/* The glass pill is the .ask-field wrapper; the textarea inside is bare, so the mic can sit beside the text instead of
+   over it (iOS draws a nowrap placeholder into the textarea's padding, so padding alone cannot keep it clear). */
+.ask-field {
+  position: relative;
   flex: 1;
   min-width: 0;
+  display: flex;
+  align-items: flex-end;
   min-height: 52px;
-  max-height: 160px;
-  resize: none;
-  padding: 13px 18px;
   border-radius: 26px;
-  font: 400 17px/1.45 var(--font);
-  color: var(--ink);
-  overflow-y: auto;
-}
-/* Input focus from the design system (glass.css «кольцо»): border in the accent and a soft 4px ring around it. */
-.ask-bar textarea {
   transition:
     border-color var(--dur-quick) var(--ease-out),
     box-shadow var(--dur-base) var(--ease-out);
 }
-.ask-bar textarea:focus-visible {
-  border-color: var(--accent);
+.ask-bar textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+  max-height: 158px;
+  resize: none;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 26px;
+  background: transparent;
+  box-shadow: none;
   outline: none;
+  font: 400 17px/1.45 var(--font);
+  color: var(--ink);
+  overflow-y: auto;
+}
+.ask-field.has-mic textarea {
+  padding-right: 4px;
+}
+/* Input focus from the design system (glass.css «кольцо»): border in the accent and a soft 4px ring around it. */
+.ask-field:has(textarea:focus-visible) {
+  border-color: var(--accent);
   box-shadow:
     var(--glass-hi),
     var(--glass-shadow),
@@ -287,19 +302,9 @@ html[data-tint='magenta'] {
 }
 /* Dictation: a quiet round mic inside the input at its right end; while listening it takes the accent and a soft
    ring breathes around it (a still ring in reduced motion). */
-.ask-field {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  display: flex;
-}
-.ask-field.has-mic textarea {
-  padding-right: 52px;
-}
 .ask-mic {
-  position: absolute;
-  right: 4px;
-  bottom: 4px;
+  flex: none;
+  margin: 3px 4px 3px 0;
   width: 44px;
   height: 44px;
   border-radius: 50%;
