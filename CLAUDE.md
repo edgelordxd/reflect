@@ -26,9 +26,11 @@ reflect: the user types what they want to learn, answers 3-5 clarifying question
 
 ## Code layout
 
-- Components only draw. Screen logic lives in hooks in `src/hooks/` (`useAppFlow`, `useGuideStream`, `useFollowUps`, `useQuestionFlow`, ...); logic that needs no React lives in `src/lib/` with tests next to it.
-- Split by job, not by size: one hook per concern, a sub-component when a part has its own state or is reused. No wrappers for one line.
-- Types used in two or more places live in `src/types/` (`guide.ts`, `flow.ts`, `profile.ts`); types inferred from zod stay next to their schema in `src/lib/schema.ts`, component props stay in the component.
+- One folder per component: `src/components/<Name>/index.tsx` (markup only), `useLogic.ts` (its state, effects and handlers, one hook that `index.tsx` calls), `types.ts` (its props and local types). A component without logic or props skips those files.
+- Screens and pieces used by several components sit at the top of `src/components/`; a part used by one component only lives in a folder inside it (`AskScreen/Menu/`, `GuideScreen/GuideSections/GuideTabs/`).
+- A big concern gets its own hook file next to `useLogic.ts`, which composes them (`App/useFlow.ts`, `GuideScreen/useGuideStream.ts`, `Composer/useKeyboardLift.ts`). Plain functions with no React go in a file named by their job (`App/stages.ts`, `Loan/schedule.ts`), with tests next to them; logic shared app-wide lives in `src/lib/`.
+- Readable for a person: full names (`visualViewport`, `animationFrameId`, `question`, `strings`), never one- or two-letter variables except `x`/`y` and `id`; a blank line between steps; a short comment where the reason is not obvious from the code.
+- Types used by several components or files live in `src/types/` (`guide.ts`, `flow.ts`, `profile.ts`); types inferred from zod stay next to their schema in `src/lib/schema.ts`.
 - Styles stay in `src/styles/` CSS with design-system tokens; no inline styles except per-item CSS variables (`--i`, `--p`).
 
 ## Rules
