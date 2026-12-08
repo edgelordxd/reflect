@@ -12,3 +12,16 @@ export const MOCK_SOURCES = [
   { url: 'https://diia.gov.ua/services/reyestraciya-fop', title: 'Реєстрація ФОП — Дія' },
   { url: 'https://tax.gov.ua/', title: 'Державна податкова служба України' },
 ];
+
+/** Government and public-service domains: a "gov" label (tax.gov.ua, gov.pl, irs.gov), gob/gouv/govt/gv, EU bodies,
+ *  the NHS. Matched against the hostname without www. */
+export const OFFICIAL_SITE = /(^|\.)(gov|gob|gouv|govt|gv)(\.|$)|(^|\.)europa\.eu$|(^|\.)nhs\.uk$/;
+
+/** A source page must answer within this time to be shown: a dead link under a guide undermines it. */
+export const SOURCE_CHECK_MS = 3000;
+
+/** Answers that mean "the page is there, but this site turns away scripts": a person in a browser gets it. */
+export const BOT_BLOCK_STATUSES = [401, 403, 429];
+
+/** Longest search line built from the request and answers, in characters (a search query, not a prompt). */
+export const MAX_QUERY = 300;
