@@ -8,6 +8,7 @@ import { GuideError } from './GuideError';
 import { GuideHeader } from './GuideHeader';
 import { GuideIdContext } from './GuideIdContext';
 import { GuideSections } from './GuideSections';
+import { NextStageOffer } from './NextStageOffer';
 import { ProfileOffer } from './ProfileOffer';
 import { ProfileSaved } from './ProfileSaved';
 import { ReadProgress } from './ReadProgress';
@@ -18,7 +19,7 @@ import { useLogic } from './useLogic';
 /** One guide: streamed (useGuideStream) or opened from the library, read one tab at a time, with offers at the end. */
 export function GuideScreen(props: GuideScreenProps) {
   const { request, simpler = false, roadmap = false, step, urgent, onHome, onBack, profileSaved, onSimpler } = props;
-  const { firstActions, onSwitchShape } = props;
+  const { firstActions, onSwitchShape, onNextStage } = props;
   const { strings, guide, done, writing, followUps, profileOffer, tab, setTab, meta, body, ...screen } =
     useLogic(props);
 
@@ -32,6 +33,8 @@ export function GuideScreen(props: GuideScreenProps) {
   const end = done ? (
     <>
       <GuideEnd />
+
+      {step && step.n < step.stages.length && <NextStageOffer step={step} onOpen={onNextStage} />}
 
       {screen.offersFollowUps && !followUps.failed && (
         <DeeperOffer count={followUps.ready?.questions.length} waiting={followUps.wanted} onOpen={followUps.open} />

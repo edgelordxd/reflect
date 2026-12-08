@@ -104,6 +104,7 @@ export function App() {
             onBack={() => app.leaveGuide(stage)}
             onOpenStage={(from, index) => app.openStage(stage, from, index)}
             onSwitchShape={() => app.switchShape(stage)}
+            onNextStage={() => app.openNextStage(stage)}
             profileSaved={stage.profileSaved ?? false}
             urgent={!!stage.urgent}
             expert={expert}

@@ -1930,9 +1930,12 @@ button.menu-row:hover {
   margin: 0;
 }
 .road-need {
+  display: flex; /* .cap is inline-flex: on one line with the button it ran into it */
   margin: 4px 0 0;
 }
 .road-open {
+  display: flex;
+  width: fit-content;
   margin-top: 12px;
 }
 .roadmap .step.written .step-n .ic {

@@ -20,14 +20,25 @@ test('project: roadmap, a stage guide, back to the plan with the stage ticked', 
   await app.guideDone();
   await expect(page.getByText('Stage 2 of 7 · Take your measurements')).toBeVisible();
 
+  // The end of a stage guide offers the next stage.
+  await page.getByRole('tab', { name: '3 Check' }).click();
+  await expect(page.getByText('Stage 3 of 7', { exact: true })).toBeVisible();
+  const nextRequest = page.waitForRequest(
+    (r) => r.url().endsWith('/api/guide') && JSON.stringify(r.postDataJSON()).includes('"step"'),
+  );
+  await page.getByRole('button', { name: 'Next stage' }).click();
+  expect((await nextRequest).postDataJSON().step).toMatchObject({ n: 3, title: 'Choose and adjust a pattern' });
+  await app.guideDone();
+  await expect(page.getByText('Stage 3 of 7 · Choose and adjust a pattern')).toBeVisible();
+
   // Back goes to the plan, not home; the written stage opens again without a new request.
   await page.getByRole('button', { name: 'Back to the plan' }).first().click();
-  await expect(map.getByRole('button', { name: 'Open again' })).toHaveCount(1);
+  await expect(map.getByRole('button', { name: 'Open again' })).toHaveCount(2);
   let wrote = false;
   page.on('request', (r) => {
     if (r.url().endsWith('/api/guide')) wrote = true;
   });
-  await map.getByRole('button', { name: 'Open again' }).click();
+  await map.getByRole('button', { name: 'Open again' }).first().click();
   await expect(page.getByText('Stage 2 of 7 · Take your measurements')).toBeVisible();
   expect(wrote).toBe(false);
 });
