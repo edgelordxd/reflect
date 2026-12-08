@@ -272,7 +272,7 @@ export function GuideScreen({
         <GuideSections body={body} writing={writing} end={end} onTab={setTab} />
       </main>
       {firstActions && firstOpen && (
-        <SafetyPopup title={s.staySafe} onClose={closeFirst}>
+        <SafetyPopup title={s.staySafe} onClose={closeFirst} call>
           <p>{firstActions}</p>
         </SafetyPopup>
       )}

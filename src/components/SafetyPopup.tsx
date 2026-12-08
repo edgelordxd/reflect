@@ -4,6 +4,9 @@ import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
 import { useT } from '@/lib/i18n';
 
+/** Works across Ukraine and the EU and reaches every service (ambulance, fire, police). */
+const EMERGENCY = '112';
+
 const noop = () => () => {};
 const yes = () => true;
 const no = () => false;
@@ -12,7 +15,19 @@ const no = () => false;
  * A safety warning shown over the page, so it is the first thing the person reads. Closed only by "Got it"
  * (or Escape): a stray tap on the dimmed page must not dismiss it.
  */
-export function SafetyPopup({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
+export function SafetyPopup({
+  title,
+  children,
+  onClose,
+  call = false,
+}: {
+  title: string;
+  children: ReactNode;
+  onClose: () => void;
+  /** Emergency (design system: EmergencyPopup): a one-tap tel:112 call above "Got it". A site cannot start the
+      phone's own Emergency SOS, but tel: opens the dialer with the number ready. Calling does not close the popup. */
+  call?: boolean;
+}) {
   const s = useT();
   const card = useRef<HTMLDivElement>(null);
   // False during server rendering (no document to portal into), true in the browser.
@@ -43,9 +58,20 @@ export function SafetyPopup({ title, children, onClose }: { title: string; child
           </div>
           <div className="safety-text prose">{children}</div>
         </div>
-        <button className="btn" onClick={onClose}>
-          {s.gotIt}
-        </button>
+        {call ? (
+          <div className="safety-acts">
+            <a className="btn has-ic" href={`tel:${EMERGENCY}`}>
+              <Icon name="phone-bold" /> {s.callEmergency}
+            </a>
+            <button className="btn sec" onClick={onClose}>
+              {s.gotIt}
+            </button>
+          </div>
+        ) : (
+          <button className="btn" onClick={onClose}>
+            {s.gotIt}
+          </button>
+        )}
       </div>
     </div>,
     document.body,
