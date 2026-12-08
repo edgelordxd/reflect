@@ -185,6 +185,14 @@ export default class ReflectProvider {
           signal: AbortSignal.timeout(40_000),
         });
         meta.sources = res.ok ? ((await res.json()).sources ?? []) : [];
+        // Open every link the app would show: sources must be real, reachable pages.
+        for (const s of meta.sources) {
+          const page = await fetch(s.url, { redirect: 'follow', signal: AbortSignal.timeout(15_000) }).catch(
+            () => null,
+          );
+          s.status = page?.status ?? 'no answer';
+          s.alive = !!page && page.status < 400;
+        }
       }
       const tokens = meta.guides.reduce((n, g) => n + (g.stats.outputTokens ?? 0), 0);
       return { output: render(v.request, meta), metadata: meta, tokenUsage: { completion: tokens, total: tokens } };

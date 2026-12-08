@@ -125,8 +125,21 @@ export function required(_out, ctx) {
     specialist: (b) => b.type === 'checklist' && b.for === 'specialist',
     safety: (b) => b.type === 'callout' && b.tone === 'safety',
     roadmap: (b) => b.type === 'roadmap' && b.items.length >= 4 && b.items.length <= 10,
-    quiz: (b) => b.type === 'quiz' && b.items.length >= 2,
-    stat: (b) => b.type === 'stat',
+    // 2-4 questions, each with 2-4 options and its answer pointing at one of them
+    quiz: (b) =>
+      b.type === 'quiz' &&
+      b.items.length >= 2 &&
+      b.items.length <= 4 &&
+      b.items.every(
+        (q) =>
+          q.options.length >= 2 &&
+          q.options.length <= 4 &&
+          q.answer >= 0 &&
+          q.answer < q.options.length &&
+          q.why?.trim(),
+      ),
+    // a number in the value and at least two breakdown rows
+    stat: (b) => b.type === 'stat' && /\d/.test(b.value) && b.rows.length >= 2,
     mastered: (b) => b.type === 'checklist' && b.items.length >= 3,
   };
   const missing = [];
@@ -193,5 +206,8 @@ export function sources(_out, ctx) {
   if (!list) return ok(false, 'sources were not asked for (no stat block and not expert)');
   const bad = list.filter((s) => !/^https:\/\//.test(s.url));
   if (bad.length) return ok(false, `not https: ${bad.map((s) => s.url)}`);
+  // The provider opened every link: a dead one means the search (or our cleaning) handed over a bad page.
+  const dead = list.filter((s) => !s.alive);
+  if (dead.length) return ok(false, `link did not open: ${dead.map((s) => `${s.url} (${s.status})`).join(', ')}`);
   return ok(list.length >= min, `${list.length} source(s): ${list.map((s) => s.domain).join(', ') || 'none'}`);
 }
