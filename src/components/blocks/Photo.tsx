@@ -1,9 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
 import type { BlockOf } from '@/lib/schema';
-import type { Photo as Found } from '@/lib/photo';
 import { loadPhoto } from '@/lib/client';
 import { useT } from '@/lib/i18n';
+import type { Photo as Found } from '@/types/guide';
 
 /** A real photo found by the model's query. Nothing is drawn until it has loaded; if none is found it never appears,
  *  because the text around it never depends on it. */

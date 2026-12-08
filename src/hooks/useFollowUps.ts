@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import type { Answer, Questions } from '@/lib/schema';
+import type { Questions } from '@/lib/schema';
 import { fetchQuestions } from '@/lib/client';
+import type { Answer } from '@/types/guide';
 
 /**
  * The follow-up round after a first guide. Fetched as soon as the guide is done, so the offer can say how many

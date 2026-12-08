@@ -1,11 +1,12 @@
 'use client';
-import type { Answer, Questions } from '@/lib/schema';
+import type { Questions } from '@/lib/schema';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
 import { Composer } from './Composer';
 import { type Tint } from '@/lib/tint';
 import { useQuestionFlow } from '@/hooks/useQuestionFlow';
 import { useT } from '@/lib/i18n';
+import type { Answer } from '@/types/guide';
 
 /* One question per screen: a tap answers and moves on, typing is always possible, skipping is always possible. */
 export function QuestionsScreen({

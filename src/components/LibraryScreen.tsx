@@ -1,7 +1,8 @@
 'use client';
-import { removeGuide, type SavedGuide } from '@/lib/store';
+import { removeGuide } from '@/lib/store';
 import { Icon } from './Icon';
 import { useLang, useT } from '@/lib/i18n';
+import type { SavedGuide } from '@/types/guide';
 
 /** The archive of saved guides, opened from "Your guides" on the home screen. */
 export function LibraryScreen({

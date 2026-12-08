@@ -2,17 +2,7 @@
    photo for it. Openverse (Flickr, Wikimedia and others) and Wikimedia Commons, neither needs a key. A photo is used only
    if its title or tags name what was asked and the file really loads; otherwise there is no photo and the block hides. */
 
-export type Photo = {
-  src: string;
-  width: number;
-  height: number;
-  /** Author as the source gives it, plain text. */
-  credit: string;
-  /** e.g. "CC BY 2.0", "CC0", "Public domain". */
-  license: string;
-  /** The photo's page at the source: credit and licence terms live there. */
-  link: string;
-};
+import type { Photo } from '@/types/guide';
 
 /** A found photo before the load check. text is what the match is scored on (title, tags, description). */
 export type Candidate = Photo & { text: string };

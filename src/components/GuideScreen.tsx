@@ -1,7 +1,6 @@
 'use client';
 import { useCallback, useState } from 'react';
-import type { Answer, BlockOf, Questions } from '@/lib/schema';
-import type { SavedGuide } from '@/lib/store';
+import type { BlockOf, Questions } from '@/lib/schema';
 import { useGuideStream } from '@/hooks/useGuideStream';
 import { useFollowUps } from '@/hooks/useFollowUps';
 import { useProfileOffer } from '@/hooks/useProfileOffer';
@@ -12,6 +11,7 @@ import { SafetyPopup } from './SafetyPopup';
 import { GuideError, GuideHeader, ReadProgress } from './GuideStatus';
 import { DeeperOffer, FitPanel, GuideEnd, ProfileOffer, ProfileSaved } from './GuideOffers';
 import { useT } from '@/lib/i18n';
+import type { Answer, SavedGuide } from '@/types/guide';
 
 /** The note sent when the person asks for a simpler version (read by the model, never shown). */
 

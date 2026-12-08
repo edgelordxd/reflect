@@ -10,10 +10,10 @@ import { ProfileView } from './ProfileView';
 import { newGuideStage, savedGuideStage, useAppFlow } from '@/hooks/useAppFlow';
 import { useOffline } from '@/hooks/useOffline';
 import { usePageEffects } from '@/hooks/usePageEffects';
-import type { Answer } from '@/lib/schema';
 import { hasProfile } from '@/lib/profile';
 import { firstActions } from '@/lib/risk';
 import { t } from '@/lib/i18n';
+import type { Answer } from '@/types/guide';
 
 /** Older builds sent "Simpler" as an extra answer; saved guides may still carry it. */
 const withoutChange = (answers: Answer[]) => answers.filter((a) => a.question !== 'Change to the previous version');

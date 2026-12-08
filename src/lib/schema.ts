@@ -73,11 +73,6 @@ export type Questions = Omit<z.infer<typeof QuestionsSchema>, 'count' | 'risk' |
   intent?: Intent;
 };
 
-export type Answer = { question: string; answer: string };
-
-/** /api/questions streams NDJSON: a snapshot with every question complete so far, then one with done: true. */
-export type QuestionsEvent = { data: Questions; done: boolean };
-
 /* ---------- Guide blocks ----------
    The model writes one JSON block per line (JSONL). Each line is validated on the server on its own,
    so one broken block is dropped and the rest of the guide still arrives. */
@@ -182,9 +177,3 @@ export const BlockSchema = z.discriminatedUnion('type', [
 
 export type Block = z.infer<typeof BlockSchema>;
 export type BlockOf<T extends Block['type']> = Extract<Block, { type: T }>;
-
-/** What the guide endpoint streams to the browser, one JSON object per line. */
-export type GuideEvent =
-  | { kind: 'block'; block: Block }
-  | { kind: 'error'; message: string }
-  | { kind: 'done'; stats?: Record<string, number | undefined> };

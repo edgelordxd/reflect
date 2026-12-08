@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import type { Answer, Block } from '@/lib/schema';
-import { loadPhoto, streamGuide, type GuideMode } from '@/lib/client';
-import { saveGuide, type SavedGuide } from '@/lib/store';
+import type { Block } from '@/lib/schema';
+import { loadPhoto, streamGuide } from '@/lib/client';
+import { saveGuide } from '@/lib/store';
 import { applyRails, expertNote } from '@/lib/rails';
 import { t } from '@/lib/i18n';
+import type { Answer, GuideMode, SavedGuide } from '@/types/guide';
 
 export type GuidePhase = 'loading' | 'streaming' | 'done' | 'error';
 

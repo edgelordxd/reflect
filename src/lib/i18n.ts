@@ -7,7 +7,7 @@ import { useSyncExternalStore } from 'react';
 export type Lang = 'en' | 'uk';
 /** A question of the "About you" profile; key is how the answer is stored and sent (src/lib/profile.ts). */
 export type ProfileQuestion = {
-  key: import('./profile').ProfileKey;
+  key: import('@/types/profile').ProfileKey;
   /** Short name of the answer in the "About you" overview. */
   label: string;
   text: string;

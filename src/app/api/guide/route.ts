@@ -4,8 +4,8 @@ import { GUIDE_SYSTEM, guidePrompt } from '@/lib/prompts';
 import { GUIDE_MAX_TOKENS, guideModel, isMock } from '@/lib/model';
 import { limited, MAX_REQUEST, readAnswers } from '@/lib/limit';
 import { mockGuideText } from '@/lib/mock';
-import type { GuideEvent } from '@/lib/schema';
 import { cleanProfile } from '@/lib/profile';
+import type { GuideEvent } from '@/types/guide';
 
 export const maxDuration = 180;
 

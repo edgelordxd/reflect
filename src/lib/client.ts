@@ -1,7 +1,7 @@
-import type { Answer, GuideEvent, Questions, QuestionsEvent } from './schema';
-import type { Photo } from './photo';
+import type { Questions } from './schema';
 import { t } from '@/lib/i18n';
 import { loadProfile } from '@/lib/profile';
+import type { Answer, GuideEvent, GuideMode, Photo, QuestionsEvent } from '@/types/guide';
 
 /** Fired on window when a request fails because the device is offline; App shows the "connection lost" screen. */
 export const OFFLINE_EVENT = 'app:offline';
@@ -80,9 +80,6 @@ export async function fetchQuestions(
   if (last && (finished || (last as Questions).questions.length)) return last;
   throw new Error(t().errDropped);
 }
-
-/** How the guide is written: the detailed version, a simpler one, an emergency guide, a specialist topic (src/lib/route.ts). */
-export type GuideMode = { detailed?: boolean; simpler?: boolean; urgent?: boolean; expert?: boolean };
 
 /** Reads the guide as NDJSON events and hands each one over as soon as its line is complete. */
 export async function streamGuide(

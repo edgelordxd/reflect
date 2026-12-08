@@ -1,9 +1,8 @@
+import type { Profile, ProfileKey } from '@/types/profile';
 /* "About you": a short optional profile, offered at the end of the first guide and editable from the
    menu. Kept in localStorage only (no account); sent with every request so the questions and the guide can use it. */
 
 export const PROFILE_KEYS = ['place', 'learn', 'age', 'work', 'budget', 'time', 'limits'] as const;
-export type ProfileKey = (typeof PROFILE_KEYS)[number];
-export type Profile = Partial<Record<ProfileKey, string>>;
 
 /** How each answer is named in the prompts (English: the models read it, the person never sees it). */
 export const PROFILE_LABELS: Record<ProfileKey, string> = {
