@@ -1,8 +1,9 @@
 'use client';
-import { useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Block } from '@/lib/schema';
 import { BlockView } from './blocks';
 import { Icon } from './Icon';
+import { WaitLine } from './GuideStatus';
 import { t, useT } from '@/lib/i18n';
 
 /** title: the full section name, shown above its text; tab: one or two words for the tab row. */
@@ -58,24 +59,16 @@ function Blocks({
   });
 }
 
-/** Placeholder for the block being written: a glass card with soft lines, like the blocks it stands in for. */
-export function SkelCard() {
-  return (
-    <div className="skel-card blk" aria-hidden="true">
-      <i style={{ width: '45%' }} />
-      <i style={{ width: '92%' }} />
-      <i style={{ width: '78%' }} />
-    </div>
-  );
-}
-
 export function GuideSections({
   body,
   writing,
+  waiting,
   end,
   onTab,
 }: {
   body: Block[];
+  /** Show the calm "still writing" line below the newest block (the header shows its own until the title arrives). */
+  waiting: boolean;
   /** Called with the open tab's number (the guide's title shows on the first tab only). */
   onTab?: (n: number) => void;
   /** Still streaming: the last section is growing. */
@@ -83,43 +76,34 @@ export function GuideSections({
   /** Panels after the guide (follow-up offer, fit check). */
   end: ReactNode;
 }) {
-  useT(); // re-render on a language change: splitSections names the first section
+  const tr = useT(); // also re-renders on a language change: splitSections names the first section
   const sections = splitSections(body);
-  const skel = writing && <SkelCard />;
+  // Below the newest block while writing: the same calm wait as before the first one.
+  const tail = waiting && <WaitLine lines={tr.guideTailLines} />;
   const safety = body.flatMap((b, index) => (isSafety(b) ? [<BlockView key={index} b={b} />] : []));
   return (
     <>
       {safety}
       {sections.length ? (
-        <Tabs sections={sections} skel={skel} end={end} live={writing} onTab={onTab} />
-      ) : writing ? (
-        <TabsLoading />
-      ) : null}
+        <Tabs sections={sections} tail={tail} end={end} live={writing} onTab={onTab} />
+      ) : (
+        // The title is here but no section yet: wait below it.
+        tail
+      )}
     </>
-  );
-}
-
-/** The tab row before any tab has arrived: three soft pills with a running sheen (design system: GuideTabs). */
-function TabsLoading() {
-  return (
-    <nav className="g-tabs" aria-hidden="true">
-      <i className="g-tab-skel" />
-      <i className="g-tab-skel" />
-      <i className="g-tab-skel" />
-    </nav>
   );
 }
 
 /* One section at a time: sticky tab row, "Next" at the bottom, end panels on the last tab. */
 function Tabs({
   sections,
-  skel,
+  tail,
   end,
   live,
   onTab,
 }: {
   sections: Section[];
-  skel: ReactNode;
+  tail: ReactNode;
   end: ReactNode;
   live: boolean;
   onTab?: (n: number) => void;
@@ -129,20 +113,33 @@ function Tabs({
   const [arrived] = useState(() => new Map<number, 'reveal' | 'shown'>());
   const i = Math.min(cur, Math.max(sections.length - 1, 0));
   const s = sections[i];
+  const nav = useRef<HTMLElement>(null);
   const go = (n: number) => {
     setCur(n);
     onTab?.(n);
-    document
-      .querySelector('.g-tabs')
-      ?.children[n]?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-    // Every tab change starts the new section from the very top of the screen.
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
   };
+  // After a tab change the new section is on screen: open it from the very top, before it is painted, so it never
+  // shows mid-page. Instant on purpose: the whole section changed, a long smooth scroll over it would only get in the
+  // way (and on iOS it could stop half-way). The tab row slides the open tab into view on its own axis only.
+  const opened = useRef(i);
+  useLayoutEffect(() => {
+    if (opened.current === i) return;
+    opened.current = i;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    const row = nav.current;
+    const tab = row?.children[i] as HTMLElement | undefined;
+    if (row && tab) {
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      row.scrollTo({
+        left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2,
+        behavior: still ? 'auto' : 'smooth',
+      });
+    }
+  }, [i]);
   const last = i === sections.length - 1;
   return (
     <>
-      <nav className="g-tabs" role="tablist" aria-label={tr.guideSections}>
+      <nav ref={nav} className="g-tabs" role="tablist" aria-label={tr.guideSections}>
         {sections.map((x, n) => (
           <button key={n} role="tab" aria-selected={n === i} className="g-tab" onClick={() => go(n)}>
             <span className="g-num">{n + 1}</span>
@@ -150,12 +147,16 @@ function Tabs({
           </button>
         ))}
         {/* more sections are still being written */}
-        {live && <i className="g-tab-skel" aria-hidden="true" />}
+        {live && (
+          <span className="g-tab-wait" aria-hidden="true">
+            <span className="breath" />
+          </span>
+        )}
       </nav>
       <article className="g-body" role="tabpanel" key={i}>
         {s && <h2 className="sec-h rb">{s.title}</h2>}
         {s && <Blocks blocks={s.blocks} live={live} arrived={arrived} />}
-        {last && skel}
+        {last && tail}
         {!last && sections[i + 1] && (
           <button className="btn sec has-ic next-sec" onClick={() => go(i + 1)}>
             {tr.next(sections[i + 1]!.tab)} <Icon name="arrow-right-bold" />

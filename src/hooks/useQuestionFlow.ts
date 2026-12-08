@@ -3,11 +3,15 @@ import { useEffect, useRef, useState } from 'react';
 import type { Answer, Questions } from '@/lib/schema';
 import { isNow } from '@/lib/risk';
 import { setTint, type Tint } from '@/lib/tint';
+import { ANSWERS_KEY, loadSession, saveSession } from '@/lib/session';
 
 /** A short beat after a tap, so the picked option is seen before the next question slides in. */
 const BEAT_MS = 220;
 
 type Args = {
+  request: string;
+  /** The follow-up round: its answers are kept apart from the first round's. */
+  deeper: boolean;
   data: Questions | null;
   /** More questions are still on their way: answering the last one shown waits for the next. */
   loading: boolean;
@@ -18,9 +22,20 @@ type Args = {
 };
 
 /** One question at a time: which one is open, the answers so far, the typed answer, and moving on. */
-export function useQuestionFlow({ data, loading, tints, onBack, onDone, onUrgent }: Args) {
-  const [i, setI] = useState(0);
-  const [answers, setAnswers] = useState<Answer[]>([]);
+/** Answers in progress, kept for a reload (src/lib/session.ts). */
+type Kept = { request: string; deeper: boolean; i: number; answers: Answer[] };
+
+export function useQuestionFlow({ request, deeper, data, loading, tints, onBack, onDone, onUrgent }: Args) {
+  // Back after a reload: the same question, with the answers given so far. (This screen mounts only in the browser.)
+  const [kept] = useState(() => {
+    const k = loadSession<Kept>(ANSWERS_KEY);
+    return k && k.request === request && k.deeper === deeper && Array.isArray(k.answers) ? k : null;
+  });
+  const [i, setI] = useState(kept?.i ?? 0);
+  const [answers, setAnswers] = useState<Answer[]>(kept?.answers ?? []);
+  useEffect(() => {
+    saveSession(ANSWERS_KEY, { request, deeper, i, answers } satisfies Kept);
+  }, [request, deeper, i, answers]);
   const [own, setOwn] = useState('');
   const [picked, setPicked] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);

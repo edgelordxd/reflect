@@ -1,23 +1,26 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { BlockOf } from '@/lib/schema';
 import { Icon } from './Icon';
-import { Logo } from './Logo';
 import { useT } from '@/lib/i18n';
 
-/** Title and subtitle of the guide, or their skeleton until the meta block arrives. */
+/**
+ * Title and subtitle of the guide. Until they arrive, the same calm wait as the home screen (design system:
+ * WaitingGuide): a plain title, and status lines that dissolve into each other next to a breathing dot.
+ */
 export function GuideHeader({ meta }: { meta?: BlockOf<'meta'> }) {
+  const s = useT();
   return (
     <header className="g-head m-enter">
       {meta ? (
         <>
-          <h1 className="g-title rb">{meta.title}</h1>
-          <p className="sub rb">{meta.subtitle}</p>
+          <h1 className="g-title rb m-fade">{meta.title}</h1>
+          <p className="sub rb m-fade">{meta.subtitle}</p>
         </>
       ) : (
         <>
-          <i className="skel-line skel-title" />
-          <i className="skel-line skel-sub" />
+          <h1 className="g-title rb">{s.guideWaitTitle}</h1>
+          <WaitLine lines={s.guideWaitLines} />
         </>
       )}
     </header>
@@ -25,25 +28,23 @@ export function GuideHeader({ meta }: { meta?: BlockOf<'meta'> }) {
 }
 
 /**
- * A slim status pill while writing: what is happening, without pushing the text down. Its status lines tick on their
- * own timer, so only the pill re-renders, not the whole guide.
+ * The guide is still being written: a breathing dot and status lines that dissolve into each other (pure CSS, no
+ * timers, so nothing else re-renders). Screen readers hear one steady status instead of the changing lines.
  */
-export function WritingPill({ loading, hasMeta }: { loading: boolean; hasMeta: boolean }) {
+export function WaitLine({ lines }: { lines: readonly string[] }) {
   const s = useT();
-  const [status, setStatus] = useState(0);
-  useEffect(() => {
-    if (!loading) return;
-    // four status lines (s.status), then it holds on the last
-    const id = setInterval(() => setStatus((n) => Math.min(n + 1, s.status.length - 1)), 1800);
-    return () => clearInterval(id);
-  }, [loading, s.status.length]);
   return (
-    <div className="writing-pill m-fade" role="status">
-      <Logo size={22} busy />
-      <span key={hasMeta ? 'meta' : status} className="m-fade">
-        {hasMeta ? s.writingGuide : `${s.status[status]}…`}
+    <p className="cap g-wait" role="status">
+      <span className="breath" aria-hidden="true" />
+      <span className="wait-lines rb" aria-hidden="true">
+        {lines.map((line, i) => (
+          <span key={line} style={{ '--i': i } as React.CSSProperties}>
+            {line}
+          </span>
+        ))}
       </span>
-    </div>
+      <span className="sr-only">{s.writingGuide}</span>
+    </p>
   );
 }
 

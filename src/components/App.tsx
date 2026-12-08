@@ -26,6 +26,7 @@ export function App() {
   const { stage, setStage, home } = app;
   const net = useOffline();
   usePageEffects(stage.name);
+  if (!app.ready) return null;
 
   return (
     <>
@@ -113,6 +114,7 @@ export function App() {
             expert={expert}
             firstActions={stage.urgent}
             onProfile={(from) => setStage({ name: 'profile', from })}
+            onSaved={(g) => app.guideSaved(stage.key, g)}
             onDeeper={(data, from) =>
               setStage({
                 name: 'questions',

@@ -36,7 +36,7 @@ export function QuestionsScreen({
   onUrgent: (answers: Answer[]) => void;
 }) {
   const s = useT();
-  const flow = useQuestionFlow({ data, loading, tints, onBack, onDone, onUrgent });
+  const flow = useQuestionFlow({ request, deeper, data, loading, tints, onBack, onDone, onUrgent });
   const { i, q, total } = flow;
 
   return (
