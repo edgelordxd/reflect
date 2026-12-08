@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     // Project ignores:
     'coverage/**',
     'evals/out/**',
+    'test-results/**',
+    'playwright-report/**',
   ]),
 ]);
 

@@ -49,9 +49,16 @@ export async function POST(req: Request) {
   const textStream: AsyncIterable<string> = result ? result.textStream : mockStream(request);
 
   const enc = new TextEncoder();
+  // The reader left (tab closed, back to home): stop sending. The model call itself stops through req.signal.
+  let gone = false;
   const stream = new ReadableStream({
+    cancel() {
+      gone = true;
+    },
     async start(controller) {
-      const send = (e: GuideEvent) => controller.enqueue(enc.encode(JSON.stringify(e) + '\n'));
+      const send = (e: GuideEvent) => {
+        if (!gone) controller.enqueue(enc.encode(JSON.stringify(e) + '\n'));
+      };
       let blocks = 0;
       let skipped = 0; // lines the model wrote that failed zod: the evals expect 0
 
@@ -68,6 +75,7 @@ export async function POST(req: Request) {
       try {
         let firstMs = 0;
         for await (const chunk of textStream) {
+          if (gone) break;
           firstMs ||= Date.now() - started;
           parser.push(chunk);
         }
@@ -83,11 +91,12 @@ export async function POST(req: Request) {
         };
         send(blocks ? { kind: 'done', stats } : { kind: 'error', message: 'The guide came back empty. Try again.' });
       } catch (err) {
+        if (gone) return; // aborted with the request: nothing to report and nobody to tell
         console.error('guide failed', err);
         // Keep what already arrived: a guide cut off at section 4 is still useful.
         send({ kind: 'error', message: blocks ? 'The guide stopped early.' : 'Could not write the guide. Try again.' });
       }
-      controller.close();
+      if (!gone) controller.close();
     },
   });
 

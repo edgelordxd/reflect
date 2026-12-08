@@ -38,6 +38,13 @@ function forSession(stage: Stage): Stage {
 
 type Session = { stage: Stage; tints: Tint[] };
 
+/** Late questions update the questions screen only while the person is still on it: once they skipped, answered the
+    last one or went on to the guide, the rest of the stream must not pull them back. */
+const stillAsking =
+  (update: Stage) =>
+  (s: Stage): Stage =>
+    s.name === 'questions' && !s.deeper ? update : s;
+
 /**
  * The app's one flow: ask → 3-5 questions → guide → optional follow-up round (1-3) → detailed guide; plus the library
  * and "About you". The current screen is one Stage value; nothing global.
@@ -93,9 +100,10 @@ export function useAppFlow() {
           onUpdate: (raw) => {
             const r = route(raw, t());
             if (!live() || r.kind !== 'questions' || !r.data.questions.length) return;
-            opened = true;
+            const update: Stage = { name: 'questions', request, data: r.data, loading: true, expert: r.expert };
             setPending(false);
-            setStage({ name: 'questions', request, data: r.data, loading: true, expert: r.expert });
+            setStage(opened ? stillAsking(update) : update);
+            opened = true;
           },
         }),
         t(),
@@ -104,7 +112,10 @@ export function useAppFlow() {
       if (r.kind === 'questions') {
         // Nothing to clarify: go straight to writing.
         if (!r.data.questions.length && !opened) setStage(newGuideStage(request, [], { expert: r.expert }));
-        else setStage({ name: 'questions', request, data: r.data, loading: false, expert: r.expert });
+        else {
+          const update: Stage = { name: 'questions', request, data: r.data, loading: false, expert: r.expert };
+          setStage(opened ? stillAsking(update) : update);
+        }
       } else if (!opened) {
         // Happening to them now (a cut, a burn): no questions, first actions at once, a short emergency guide.
         if (r.kind === 'urgent') setStage(newGuideStage(request, [], { urgent: r.firstActions }));
