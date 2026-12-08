@@ -1,12 +1,12 @@
 'use client';
 import { useState } from 'react';
-import { useT } from '@/lib/i18n';
+import { useStrings } from '@/lib/i18n';
 import type { BlockOf } from '@/lib/schema';
 import { loanSchedule } from './schedule';
 
 /** The rate and term the person set, and the schedule computed from them. */
 export function useLogic(block: BlockOf<'loan'>) {
-  const strings = useT();
+  const strings = useStrings();
   const [rate, setRate] = useState(block.ratePct);
   const [years, setYears] = useState(block.years);
 

@@ -11,19 +11,48 @@
    glass of the cards, and the background itself is opaque (on Windows transparency effects are often off, and the
    background used to vanish). */
 type RGB = [number, number, number];
-type Cols = Record<'C0' | 'C1' | 'C2' | 'C3' | 'C4' | 'C5', RGB> & { BG: RGB };
+
+/** The shader's colour uniforms: six blobs (C0..C5) and the page colour under them (BG). */
+type Colors = Record<'C0' | 'C1' | 'C2' | 'C3' | 'C4' | 'C5', RGB> & { BG: RGB };
+
+/** The design-system token each colour uniform is read from. */
+const COLOR_TOKENS: Record<keyof Colors, string> = {
+  C0: '--blob-1',
+  C1: '--blob-2',
+  C2: '--blob-3',
+  C3: '--blob-4',
+  C4: '--blob-5',
+  C5: '--blob-6',
+  BG: '--page',
+};
+
+/** 6x the calm speed of the original demo. */
+const SPEED = 6;
+
+/** About 30 frames a second. */
+const FRAME_MS = 33;
+
+/** Draws the triangle that covers the whole screen; the fragment shader paints every pixel. */
+const VERTEX_SHADER = 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }';
 
 export function liquidBg(): { refresh: () => void; stop: () => void } | null {
   const root = document.documentElement;
-  const off = () => matchMedia('(forced-colors: active)').matches || root.dataset.glass === 'off';
-  if (off() || document.querySelector('canvas.liquid-bg')) return null;
-  const cv = document.createElement('canvas');
-  cv.className = 'liquid-bg';
-  cv.setAttribute('aria-hidden', 'true');
-  const ctx = cv.getContext('webgl', { antialias: false, alpha: false, depth: false, powerPreference: 'low-power' });
-  if (!ctx) return null;
-  const gl: WebGLRenderingContext = ctx;
+  const isTurnedOff = () => matchMedia('(forced-colors: active)').matches || root.dataset.glass === 'off';
+  if (isTurnedOff() || document.querySelector('canvas.liquid-bg')) return null;
 
+  const canvas = document.createElement('canvas');
+  canvas.className = 'liquid-bg';
+  canvas.setAttribute('aria-hidden', 'true');
+  const context = canvas.getContext('webgl', {
+    antialias: false,
+    alpha: false,
+    depth: false,
+    powerPreference: 'low-power',
+  });
+  if (!context) return null;
+  const gl: WebGLRenderingContext = context;
+
+  // Uniforms: R resolution, T time, C0..C5 blob colours, BG page colour.
   const FRAG = `precision mediump float;
 uniform vec2 R; uniform float T; uniform vec3 C0, C1, C2, C3, C4, C5, BG;
 float hash(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
@@ -48,156 +77,179 @@ void main(){
   col += (hash(gl_FragCoord.xy+fract(T))-.5)/255.;
   gl_FragColor = vec4(col, 1.);
 }`;
-  const sh = (type: number, src: string) => {
-    const s = gl.createShader(type)!;
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+
+  // Compile both shaders and link them into one program.
+  const compile = (type: number, source: string) => {
+    const shader = gl.createShader(type)!;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
   };
-  const vs = sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }');
-  const fs = sh(gl.FRAGMENT_SHADER, FRAG);
-  if (!vs || !fs) return null;
-  const prog = gl.createProgram();
-  gl.attachShader(prog, vs);
-  gl.attachShader(prog, fs);
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
-  gl.useProgram(prog);
+  const vertexShader = compile(gl.VERTEX_SHADER, VERTEX_SHADER);
+  const fragmentShader = compile(gl.FRAGMENT_SHADER, FRAG);
+  if (!vertexShader || !fragmentShader) return null;
+
+  const program = gl.createProgram();
+  gl.attachShader(program, vertexShader);
+  gl.attachShader(program, fragmentShader);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  gl.useProgram(program);
+
+  // One triangle larger than the screen, so it covers every pixel.
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(prog, 'a');
-  gl.enableVertexAttribArray(loc);
-  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const NAMES = ['R', 'T', 'C0', 'C1', 'C2', 'C3', 'C4', 'C5', 'BG'] as const;
-  const U = Object.fromEntries(NAMES.map((n) => [n, gl.getUniformLocation(prog, n)])) as Record<
-    (typeof NAMES)[number],
-    WebGLUniformLocation | null
-  >;
+  const positionLocation = gl.getAttribLocation(program, 'a');
+  gl.enableVertexAttribArray(positionLocation);
+  gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
 
-  // Token colours as RGB 0..1: the browser itself parses hex, rgb() and color-mix().
-  const px = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
-  const rgb = (s: string): RGB => {
-    px.clearRect(0, 0, 1, 1);
-    px.fillStyle = '#fff';
-    px.fillStyle = s || '#fff';
-    px.fillRect(0, 0, 1, 1);
-    const d = px.getImageData(0, 0, 1, 1).data;
-    return [(d[0] ?? 255) / 255, (d[1] ?? 255) / 255, (d[2] ?? 255) / 255];
-  };
-  const TOK: Record<keyof Cols, string> = {
-    C0: '--blob-1',
-    C1: '--blob-2',
-    C2: '--blob-3',
-    C3: '--blob-4',
-    C4: '--blob-5',
-    C5: '--blob-6',
-    BG: '--page',
-  };
-  const read = (): Cols => {
-    const cs = getComputedStyle(root),
-      o = {} as Cols;
-    for (const k of Object.keys(TOK) as (keyof Cols)[]) o[k] = rgb(cs.getPropertyValue(TOK[k]).trim());
-    return o;
-  };
-  let target = read();
-  const cur = read();
+  const UNIFORM_NAMES = ['R', 'T', 'C0', 'C1', 'C2', 'C3', 'C4', 'C5', 'BG'] as const;
+  const uniforms = Object.fromEntries(
+    UNIFORM_NAMES.map((name) => [name, gl.getUniformLocation(program, name)]),
+  ) as Record<(typeof UNIFORM_NAMES)[number], WebGLUniformLocation | null>;
 
-  const SPEED = 6; // 6x the calm speed of the demo
+  // Token colours as RGB 0..1: the browser itself parses hex, rgb() and color-mix() by painting one pixel.
+  const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+  const toRgb = (color: string): RGB => {
+    pixel.clearRect(0, 0, 1, 1);
+    pixel.fillStyle = '#fff';
+    pixel.fillStyle = color || '#fff';
+    pixel.fillRect(0, 0, 1, 1);
+    const [red, green, blue] = pixel.getImageData(0, 0, 1, 1).data;
+    return [(red ?? 255) / 255, (green ?? 255) / 255, (blue ?? 255) / 255];
+  };
+
+  const readColors = (): Colors => {
+    const styles = getComputedStyle(root);
+    const colors = {} as Colors;
+    for (const name of Object.keys(COLOR_TOKENS) as (keyof Colors)[])
+      colors[name] = toRgb(styles.getPropertyValue(COLOR_TOKENS[name]).trim());
+    return colors;
+  };
+
+  // The colours flow from `shown` towards `target` when the tokens change.
+  let target = readColors();
+  const shown = readColors();
+
   // Calm mode (html[data-bg='still'], menu switch) freezes the frame like reduced motion does.
-  const still = () =>
+  const isStill = () =>
     matchMedia('(prefers-reduced-motion: reduce)').matches ||
     root.dataset.motion === 'reduce' ||
     root.dataset.bg === 'still';
-  let t = 40,
-    last = 0,
-    raf = 0;
-  function size() {
+
+  let time = 40;
+  let lastFrameTime = 0;
+  let animationFrameId = 0;
+
+  /** Half the screen's resolution. */
+  function resize() {
     // The on-screen keyboard shrinks innerHeight: keep the tallest height for the same width so the colours don't jump.
-    const w = Math.max(1, Math.round(innerWidth / 2)),
-      tall = Math.max(1, Math.round(innerHeight / 2)),
-      h = cv.width === w ? Math.max(cv.height, tall) : tall;
-    if (cv.width !== w || cv.height !== h) {
-      cv.width = w;
-      cv.height = h;
+    const width = Math.max(1, Math.round(innerWidth / 2));
+    const screenHeight = Math.max(1, Math.round(innerHeight / 2));
+    const height = canvas.width === width ? Math.max(canvas.height, screenHeight) : screenHeight;
+
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
     }
   }
+
   function draw() {
-    gl.viewport(0, 0, cv.width, cv.height);
-    gl.uniform2f(U.R, cv.width, cv.height);
-    gl.uniform1f(U.T, t);
-    for (const k of Object.keys(cur) as (keyof Cols)[]) gl.uniform3fv(U[k], cur[k]);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(uniforms.R, canvas.width, canvas.height);
+    gl.uniform1f(uniforms.T, time);
+    for (const name of Object.keys(shown) as (keyof Colors)[]) gl.uniform3fv(uniforms[name], shown[name]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  function ease(k: number) {
+
+  /** Moves the shown colours a step (fraction 0..1) towards the target ones. True while any colour is still moving. */
+  function easeColors(fraction: number) {
     let moving = false;
-    for (const n of Object.keys(cur) as (keyof Cols)[])
-      for (let i = 0; i < 3; i++) {
-        const tv = target[n][i as 0 | 1 | 2],
-          cv_ = cur[n][i as 0 | 1 | 2];
-        const d = tv - cv_;
-        if (Math.abs(d) > 0.002) {
-          cur[n][i as 0 | 1 | 2] = cv_ + d * k;
+
+    for (const name of Object.keys(shown) as (keyof Colors)[])
+      for (let channel = 0 as 0 | 1 | 2; channel < 3; channel++) {
+        const targetValue = target[name][channel];
+        const shownValue = shown[name][channel];
+        const difference = targetValue - shownValue;
+
+        if (Math.abs(difference) > 0.002) {
+          shown[name][channel] = shownValue + difference * fraction;
           moving = true;
-        } else cur[n][i as 0 | 1 | 2] = tv;
+        } else {
+          shown[name][channel] = targetValue;
+        }
       }
+
     return moving;
   }
+
   function frame(now: number) {
-    raf = 0;
+    animationFrameId = 0;
     if (document.hidden) return;
-    if (now - last >= 33) {
-      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
-      last = now;
-      const st = still();
-      if (!st) t += dt * SPEED;
-      const fading = ease(st ? 1 : 0.12);
+
+    if (now - lastFrameTime >= FRAME_MS) {
+      const secondsPassed = lastFrameTime ? Math.min(0.1, (now - lastFrameTime) / 1000) : 0;
+      lastFrameTime = now;
+
+      const still = isStill();
+      if (!still) time += secondsPassed * SPEED;
+      const colorsMoving = easeColors(still ? 1 : 0.12);
       draw();
-      if (st && !fading) return; // the still frame is drawn: wait for a change
+
+      if (still && !colorsMoving) return; // the still frame is drawn: wait for a change
     }
-    raf = requestAnimationFrame(frame);
+
+    animationFrameId = requestAnimationFrame(frame);
   }
-  const kick = () => {
-    if (!raf && !document.hidden) {
-      last = 0;
-      raf = requestAnimationFrame(frame);
+
+  /** Starts the frame loop if it is not running and the tab is visible. */
+  const startLoop = () => {
+    if (!animationFrameId && !document.hidden) {
+      lastFrameTime = 0;
+      animationFrameId = requestAnimationFrame(frame);
     }
   };
+
   function refresh() {
-    if (off()) {
+    if (isTurnedOff()) {
       stop();
       return;
     }
-    target = read();
-    kick();
-  }
-  function stop() {
-    cancelAnimationFrame(raf);
-    raf = 0;
-    cv.remove();
-    root.classList.remove('has-liquid-bg');
-    mo.disconnect();
+    target = readColors();
+    startLoop();
   }
 
-  const mo = new MutationObserver(refresh);
-  mo.observe(root, {
+  function stop() {
+    cancelAnimationFrame(animationFrameId);
+    animationFrameId = 0;
+    canvas.remove();
+    root.classList.remove('has-liquid-bg');
+    settingsObserver.disconnect();
+  }
+
+  // Tokens, tint, calm mode and motion settings all live on <html>: any change there may change the background.
+  const settingsObserver = new MutationObserver(refresh);
+  settingsObserver.observe(root, {
     attributes: true,
     attributeFilter: ['data-bg', 'data-group', 'data-tint', 'data-motion', 'data-glass', 'style', 'class'],
   });
+
   addEventListener('resize', () => {
-    size();
-    kick();
+    resize();
+    startLoop();
   });
-  document.addEventListener('visibilitychange', kick);
-  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', kick);
-  cv.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault();
+  document.addEventListener('visibilitychange', startLoop);
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', startLoop);
+  canvas.addEventListener('webglcontextlost', (event) => {
+    event.preventDefault();
     stop();
   });
 
-  document.body.prepend(cv);
+  document.body.prepend(canvas);
   root.classList.add('has-liquid-bg');
-  size();
+  resize();
   draw();
-  kick();
+  startLoop();
+
   return { refresh, stop };
 }

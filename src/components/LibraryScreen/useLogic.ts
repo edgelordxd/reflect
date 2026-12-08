@@ -1,12 +1,12 @@
 'use client';
-import { useLang, useT } from '@/lib/i18n';
+import { useLang, useStrings } from '@/lib/i18n';
 import { removeGuide } from '@/lib/store';
 import type { SavedGuide } from '@/types/guide';
 import type { LibraryScreenProps } from './types';
 
 /** What each row shows (title, date) and deleting a guide. */
 export function useLogic({ onChange }: LibraryScreenProps) {
-  const strings = useT();
+  const strings = useStrings();
   const lang = useLang();
 
   /** The guide's own title once it arrived, else the request it was written for. */

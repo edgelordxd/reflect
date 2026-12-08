@@ -1,5 +1,5 @@
 'use client';
-import { useT } from '@/lib/i18n';
+import { useStrings } from '@/lib/i18n';
 import { WaitLine } from '../WaitLine';
 import type { GuideHeaderProps } from './types';
 
@@ -8,7 +8,7 @@ import type { GuideHeaderProps } from './types';
  * WaitingGuide): a plain title, and status lines that dissolve into each other next to a breathing dot.
  */
 export function GuideHeader({ meta, writing, request }: GuideHeaderProps) {
-  const strings = useT();
+  const strings = useStrings();
 
   return (
     <header className="g-head m-enter">

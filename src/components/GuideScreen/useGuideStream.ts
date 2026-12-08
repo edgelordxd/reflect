@@ -4,7 +4,7 @@ import type { Block } from '@/lib/schema';
 import { loadPhoto, streamGuide } from '@/lib/client';
 import { saveGuide } from '@/lib/store';
 import { applyRails, expertNote } from '@/lib/rails';
-import { t } from '@/lib/i18n';
+import { getStrings } from '@/lib/i18n';
 import type { Answer, GuideMode, SavedGuide } from '@/types/guide';
 import type { GuidePhase } from './types';
 
@@ -68,7 +68,7 @@ export function useGuideStream({
     const controller = new AbortController();
 
     // Specialist topics open with the app's own note, never the model's words.
-    let received: Block[] = expert ? [expertNote(t())] : [];
+    let received: Block[] = expert ? [expertNote(getStrings())] : [];
 
     const asSaved = (): SavedGuide => ({
       id: guideId,
@@ -95,7 +95,7 @@ export function useGuideStream({
         }
 
         if (event.kind === 'done') {
-          const railed = applyRails(received, { urgent, expert, firstActions }, t());
+          const railed = applyRails(received, { urgent, expert, firstActions }, getStrings());
           if (railed.added.length) {
             console.warn('[guide] rails added missing blocks:', railed.added.join(', '));
             received = railed.blocks;

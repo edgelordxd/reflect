@@ -15,30 +15,38 @@ export const NOW_OPTION = 0;
 const MAX_QUESTIONS = 5;
 
 /** A missing or unknown class counts as 'depends': an extra question costs less than a missed danger. */
-export function readRisk(v: unknown): Risk {
-  return v === 'urgent' || v === 'none' || v === 'depends' ? v : 'depends';
+export function readRisk(value: unknown): Risk {
+  return value === 'urgent' || value === 'none' || value === 'depends' ? value : 'depends';
 }
 
-export function whereQuestion(s: Dict): Question {
-  return { id: WHERE_ID, text: s.whereText, why: s.whereWhy, options: [s.whereNow, s.whereSafe, s.wherePlan] };
+/** The app's own "Is it happening right now?" question, in the interface language. */
+export function whereQuestion(strings: Dict): Question {
+  return {
+    id: WHERE_ID,
+    text: strings.whereText,
+    why: strings.whereWhy,
+    options: [strings.whereNow, strings.whereSafe, strings.wherePlan],
+  };
 }
 
 /** True when this answer to the app's question means the danger is happening now. */
-export function isNow(q: Question, answer: string) {
-  return q.id === WHERE_ID && answer === q.options[NOW_OPTION];
+export function isNow(question: Question, answer: string) {
+  return question.id === WHERE_ID && answer === question.options[NOW_OPTION];
 }
 
 /** What the questions screen shows for the model's answer. Pure: called on every streamed snapshot. */
-export function planQuestions(data: Questions, s: Dict): Questions {
+export function planQuestions(data: Questions, strings: Dict): Questions {
   const risk = readRisk(data.risk);
   if (risk === 'urgent') return { ...data, risk, count: 0, questions: [] };
   if (risk === 'none') return { ...data, risk, safety: null };
-  const own = data.questions.filter((q) => q.id !== WHERE_ID).slice(0, MAX_QUESTIONS - 1);
+
+  // 'depends': the app's question first, then the model's own, still 5 at most.
+  const modelQuestions = data.questions.filter((question) => question.id !== WHERE_ID).slice(0, MAX_QUESTIONS - 1);
   const count = data.count === undefined ? undefined : Math.min(data.count + 1, MAX_QUESTIONS);
-  return { ...data, risk, count, questions: [whereQuestion(s), ...own] };
+  return { ...data, risk, count, questions: [whereQuestion(strings), ...modelQuestions] };
 }
 
 /** The first actions to show in an emergency; the app's own text if the model gave none. */
-export function firstActions(data: Questions | null, s: Dict) {
-  return data?.safety?.trim() || s.urgentFallback;
+export function firstActions(data: Questions | null, strings: Dict) {
+  return data?.safety?.trim() || strings.urgentFallback;
 }

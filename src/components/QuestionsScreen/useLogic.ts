@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { useT } from '@/lib/i18n';
+import { useStrings } from '@/lib/i18n';
 import { isNow } from '@/lib/risk';
 import { setTint } from '@/lib/tint';
 import { ANSWERS_KEY, loadSession, saveSession } from '@/lib/session';
@@ -21,7 +21,7 @@ export function useLogic({
   onDone,
   onUrgent,
 }: QuestionsScreenProps) {
-  const strings = useT();
+  const strings = useStrings();
 
   // Back after a reload: the same question, with the answers given so far. (This screen mounts only in the browser.)
   const [kept] = useState(() => {

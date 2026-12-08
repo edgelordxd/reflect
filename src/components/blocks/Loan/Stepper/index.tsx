@@ -1,10 +1,10 @@
 'use client';
-import { useT } from '@/lib/i18n';
+import { useStrings } from '@/lib/i18n';
 import type { StepperProps } from './types';
 
 /** − value + : big touch targets instead of a slider, which is hard to hit on a phone. */
 export function Stepper({ label, value, step, min, max, unit, onChange }: StepperProps) {
-  const strings = useT();
+  const strings = useStrings();
 
   // toFixed(2) drops float noise like 4.749999 after a few steps of 0.25.
   const decrease = () => onChange(Math.max(min, +(value - step).toFixed(2)));

@@ -4,7 +4,7 @@ import { fetchQuestions, OFFLINE_MESSAGE } from '@/lib/client';
 import { loadGuides } from '@/lib/store';
 import { shuffleTints, type Tint } from '@/lib/tint';
 import { route } from '@/lib/route';
-import { t } from '@/lib/i18n';
+import { getStrings } from '@/lib/i18n';
 import { ANSWERS_KEY, clearSession, FLOW_KEY, loadSession, saveSession } from '@/lib/session';
 import type { SavedGuide } from '@/types/guide';
 import type { Stage } from '@/types/flow';
@@ -74,7 +74,7 @@ export function useFlow() {
         await fetchQuestions(request, {
           // The first question opens the screen while the model is still writing the rest.
           onUpdate: (partial) => {
-            const partialRoute = route(partial, t());
+            const partialRoute = route(partial, getStrings());
             if (!isCurrent() || partialRoute.kind !== 'questions' || !partialRoute.data.questions.length) return;
 
             const update: Stage = {
@@ -89,7 +89,7 @@ export function useFlow() {
             questionsShown = true;
           },
         }),
-        t(),
+        getStrings(),
       );
       if (!isCurrent()) return;
 

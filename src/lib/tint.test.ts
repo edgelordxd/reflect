@@ -3,7 +3,7 @@ import { TINTS, shuffleTints } from './tint';
 
 describe('shuffleTints', () => {
   it('returns all 8 colours once, so steps never repeat a colour', () => {
-    for (let n = 0; n < 50; n++) {
+    for (let run = 0; run < 50; run++) {
       const order = shuffleTints();
       expect(order).toHaveLength(8);
       expect(new Set(order).size).toBe(8);

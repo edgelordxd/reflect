@@ -1,6 +1,6 @@
 'use client';
 import { APP_NAME } from '@/lib/brand';
-import { useT } from '@/lib/i18n';
+import { useStrings } from '@/lib/i18n';
 import { Logo } from '../../Logo';
 import type { IntroProps } from './types';
 import { useLogic } from './useLogic';
@@ -11,7 +11,7 @@ import { useLogic } from './useLogic';
  * The layout script sets html[data-intro] before paint, so the home screen starts hidden; reduced motion skips it.
  */
 export function Intro({ onDone }: IntroProps) {
-  const { tagline } = useT();
+  const { tagline } = useStrings();
   const { box } = useLogic(onDone);
 
   return (

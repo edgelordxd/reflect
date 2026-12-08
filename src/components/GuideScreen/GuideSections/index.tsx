@@ -1,5 +1,5 @@
 'use client';
-import { useT } from '@/lib/i18n';
+import { useStrings } from '@/lib/i18n';
 import { BlockView } from '../../blocks';
 import { WaitLine } from '../WaitLine';
 import { GuideTabs } from './GuideTabs';
@@ -8,7 +8,7 @@ import type { GuideSectionsProps } from './types';
 
 /** The guide's body: safety popups first, then one section per tab. */
 export function GuideSections({ body, writing, waiting, end, onTab }: GuideSectionsProps) {
-  const strings = useT(); // also re-renders on a language change: splitSections names the first section
+  const strings = useStrings(); // also re-renders on a language change: splitSections names the first section
   const sections = splitSections(body);
 
   // Below the newest block while writing: the same calm wait as before the first one.

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { useT } from '@/lib/i18n';
+import { useStrings } from '@/lib/i18n';
 
 const subscribeToNothing = () => () => {};
 const inBrowser = () => true;
@@ -8,7 +8,7 @@ const onServer = () => false;
 
 /** Focus on the card, the page blurred behind it, and Escape to close. */
 export function useLogic(onClose: () => void) {
-  const strings = useT();
+  const strings = useStrings();
   const card = useRef<HTMLDivElement>(null);
 
   // False during server rendering (no document to portal into), true in the browser.

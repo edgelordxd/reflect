@@ -1,11 +1,11 @@
 'use client';
-import { useT } from '@/lib/i18n';
+import { useStrings } from '@/lib/i18n';
 import { Icon } from '../../Icon';
 import type { MotionOfferProps } from './types';
 
 /** First visit: offers a still background above the input (design system: MotionOffer). */
 export function MotionOffer({ leaving, onClose }: MotionOfferProps) {
-  const strings = useT();
+  const strings = useStrings();
 
   return (
     <div className={`bg-offer ${leaving ? 'm-leave' : 'm-enter'}`} role="region" aria-label={strings.animatedBg}>

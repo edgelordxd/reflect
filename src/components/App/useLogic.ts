@@ -1,7 +1,7 @@
 'use client';
 import { hasProfile } from '@/lib/profile';
 import { firstActions } from '@/lib/risk';
-import { t } from '@/lib/i18n';
+import { getStrings } from '@/lib/i18n';
 import type { Questions } from '@/lib/schema';
 import type { Answer, SavedGuide } from '@/types/guide';
 import { newGuideStage, savedGuideStage, withoutChangeAnswer } from './stages';
@@ -37,7 +37,7 @@ export function useLogic() {
 
   /** "Yes, right now" to the safety question: the emergency guide, with first actions over it. */
   const writeUrgentGuide = (current: StageOf<'questions'>, answers: Answer[]) =>
-    setStage(newGuideStage(current.request, answers, { urgent: firstActions(current.data, t()) }));
+    setStage(newGuideStage(current.request, answers, { urgent: firstActions(current.data, getStrings()) }));
 
   /** The follow-up round writes the detailed guide from both rounds' answers. */
   const writeGuide = (current: StageOf<'questions'>, answers: Answer[]) => {

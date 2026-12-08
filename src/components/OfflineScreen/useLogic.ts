@@ -1,10 +1,10 @@
 'use client';
 import { useState } from 'react';
-import { useT } from '@/lib/i18n';
+import { useStrings } from '@/lib/i18n';
 
 /** "Try again": asks the server for a tiny file; if it answers, the connection is back. */
 export function useLogic(onBack: () => void) {
-  const strings = useT();
+  const strings = useStrings();
   const [checking, setChecking] = useState(false);
 
   async function checkConnection() {

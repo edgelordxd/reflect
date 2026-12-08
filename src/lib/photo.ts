@@ -7,7 +7,7 @@ import type { Photo } from '@/types/guide';
 /** A found photo before the load check. text is what the match is scored on (title, tags, description). */
 export type Candidate = Photo & { text: string };
 
-const STOP = new Set(['the', 'and', 'for', 'with', 'from', 'into', 'of', 'a', 'an', 'in', 'on', 'to']);
+const STOP_WORDS = new Set(['the', 'and', 'for', 'with', 'from', 'into', 'of', 'a', 'an', 'in', 'on', 'to']);
 
 /** Query words that carry meaning, cut to a short stem so "wrenches" matches "wrench" and "proofing" "proof". */
 export function queryStems(query: string): string[] {
@@ -16,33 +16,37 @@ export function queryStems(query: string): string[] {
       query
         .toLowerCase()
         .split(/[^a-z0-9]+/)
-        .filter((w) => w.length > 2 && !STOP.has(w))
-        .map((w) => w.slice(0, 5)),
+        .filter((word) => word.length > 2 && !STOP_WORDS.has(word))
+        .map((word) => word.slice(0, 5)),
     ),
   ];
 }
 
 /** How many query stems the candidate's text contains. */
-export function score(c: Pick<Candidate, 'text'>, stems: string[]): number {
-  const text = c.text.toLowerCase();
-  return stems.filter((s) => text.includes(s)).length;
+export function score(candidate: Pick<Candidate, 'text'>, stems: string[]): number {
+  const text = candidate.text.toLowerCase();
+  return stems.filter((stem) => text.includes(stem)).length;
 }
 
 /** Usable on a phone: not a thin strip, big enough to stay sharp at 390 px wide. */
-const fits = (c: Candidate) =>
-  c.width >= 400 && c.height >= 250 && c.width / c.height <= 2.2 && c.width / c.height >= 0.6;
+const fitsPhone = (candidate: Candidate) => {
+  const aspectRatio = candidate.width / candidate.height;
+  return candidate.width >= 400 && candidate.height >= 250 && aspectRatio <= 2.2 && aspectRatio >= 0.6;
+};
 
 /** Candidates that name at least half of what was asked (all of it for one or two words), best first. */
-export function rank(cands: Candidate[], query: string): Candidate[] {
+export function rank(candidates: Candidate[], query: string): Candidate[] {
   const stems = queryStems(query);
   if (!stems.length) return [];
-  const need = stems.length <= 2 ? stems.length : Math.ceil(stems.length / 2);
-  return cands
-    .filter(fits)
-    .map((c, i) => ({ c, s: score(c, stems), i }))
-    .filter((x) => x.s >= need)
-    .sort((a, b) => b.s - a.s || a.i - b.i) // ties keep the source's own relevance order
-    .map((x) => x.c);
+
+  const minScore = stems.length <= 2 ? stems.length : Math.ceil(stems.length / 2);
+
+  return candidates
+    .filter(fitsPhone)
+    .map((candidate, order) => ({ candidate, score: score(candidate, stems), order }))
+    .filter((scored) => scored.score >= minScore)
+    .sort((first, second) => second.score - first.score || first.order - second.order) // ties keep the source's own relevance order
+    .map((scored) => scored.candidate);
 }
 
 const stripTags = (html: string) =>
@@ -51,7 +55,7 @@ const stripTags = (html: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-type OvResult = {
+type OpenverseResult = {
   url?: string;
   thumbnail?: string;
   width?: number;
@@ -65,27 +69,29 @@ type OvResult = {
 };
 
 /** Openverse result -> candidate. Very large originals are swapped for Openverse's own thumbnail. */
-export function fromOpenverse(r: OvResult): Candidate | null {
-  if (!r.url || !r.width || !r.height || !r.foreign_landing_url) return null;
-  const lic = (r.license ?? '').toLowerCase();
+export function fromOpenverse(result: OpenverseResult): Candidate | null {
+  if (!result.url || !result.width || !result.height || !result.foreign_landing_url) return null;
+
+  const licenseCode = (result.license ?? '').toLowerCase();
   const license =
-    lic === 'cc0'
+    licenseCode === 'cc0'
       ? 'CC0'
-      : lic === 'pdm'
+      : licenseCode === 'pdm'
         ? 'Public domain'
-        : `CC ${lic.toUpperCase()} ${r.license_version ?? ''}`.trim();
+        : `CC ${licenseCode.toUpperCase()} ${result.license_version ?? ''}`.trim();
+
   return {
-    src: r.width > 1600 && r.thumbnail ? r.thumbnail : r.url,
-    width: r.width,
-    height: r.height,
-    credit: (r.creator ?? '').trim(),
+    src: result.width > 1600 && result.thumbnail ? result.thumbnail : result.url,
+    width: result.width,
+    height: result.height,
+    credit: (result.creator ?? '').trim(),
     license,
-    link: r.foreign_landing_url,
-    text: [r.title ?? '', ...(r.tags ?? []).map((t) => t.name ?? '')].join(' '),
+    link: result.foreign_landing_url,
+    text: [result.title ?? '', ...(result.tags ?? []).map((tag) => tag.name ?? '')].join(' '),
   };
 }
 
-type WmPage = {
+type CommonsPage = {
   title?: string;
   imageinfo?: {
     thumburl?: string;
@@ -97,48 +103,53 @@ type WmPage = {
 };
 
 /** Wikimedia Commons page -> candidate, using the 800 px thumbnail the query asked for. */
-export function fromCommons(p: WmPage): Candidate | null {
-  const ii = p.imageinfo?.[0];
-  if (!ii?.thumburl || !ii.thumbwidth || !ii.thumbheight || !ii.descriptionurl) return null;
-  const m = ii.extmetadata ?? {};
+export function fromCommons(page: CommonsPage): Candidate | null {
+  const image = page.imageinfo?.[0];
+  if (!image?.thumburl || !image.thumbwidth || !image.thumbheight || !image.descriptionurl) return null;
+
+  const metadata = image.extmetadata ?? {};
+
   return {
-    src: ii.thumburl,
-    width: ii.thumbwidth,
-    height: ii.thumbheight,
-    credit: stripTags(m.Artist?.value ?? ''),
-    license: stripTags(m.LicenseShortName?.value ?? ''),
-    link: ii.descriptionurl,
-    text: [(p.title ?? '').replace(/^File:/, ''), stripTags(m.ImageDescription?.value ?? '')].join(' '),
+    src: image.thumburl,
+    width: image.thumbwidth,
+    height: image.thumbheight,
+    credit: stripTags(metadata.Artist?.value ?? ''),
+    license: stripTags(metadata.LicenseShortName?.value ?? ''),
+    link: image.descriptionurl,
+    text: [(page.title ?? '').replace(/^File:/, ''), stripTags(metadata.ImageDescription?.value ?? '')].join(' '),
   };
 }
 
 // Wikimedia asks every client for a User-Agent naming the app; no personal details.
-const UA = 'reflect-demo/0.1 (https://reflect-kohl.vercel.app)';
+const USER_AGENT = 'reflect-demo/0.1 (https://reflect-kohl.vercel.app)';
+
+/** The longest wait for one search or one file check. */
 const STEP_MS = 4000;
+
 /** Openverse often does not answer Vercel's servers in time; Commons covers it, so it gets less time to keep photos quick. */
 const OPENVERSE_MS = 2000;
 
 async function getJson(url: string, timeoutMs = STEP_MS): Promise<unknown> {
-  const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(timeoutMs) });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
+  const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(timeoutMs) });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
 }
 
 async function searchOpenverse(query: string): Promise<Candidate[]> {
-  const u = new URL('https://api.openverse.org/v1/images/');
-  u.search = new URLSearchParams({
+  const url = new URL('https://api.openverse.org/v1/images/');
+  url.search = new URLSearchParams({
     q: query,
     page_size: '12',
     mature: 'false',
     license_type: 'commercial', // no NC/ND: the app is a product
   }).toString();
-  const data = (await getJson(u.toString(), OPENVERSE_MS)) as { results?: OvResult[] };
-  return (data.results ?? []).flatMap((r) => fromOpenverse(r) ?? []);
+  const data = (await getJson(url.toString(), OPENVERSE_MS)) as { results?: OpenverseResult[] };
+  return (data.results ?? []).flatMap((result) => fromOpenverse(result) ?? []);
 }
 
 async function searchCommons(query: string): Promise<Candidate[]> {
-  const u = new URL('https://commons.wikimedia.org/w/api.php');
-  u.search = new URLSearchParams({
+  const url = new URL('https://commons.wikimedia.org/w/api.php');
+  url.search = new URLSearchParams({
     action: 'query',
     format: 'json',
     generator: 'search',
@@ -149,22 +160,26 @@ async function searchCommons(query: string): Promise<Candidate[]> {
     iiprop: 'url|size|extmetadata',
     iiurlwidth: '800',
   }).toString();
-  const data = (await getJson(u.toString())) as { query?: { pages?: Record<string, WmPage & { index?: number }> } };
-  const pages = Object.values(data.query?.pages ?? {}).sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
-  return pages.flatMap((p) => fromCommons(p) ?? []);
+  const data = (await getJson(url.toString())) as {
+    query?: { pages?: Record<string, CommonsPage & { index?: number }> };
+  };
+  const pages = Object.values(data.query?.pages ?? {}).sort(
+    (first, second) => (first.index ?? 0) - (second.index ?? 0),
+  );
+  return pages.flatMap((page) => fromCommons(page) ?? []);
 }
 
 /** The file answers and is an image: a dead link must not leave an empty frame on the page. */
 async function loads(src: string): Promise<boolean> {
   try {
-    const res = await fetch(src, {
+    const response = await fetch(src, {
       method: 'HEAD',
-      headers: { 'User-Agent': UA },
+      headers: { 'User-Agent': USER_AGENT },
       signal: AbortSignal.timeout(STEP_MS),
     });
-    return res.ok && (res.headers.get('content-type') ?? '').startsWith('image/');
-  } catch (err) {
-    console.warn('[photo] file check failed:', String(err).slice(0, 80));
+    return response.ok && (response.headers.get('content-type') ?? '').startsWith('image/');
+  } catch (error) {
+    console.warn('[photo] file check failed:', String(error).slice(0, 80));
     return false;
   }
 }
@@ -177,15 +192,19 @@ export async function findPhoto(query: string): Promise<Photo | null> {
     ['commons', searchCommons],
   ] as const;
   const settled = await Promise.allSettled(sources.map(([, search]) => search(query)));
-  const all = settled.flatMap((r, i) => {
-    if (r.status === 'fulfilled') return r.value;
-    console.warn(`[photo] ${sources[i]![0]} search failed:`, String(r.reason).slice(0, 80));
+  const candidates = settled.flatMap((outcome, sourceIndex) => {
+    if (outcome.status === 'fulfilled') return outcome.value;
+    console.warn(`[photo] ${sources[sourceIndex]![0]} search failed:`, String(outcome.reason).slice(0, 80));
     return [];
   });
-  for (const c of rank(all, query).slice(0, 3)) {
-    if (await loads(c.src)) {
-      return { src: c.src, width: c.width, height: c.height, credit: c.credit, license: c.license, link: c.link };
+
+  // The best three are checked one by one; the first file that loads wins.
+  for (const candidate of rank(candidates, query).slice(0, 3)) {
+    if (await loads(candidate.src)) {
+      const { src, width, height, credit, license, link } = candidate;
+      return { src, width, height, credit, license, link };
     }
   }
+
   return null;
 }

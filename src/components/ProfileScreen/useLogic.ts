@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { setTint, shuffleTints } from '@/lib/tint';
-import { useT } from '@/lib/i18n';
+import { useStrings } from '@/lib/i18n';
 import { loadProfile, saveProfile } from '@/lib/profile';
 import type { Profile } from '@/types/profile';
 import type { ProfileScreenProps } from './types';
@@ -11,7 +11,7 @@ const BEAT_MS = 220;
 
 /** One "About you" question at a time: the answers so far, the typed answer, moving on and saving at the end. */
 export function useLogic({ start = 0, single = false, onBack, onDone }: ProfileScreenProps) {
-  const strings = useT();
+  const strings = useStrings();
   const questions = strings.profileQs;
 
   const [questionIndex, setQuestionIndex] = useState(start);

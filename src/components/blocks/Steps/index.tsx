@@ -1,12 +1,12 @@
 'use client';
-import { useT } from '@/lib/i18n';
+import { useStrings } from '@/lib/i18n';
 import { Icon } from '../../Icon';
 import { Md } from '../Md';
 import type { StepsProps } from './types';
 
 /** Numbered steps with optional minutes and a warning each; the header sums up the time. */
 export function Steps({ block }: StepsProps) {
-  const strings = useT();
+  const strings = useStrings();
   const totalMinutes = block.items.reduce((sum, item) => sum + (item.minutes ?? 0), 0);
 
   return (

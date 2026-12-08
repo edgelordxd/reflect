@@ -1,12 +1,12 @@
 'use client';
-import { useT } from '@/lib/i18n';
+import { useStrings } from '@/lib/i18n';
 import { Icon } from '../../Icon';
 import { OfferPanel } from '../OfferPanel';
 import type { DeeperOfferProps } from './types';
 
 /** The follow-up round. The count shows once the model has chosen it (1-3). */
 export function DeeperOffer({ count, waiting, onOpen }: DeeperOfferProps) {
-  const strings = useT();
+  const strings = useStrings();
 
   return (
     <OfferPanel

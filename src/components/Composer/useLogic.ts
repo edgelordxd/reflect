@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, type ChangeEvent, type FormEvent, type KeyboardEvent } from 'react';
-import { useLang, useT } from '@/lib/i18n';
+import { useLang, useStrings } from '@/lib/i18n';
 import { useDictation } from '@/lib/dictation';
 import type { ComposerProps } from './types';
 import { useKeyboardLift } from './useKeyboardLift';
@@ -13,7 +13,7 @@ function growToFit(textarea: HTMLTextAreaElement) {
 
 /** The input's behaviour: growing with the text, the keyboard lift, dictation and sending. */
 export function useLogic({ value, onChange, onSubmit, maxLength = 300, busy = false }: ComposerProps) {
-  const strings = useT();
+  const strings = useStrings();
   const field = useRef<HTMLTextAreaElement>(null);
 
   // Back to one line after the text is cleared.

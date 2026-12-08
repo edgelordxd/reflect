@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useState } from 'react';
-import { useT } from '@/lib/i18n';
+import { useStrings } from '@/lib/i18n';
 import type { BlockOf } from '@/lib/schema';
 import type { GuideScreenProps } from './types';
 import { useFollowUps } from './useFollowUps';
@@ -10,7 +10,7 @@ import { useProfileOffer } from './useProfileOffer';
 /** The guide's stream, the offers at its end, the first-actions popup and the open tab. */
 export function useLogic(props: GuideScreenProps) {
   const { request, answers, detailed, onDeeper, onProfile } = props;
-  const strings = useT();
+  const strings = useStrings();
 
   const guide = useGuideStream(props);
   const done = guide.phase === 'done';

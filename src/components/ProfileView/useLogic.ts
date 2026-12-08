@@ -1,12 +1,12 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { useT } from '@/lib/i18n';
+import { useStrings } from '@/lib/i18n';
 import { loadProfile } from '@/lib/profile';
 import type { Profile } from '@/types/profile';
 
 /** The saved "About you" answers, read once the screen is in the browser. */
 export function useLogic() {
-  const strings = useT();
+  const strings = useStrings();
   const [profile, setProfile] = useState<Profile>({});
 
   useEffect(() => {

@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useT } from '@/lib/i18n';
+import { useStrings } from '@/lib/i18n';
 import { dismissOffer, offerSeen, setBgAnimated, useBgAnimated } from '@/lib/prefs';
 import type { AskScreenProps } from './types';
 
@@ -12,7 +12,7 @@ const OFFER_LEAVE_MS = 200;
 
 /** The first-visit intro, the motion offer and the typed request. */
 export function useLogic({ onAsk, busy = false }: AskScreenProps) {
-  const strings = useT();
+  const strings = useStrings();
   const [text, setText] = useState('');
   const header = useRef<HTMLElement>(null);
 

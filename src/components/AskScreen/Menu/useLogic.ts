@@ -1,13 +1,13 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { useLang, useT } from '@/lib/i18n';
+import { useLang, useStrings } from '@/lib/i18n';
 import { useBgAnimated } from '@/lib/prefs';
 import { loadProfile } from '@/lib/profile';
 import type { MenuProps } from './types';
 
 /** Opening and closing the menu, and what its rows show. */
 export function useLogic({ onLibrary, onProfile }: MenuProps) {
-  const strings = useT();
+  const strings = useStrings();
   const lang = useLang();
   const animated = useBgAnimated();
   const [open, setOpen] = useState(false);

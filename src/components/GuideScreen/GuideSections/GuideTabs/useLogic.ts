@@ -1,12 +1,12 @@
 'use client';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { useT } from '@/lib/i18n';
+import { useStrings } from '@/lib/i18n';
 import type { ArrivalState } from '../types';
 import type { GuideTabsProps } from './types';
 
 /** Which tab is open, switching tabs, and the scroll that goes with it. */
 export function useLogic({ sections, onTab }: GuideTabsProps) {
-  const strings = useT();
+  const strings = useStrings();
   const [chosenTab, setChosenTab] = useState(0);
   const [arrived] = useState(() => new Map<number, ArrivalState>());
   const tabRow = useRef<HTMLElement>(null);

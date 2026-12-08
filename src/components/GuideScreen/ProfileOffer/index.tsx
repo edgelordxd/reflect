@@ -1,11 +1,11 @@
 'use client';
-import { useT } from '@/lib/i18n';
+import { useStrings } from '@/lib/i18n';
 import { OfferPanel } from '../OfferPanel';
 import type { ProfileOfferProps } from './types';
 
 /** "About you" is offered until it is filled in or put off (design system: ProfileOffer). */
 export function ProfileOffer({ onFill, onDismiss }: ProfileOfferProps) {
-  const strings = useT();
+  const strings = useStrings();
 
   return (
     <OfferPanel

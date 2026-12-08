@@ -1,5 +1,5 @@
 /* Splitting a guide into tabs. Plain functions: no React. */
-import { t } from '@/lib/i18n';
+import { getStrings } from '@/lib/i18n';
 import type { Block } from '@/lib/schema';
 import type { Section } from './types';
 
@@ -24,7 +24,7 @@ export function splitSections(body: Block[]): Section[] {
     } else if (sections.length) {
       sections[sections.length - 1]!.blocks.push({ block, index });
     } else {
-      sections.push({ title: t().overview, tab: t().overview, blocks: [{ block, index }] });
+      sections.push({ title: getStrings().overview, tab: getStrings().overview, blocks: [{ block, index }] });
     }
   });
 

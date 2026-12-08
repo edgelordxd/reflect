@@ -89,15 +89,15 @@ export const BlockSchema = z.discriminatedUnion('type', [
     forYou: z
       .array(z.string())
       .catch([])
-      .transform((a) => a.filter(Boolean).slice(0, 4)),
+      .transform((items) => items.filter(Boolean).slice(0, 4)),
     minutes: z
       .number()
       .catch(5)
-      .transform((m) => Math.min(120, Math.max(1, Math.round(m)))),
+      .transform((minutes) => Math.min(120, Math.max(1, Math.round(minutes)))),
     sections: z
       .array(z.string())
       .catch([])
-      .transform((a) => a.slice(0, 8)),
+      .transform((sections) => sections.slice(0, 8)),
   }),
   z.object({ type: z.literal('heading'), text, tab: z.string().max(24).optional() }),
   z.object({ type: z.literal('text'), md: text }),

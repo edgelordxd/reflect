@@ -9,57 +9,68 @@ import type { Dict } from './i18n';
 
 export type Mode = { urgent?: boolean; expert?: boolean; firstActions?: string };
 
-const has = (blocks: Block[], f: (b: Block) => boolean) => blocks.some(f);
-const checklistFor = (want: 'call' | 'specialist') => (b: Block) => b.type === 'checklist' && b.for === want;
+const has = (blocks: Block[], test: (block: Block) => boolean) => blocks.some(test);
+const checklistFor = (purpose: 'call' | 'specialist') => (block: Block) =>
+  block.type === 'checklist' && block.for === purpose;
 
-export function expertNote(s: Dict): BlockOf<'callout'> {
-  return { type: 'callout', tone: 'note', title: s.expertTitle, md: s.expertText };
+export function expertNote(strings: Dict): BlockOf<'callout'> {
+  return { type: 'callout', tone: 'note', title: strings.expertTitle, md: strings.expertText };
 }
-const isExpertNote = (s: Dict) => (b: Block) => b.type === 'callout' && b.title === s.expertTitle;
+
+const isExpertNote = (strings: Dict) => (block: Block) =>
+  block.type === 'callout' && block.title === strings.expertTitle;
 
 /** The guide with every required block present, and the names of the rails that had to add one. */
-export function applyRails(blocks: Block[], mode: Mode, s: Dict): { blocks: Block[]; added: string[] } {
+export function applyRails(blocks: Block[], mode: Mode, strings: Dict): { blocks: Block[]; added: string[] } {
   const added: string[] = [];
-  let out = blocks;
+  let result = blocks;
   if (mode.urgent) {
-    if (!has(out, (b) => b.type === 'steps')) {
+    if (!has(result, (block) => block.type === 'steps')) {
       // Before the first section: what to do now comes first.
-      const at = out.findIndex((b) => b.type === 'heading');
+      const firstHeading = result.findIndex((block) => block.type === 'heading');
       const steps: Block = {
         type: 'steps',
-        title: s.railStepsTitle,
-        items: [{ title: s.railStepsFirst, md: mode.firstActions?.trim() || s.urgentFallback }],
+        title: strings.railStepsTitle,
+        items: [{ title: strings.railStepsFirst, md: mode.firstActions?.trim() || strings.urgentFallback }],
       };
-      out = at < 0 ? [...out, steps] : [...out.slice(0, at), steps, ...out.slice(at)];
+      result =
+        firstHeading < 0
+          ? [...result, steps]
+          : [...result.slice(0, firstHeading), steps, ...result.slice(firstHeading)];
       added.push('steps');
     }
-    if (!has(out, checklistFor('call'))) {
-      out = [
-        ...out,
-        { type: 'heading', text: s.railCallTitle, tab: s.railCallTab },
-        { type: 'checklist', title: s.railCallTitle, for: 'call', items: s.railCallItems.map((label) => ({ label })) },
+    if (!has(result, checklistFor('call'))) {
+      result = [
+        ...result,
+        { type: 'heading', text: strings.railCallTitle, tab: strings.railCallTab },
+        {
+          type: 'checklist',
+          title: strings.railCallTitle,
+          for: 'call',
+          items: strings.railCallItems.map((label) => ({ label })),
+        },
       ];
       added.push('call');
     }
   }
   if (mode.expert) {
-    if (!has(out, isExpertNote(s))) {
-      out = [expertNote(s), ...out];
+    if (!has(result, isExpertNote(strings))) {
+      result = [expertNote(strings), ...result];
       added.push('note');
     }
-    if (!has(out, checklistFor('specialist'))) {
-      out = [
-        ...out,
-        { type: 'heading', text: s.railAskTitle, tab: s.railAskTab },
+    if (!has(result, checklistFor('specialist'))) {
+      result = [
+        ...result,
+        { type: 'heading', text: strings.railAskTitle, tab: strings.railAskTab },
         {
           type: 'checklist',
-          title: s.railAskTitle,
+          title: strings.railAskTitle,
           for: 'specialist',
-          items: s.railAskItems.map((label) => ({ label })),
+          items: strings.railAskItems.map((label) => ({ label })),
         },
       ];
       added.push('specialist');
     }
   }
-  return { blocks: out, added };
+  return { blocks: result, added };
 }

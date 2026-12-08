@@ -1,5 +1,5 @@
 'use client';
-import { useT } from '@/lib/i18n';
+import { useStrings } from '@/lib/i18n';
 import type { WaitLineProps } from './types';
 
 /**
@@ -7,7 +7,7 @@ import type { WaitLineProps } from './types';
  * timers, so nothing else re-renders). Screen readers hear one steady status instead of the changing lines.
  */
 export function WaitLine({ lines }: WaitLineProps) {
-  const strings = useT();
+  const strings = useStrings();
 
   return (
     <p className="cap g-wait" role="status">

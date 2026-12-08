@@ -1,12 +1,12 @@
 'use client';
-import { useT } from '@/lib/i18n';
+import { useStrings } from '@/lib/i18n';
 import { Icon } from '../../Icon';
 import { OfferPanel } from '../OfferPanel';
 import type { FitPanelProps } from './types';
 
 /** "Did it fit?": a simpler version, or a new guide. */
 export function FitPanel({ onSimpler, onNew }: FitPanelProps) {
-  const strings = useT();
+  const strings = useStrings();
 
   return (
     <OfferPanel className="fit" icon="arrow-clockwise" title={strings.fitTitle} text={strings.fitText}>

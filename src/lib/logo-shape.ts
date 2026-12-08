@@ -5,8 +5,9 @@
    2. cut the shrunk shape into pieces between the grown waves (plain polygon clipping, no filters);
    3. the caller draws each piece with fill + a 4 px round-joined stroke, which grows it back by 2 exactly. */
 
-type P = [number, number];
+type Point = [x: number, y: number];
 
+/** One wave cut: its resting height y0, the peak amplitude, and the x of the peak. */
 export type Wave = [y0: number, amp: number, xp: number];
 export const WAVES: Wave[] = [
   [68, 6, 124],
@@ -14,151 +15,199 @@ export const WAVES: Wave[] = [
   [154, 6, 124],
   [177, 10, 136],
 ];
+
+/** Width of each wave cut. */
 export const CUT = 2.8;
+
+/** Corner radius of every piece. */
 export const ROUND = 2;
-const EDGE = 7; // outline radius of the shape, as the left half's 14 px stroke
-const X0 = 100;
-const X1 = 200;
-const STEP = 0.5;
 
-function hull(pts: P[]): P[] {
-  const s = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const cross = (o: P, a: P, b: P) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const half = (list: P[]) => {
-    const h: P[] = [];
-    for (const p of list) {
-      while (h.length >= 2 && cross(h[h.length - 2] as P, h[h.length - 1] as P, p) <= 0) h.pop();
-      h.push(p);
+/** Outline radius of the shape, as the left half's 14 px stroke. */
+const EDGE = 7;
+
+/** The x range the waves are sampled over, and the sampling step. */
+const X_START = 100;
+const X_END = 200;
+const X_STEP = 0.5;
+
+/** Convex hull (monotone chain): the smallest convex polygon around the points. */
+function convexHull(points: Point[]): Point[] {
+  const sorted = [...points].sort((first, second) => first[0] - second[0] || first[1] - second[1]);
+  const turn = (origin: Point, first: Point, second: Point) =>
+    (first[0] - origin[0]) * (second[1] - origin[1]) - (first[1] - origin[1]) * (second[0] - origin[0]);
+
+  const halfHull = (list: Point[]) => {
+    const stack: Point[] = [];
+    for (const point of list) {
+      while (stack.length >= 2 && turn(stack[stack.length - 2] as Point, stack[stack.length - 1] as Point, point) <= 0)
+        stack.pop();
+      stack.push(point);
     }
-    h.pop();
-    return h;
+    stack.pop();
+    return stack;
   };
-  return [...half(s), ...half(s.reverse())];
+
+  return [...halfHull(sorted), ...halfHull(sorted.reverse())];
 }
 
-// A convex shape grown by r: the hull of a small circle around each of its boundary points.
-function grow(boundary: P[], r: number): P[] {
-  const pts: P[] = [];
+/** A convex shape grown by radius: the hull of a small circle around each of its boundary points. */
+function grow(boundary: Point[], radius: number): Point[] {
+  const points: Point[] = [];
   for (const [x, y] of boundary)
-    for (let i = 0; i < 96; i++) {
-      const a = (i / 96) * Math.PI * 2;
-      pts.push([x + r * Math.cos(a), y + r * Math.sin(a)]);
+    for (let step = 0; step < 96; step++) {
+      const angle = (step / 96) * Math.PI * 2;
+      points.push([x + radius * Math.cos(angle), y + radius * Math.sin(angle)]);
     }
-  return hull(pts);
+  return convexHull(points);
 }
 
-function arc(cx: number, cy: number, rx: number, ry: number, keep: (p: P) => boolean): P[] {
-  const pts: P[] = [];
-  for (let i = 0; i < 720; i++) {
-    const a = (i / 720) * Math.PI * 2;
-    const p: P = [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
-    if (keep(p)) pts.push(p);
+/** Points of an ellipse (centre cx, cy; radii rx, ry), only those that keep() accepts. */
+function arc(cx: number, cy: number, rx: number, ry: number, keep: (point: Point) => boolean): Point[] {
+  const points: Point[] = [];
+  for (let step = 0; step < 720; step++) {
+    const angle = (step / 720) * Math.PI * 2;
+    const point: Point = [cx + rx * Math.cos(angle), cy + ry * Math.sin(angle)];
+    if (keep(point)) points.push(point);
   }
-  return pts;
+  return points;
 }
 
 // The right half before its outline radius: head = circle (112, 79) r30 right of x 119; shoulders = ellipse (110, 190)
-// 59 x 55 right of x 119 and above y 183. Mirror of HALF in Logo.tsx.
+// 59 x 55 right of x 119 and above y 183. Mirror of LEFT_HALF in src/components/Logo/index.tsx.
 const inset = EDGE - ROUND;
-const HEAD = grow([...arc(112, 79, 30, 30, (p) => p[0] >= 119), [119, 49.83], [119, 108.17]], inset);
+const HEAD = grow([...arc(112, 79, 30, 30, (point) => point[0] >= 119), [119, 49.83], [119, 108.17]], inset);
 const BODY = grow(
-  [...arc(110, 190, 59, 55, (p) => p[0] >= 119 && p[1] <= 183), [119, 135.64], [119, 183], [168.52, 183]],
+  [...arc(110, 190, 59, 55, (point) => point[0] >= 119 && point[1] <= 183), [119, 135.64], [119, 183], [168.52, 183]],
   inset,
 );
 
-// A wave's two edges, grown by ROUND, sampled as y over x.
-function edges([y0, amp, xp]: Wave, dx: number, k: number, half: number) {
-  const top: P[] = [];
-  const bottom: P[] = [];
-  for (let x = X0; x <= X1; x += STEP) {
-    const e = amp * k * Math.exp(-(((x - xp - dx) / 14) ** 2));
-    const y = y0 - e;
-    const slope = (e * 2 * (x - xp - dx)) / 196;
-    const len = Math.hypot(slope, 1);
-    const nx = -slope / len;
-    const ny = 1 / len;
-    top.push([x - nx * half, y - ny * half]);
-    bottom.push([x + nx * half, y + ny * half]);
+/**
+ * A wave's two edges, grown by ROUND, sampled as y over x. The wave is a Gaussian bump; each edge is offset from the
+ * centre line along its normal, so the cut keeps the same width on the slopes.
+ */
+function waveEdges([y0, amp, xp]: Wave, shift: number, peakScale: number, halfWidth: number) {
+  const top: Point[] = [];
+  const bottom: Point[] = [];
+
+  for (let x = X_START; x <= X_END; x += X_STEP) {
+    const bump = amp * peakScale * Math.exp(-(((x - xp - shift) / 14) ** 2));
+    const y = y0 - bump;
+    const slope = (bump * 2 * (x - xp - shift)) / 196;
+    const length = Math.hypot(slope, 1);
+    const normalX = -slope / length;
+    const normalY = 1 / length;
+
+    top.push([x - normalX * halfWidth, y - normalY * halfWidth]);
+    bottom.push([x + normalX * halfWidth, y + normalY * halfWidth]);
   }
+
   return { top, bottom };
 }
 
-function yAt(curve: P[], x: number): number {
-  const first = curve[0] as P;
-  const last = curve[curve.length - 1] as P;
+/** The curve's y at x, interpolated between its two nearest samples (binary search; the curve is sorted by x). */
+function yAt(curve: Point[], x: number): number {
+  const first = curve[0] as Point;
+  const last = curve[curve.length - 1] as Point;
   if (x <= first[0]) return first[1];
   if (x >= last[0]) return last[1];
-  let lo = 0;
-  let hi = curve.length - 1;
-  while (hi - lo > 1) {
-    const mid = (lo + hi) >> 1;
-    if ((curve[mid] as P)[0] <= x) lo = mid;
-    else hi = mid;
+
+  let low = 0;
+  let high = curve.length - 1;
+  while (high - low > 1) {
+    const middle = (low + high) >> 1;
+    if ((curve[middle] as Point)[0] <= x) low = middle;
+    else high = middle;
   }
-  const a = curve[lo] as P;
-  const b = curve[hi] as P;
-  return a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0] || 1);
+
+  const before = curve[low] as Point;
+  const after = curve[high] as Point;
+  return before[1] + ((after[1] - before[1]) * (x - before[0])) / (after[0] - before[0] || 1);
 }
 
-// Keep the part of a convex polygon above (side -1: y <= curve) or below (side 1: y >= curve) a curve.
-// Where the polygon's edge leaves the kept side and comes back, the result follows the curve between the two points.
-function clip(poly: P[], curve: P[], side: 1 | -1): P[] {
-  const inside = (p: P) => side * (p[1] - yAt(curve, p[0])) >= 0;
-  const start = poly.findIndex(inside);
+/**
+ * Keeps the part of a convex polygon above (side -1: y <= curve) or below (side 1: y >= curve) a curve.
+ * Where the polygon's edge leaves the kept side and comes back, the result follows the curve between the two points.
+ */
+function clip(polygon: Point[], curve: Point[], side: 1 | -1): Point[] {
+  const isKept = (point: Point) => side * (point[1] - yAt(curve, point[0])) >= 0;
+
+  // Start on a kept point, so every exit is followed by its entry.
+  const start = polygon.findIndex(isKept);
   if (start < 0) return [];
-  const ring = [...poly.slice(start), ...poly.slice(0, start)];
-  const out: P[] = [];
-  let exit: P | null = null;
-  const cross = (a: P, b: P): P => {
-    let lo = 0;
-    let hi = 1;
-    for (let i = 0; i < 30; i++) {
-      const t = (lo + hi) / 2;
-      const p: P = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-      if (inside(p)) lo = t;
-      else hi = t;
+  const ring = [...polygon.slice(start), ...polygon.slice(0, start)];
+
+  /** Where the segment from a kept point to a dropped one crosses the curve (30 bisection steps). */
+  const crossing = (keptPoint: Point, droppedPoint: Point): Point => {
+    let low = 0;
+    let high = 1;
+    for (let step = 0; step < 30; step++) {
+      const fraction = (low + high) / 2;
+      const point: Point = [
+        keptPoint[0] + (droppedPoint[0] - keptPoint[0]) * fraction,
+        keptPoint[1] + (droppedPoint[1] - keptPoint[1]) * fraction,
+      ];
+      if (isKept(point)) low = fraction;
+      else high = fraction;
     }
-    return [a[0] + (b[0] - a[0]) * lo, a[1] + (b[1] - a[1]) * lo];
+    return [
+      keptPoint[0] + (droppedPoint[0] - keptPoint[0]) * low,
+      keptPoint[1] + (droppedPoint[1] - keptPoint[1]) * low,
+    ];
   };
-  for (let i = 0; i < ring.length; i++) {
-    const a = ring[i] as P;
-    const b = ring[(i + 1) % ring.length] as P;
-    const ia = inside(a);
-    const ib = inside(b);
-    if (ia) out.push(a);
-    if (ia && !ib) {
-      exit = cross(a, b);
-      out.push(exit);
-    } else if (!ia && ib && exit) {
-      const entry = cross(b, a);
-      const lo = Math.min(exit[0], entry[0]);
-      const hi = Math.max(exit[0], entry[0]);
-      const between = curve.filter((p) => p[0] > lo && p[0] < hi); // sorted by x
-      out.push(...(entry[0] < exit[0] ? between.reverse() : between));
-      out.push(entry);
+
+  const result: Point[] = [];
+  let exit: Point | null = null;
+
+  for (let index = 0; index < ring.length; index++) {
+    const from = ring[index] as Point;
+    const to = ring[(index + 1) % ring.length] as Point;
+    const fromKept = isKept(from);
+    const toKept = isKept(to);
+
+    if (fromKept) result.push(from);
+
+    if (fromKept && !toKept) {
+      exit = crossing(from, to);
+      result.push(exit);
+    } else if (!fromKept && toKept && exit) {
+      // Back on the kept side: follow the curve from the exit to this entry.
+      const entry = crossing(to, from);
+      const left = Math.min(exit[0], entry[0]);
+      const right = Math.max(exit[0], entry[0]);
+      const between = curve.filter((point) => point[0] > left && point[0] < right); // sorted by x
+      result.push(...(entry[0] < exit[0] ? between.reverse() : between));
+      result.push(entry);
       exit = null;
     }
   }
-  return out;
+
+  return result;
 }
 
-function d(poly: P[]) {
-  return poly.length < 3 ? '' : `M${poly.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join('L')}Z`;
+/** A polygon as SVG path data, or '' when it has collapsed. */
+function toPathData(polygon: Point[]) {
+  if (polygon.length < 3) return '';
+  return `M${polygon.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join('L')}Z`;
 }
 
-// The six pieces of the right half (3 head, 3 shoulders), shrunk by ROUND, as one SVG path.
-// Draw it with fill and stroke-width 2 * ROUND, stroke-linejoin round.
-export function rightHalf(dx = 0, k = 1): string {
-  const half = CUT / 2 + ROUND;
-  const [w0, w1, w2, w3] = WAVES.map((w) => edges(w, dx, k, half));
-  if (!w0 || !w1 || !w2 || !w3) return '';
+/**
+ * The six pieces of the right half (3 head, 3 shoulders), shrunk by ROUND, as one SVG path.
+ * Draw it with fill and stroke-width 2 * ROUND, stroke-linejoin round.
+ * shift moves the wave peaks sideways; peakScale makes them taller (above 1) or flatter (below 1).
+ */
+export function rightHalf(shift = 0, peakScale = 1): string {
+  const halfWidth = CUT / 2 + ROUND;
+  const [headTop, headBottom, bodyTop, bodyBottom] = WAVES.map((wave) => waveEdges(wave, shift, peakScale, halfWidth));
+  if (!headTop || !headBottom || !bodyTop || !bodyBottom) return '';
+
   const pieces = [
-    clip(HEAD, w0.top, -1),
-    clip(clip(HEAD, w0.bottom, 1), w1.top, -1),
-    clip(HEAD, w1.bottom, 1),
-    clip(BODY, w2.top, -1),
-    clip(clip(BODY, w2.bottom, 1), w3.top, -1),
-    clip(BODY, w3.bottom, 1),
+    clip(HEAD, headTop.top, -1),
+    clip(clip(HEAD, headTop.bottom, 1), headBottom.top, -1),
+    clip(HEAD, headBottom.bottom, 1),
+    clip(BODY, bodyTop.top, -1),
+    clip(clip(BODY, bodyTop.bottom, 1), bodyBottom.top, -1),
+    clip(BODY, bodyBottom.bottom, 1),
   ];
-  return pieces.map(d).join('');
+
+  return pieces.map(toPathData).join('');
 }
