@@ -111,6 +111,8 @@ const en = {
   fitText: 'Ask for a different take. Your answers stay the same.',
   simpler: 'Simpler',
   disclaimer: 'Written by AI from your answers. For anything risky, double-check with a professional.',
+  /** Divider between the guide and the panels about the app (more detail, About you, did it fit). */
+  beyondGuide: 'Beyond this guide',
   overview: 'Overview',
   /** Credit under a found photo: "Photo: author · licence". */
   photo: 'Photo',
@@ -299,6 +301,7 @@ const uk: Dict = {
   fitText: 'Попроси інший варіант. Відповіді лишаються ті самі.',
   simpler: 'Простіше',
   disclaimer: 'Написано ШІ за твоїми відповідями. Якщо є ризик, перевір у фахівця.',
+  beyondGuide: 'Поза цим гайдом',
   overview: 'Огляд',
   photo: 'Фото',
   guideSections: 'Розділи гайду',

@@ -10,7 +10,7 @@ import { GuideIdContext } from './guide-context';
 import { Icon } from './Icon';
 import { SafetyPopup } from './SafetyPopup';
 import { GuideError, GuideHeader, ReadProgress } from './GuideStatus';
-import { DeeperOffer, FitPanel, ProfileOffer, ProfileSaved } from './GuideOffers';
+import { DeeperOffer, FitPanel, GuideEnd, ProfileOffer, ProfileSaved } from './GuideOffers';
 import { useT } from '@/lib/i18n';
 
 /** The note sent when the person asks for a simpler version (read by the model, never shown). */
@@ -73,6 +73,7 @@ export function GuideScreen({
 
   const end = done ? (
     <>
+      <GuideEnd />
       {!detailed && !followUps.failed && (
         <DeeperOffer count={followUps.ready?.questions.length} waiting={followUps.wanted} onOpen={followUps.open} />
       )}
