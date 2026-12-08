@@ -1792,6 +1792,14 @@ button.menu-row:hover {
   min-height: 56px;
   font-size: 17px;
 }
+/* Emergency (user 2026-12-08): a one-tap tel: call above "Got it", which turns secondary. */
+.safety-acts {
+  display: grid;
+  gap: 10px;
+}
+.safety-card a.btn {
+  text-decoration: none;
+}
 @keyframes safety-fade {
   from {
     opacity: 0;

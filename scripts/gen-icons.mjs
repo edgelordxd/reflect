@@ -37,6 +37,7 @@ const names = [
   'user-circle', // menu and guide offer: about you
   'microphone:bold', // dictation, inside the input at its right end
   'stop:fill', // stop dictation
+  'phone:bold', // emergency popup: call 112 (design system: EmergencyPopup)
 ];
 // 'name' is the duotone icon; 'name:weight' takes another weight and is keyed 'name-weight'.
 const out = names.map((entry) => {
