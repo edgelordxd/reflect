@@ -1897,8 +1897,10 @@ button.menu-row:hover {
   margin: 0;
 }
 
-/* Roadmap block (big topics, src/lib/roadmap.ts): the steps layout, with a goal, what to get and a button per stage
-   that opens the stage's own guide. A stage already written shows a tick in its number. */
+/* Roadmap block (big topics, src/lib/roadmap.ts): the steps layout, with a goal, what to get and a small dark "Open"
+   pill per stage that opens the stage's own guide. The pill is in the layout from the first streamed line, hidden and
+   disabled; when the map is done the pills fade in one after another, nothing moves.
+   A stage already written shows a tick in its number and "Open again". */
 .roadmap .step-title {
   margin-bottom: 4px;
 }
@@ -1906,13 +1908,45 @@ button.menu-row:hover {
   margin: 0;
 }
 .road-need {
-  display: flex; /* .cap is inline-flex: on one line with the button it ran into it */
+  display: flex; /* .cap is inline-flex: on one line with the pill it ran into it */
   margin: 4px 0 0;
 }
 .road-open {
+  all: unset;
+  position: relative;
   display: flex;
+  align-items: center;
+  gap: 6px;
   width: fit-content;
-  margin-top: 12px;
+  height: 36px;
+  margin-top: 10px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  font-size: 14px;
+  opacity: 0;
+  transition:
+    opacity var(--dur-base) var(--ease-out) calc(var(--i, 0) * 60ms),
+    transform var(--dur-press) var(--ease-out);
+}
+/* The touch target is 44px high, the pill looks 36px */
+.road-open::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+.roadmap.ready .road-open {
+  opacity: 1;
+  cursor: pointer;
+}
+.road-open:not(:disabled):active {
+  transform: scale(0.96);
+}
+.road-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .roadmap .step.written .step-n .ic {
   color: inherit;
