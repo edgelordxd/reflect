@@ -2,7 +2,7 @@
 import { MONTHS_PER_YEAR } from './constants';
 
 /** Interest and principal paid in one year of the loan. */
-export type LoanYear = { interest: number; principal: number };
+type LoanYear = { interest: number; principal: number };
 
 /** Standard annuity schedule (the same payment every month), summed per year. */
 export function loanSchedule(principal: number, ratePct: number, years: number) {

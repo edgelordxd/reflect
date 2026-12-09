@@ -14,7 +14,7 @@ export function readRisk(value: unknown): Risk {
 }
 
 /** The app's own "Is it happening right now?" question, in the interface language. */
-export function whereQuestion(strings: Dict): Question {
+function whereQuestion(strings: Dict): Question {
   return {
     id: WHERE_ID,
     text: strings.whereText,

@@ -6,7 +6,7 @@ import { BG_KEY, BG_OFFER_KEY } from './constants/prefs';
 
 const listeners = new Set<() => void>();
 
-export function isBgAnimated(): boolean {
+function isBgAnimated(): boolean {
   return typeof document === 'undefined' || document.documentElement.dataset.bg !== 'still';
 }
 

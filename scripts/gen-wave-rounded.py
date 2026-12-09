@@ -36,7 +36,7 @@ halfp = re.search(r'<path d="[^"]*" stroke-width="[^"]*" stroke-linejoin="round"
 blobs = [('#a396ff', 18, 12, 52), ('#77c8ff', 88, 30, 48), ('#ffa8d3', 30, 82, 52), ('#9be6bc', 88, 90, 44), ('#ffdc78', 60, 50, 32), ('#ffb27e', 6, 55, 36)]
 grads = ''.join(f'<radialGradient id="b{i}" cx="{x}%" cy="{y}%" r="{rr}%"><stop offset="0" stop-color="{c}"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient>' for i, (c, x, y, rr) in enumerate(blobs))
 layers = ''.join(f'<rect width="1024" height="1024" fill="url(#b{i})"/>' for i in range(len(blobs)))
-V = [('Без скругления', 0), ('Скругление 1.5', 1.5), ('Скругление 2.5', 2.5), ('Скругление 3.5', 3.5), ('Скругление 2', 2)]
+V = [('Corner radius 2', 2)]  # the chosen variant; earlier ones tried 0, 1.5, 2.5 and 3.5
 names = []
 for n, (name, rr) in enumerate(V, 1):
     glyph = f'<g fill="#141414" stroke="#141414">{halfp}</g><g fill="#141414">' + ''.join(f'<path d="{path(p)}"/>' for p in pieces(rr)) + '</g>'

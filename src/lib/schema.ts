@@ -13,7 +13,7 @@ import {
 
 export type Risk = (typeof RISKS)[number];
 export type Intent = (typeof INTENTS)[number];
-export type Scope = (typeof SCOPES)[number];
+type Scope = (typeof SCOPES)[number];
 
 export const QuestionSchema = z.object({
   id: z.string().describe('short slug, e.g. "situation"'),
