@@ -3,8 +3,8 @@ import { Icon } from '../../Icon';
 import type { RoadmapProps } from './types';
 import { useLogic } from './useLogic';
 
-/** A project's stages in order: goal, rough time, what to get. Each stage opens its own detailed guide on request:
-    the whole stage is the button, an arrow at its right end says so. */
+/** A project's stages in order: goal, rough time, what to get. Each stage opens its own detailed guide on request,
+    from a small dark "Open" pill under it. */
 export function Roadmap({ block }: RoadmapProps) {
   const { strings, actions, isWritten } = useLogic();
 
@@ -25,14 +25,12 @@ export function Roadmap({ block }: RoadmapProps) {
           >
             <span className="step-n">{isWritten(index) ? <Icon name="check-bold" size={16} /> : index + 1}</span>
             <div className="step-body">
-              <div>
-                <b className="step-title">
-                  {item.title}
-                  {item.time && <span className="xp">{item.time}</span>}
-                </b>
-                <p className="road-goal">{item.goal}</p>
-                {item.need && <p className="road-need cap">{strings.toGet(item.need)}</p>}
-              </div>
+              <b className="step-title">
+                {item.title}
+                {item.time && <span className="xp">{item.time}</span>}
+              </b>
+              <p className="road-goal">{item.goal}</p>
+              {item.need && <p className="road-need cap">{strings.toGet(item.need)}</p>}
 
               {/* In the layout from the first streamed line, so nothing jumps when the map is done and it fades in. */}
               <button
@@ -41,7 +39,8 @@ export function Roadmap({ block }: RoadmapProps) {
                 disabled={!actions}
                 onClick={() => actions?.onOpen(index)}
               >
-                <Icon name="arrow-right-bold" size={18} />
+                {isWritten(index) ? strings.openStageAgain : strings.openStageShort}
+                <Icon name="arrow-right-bold" size={16} />
               </button>
             </div>
           </li>
