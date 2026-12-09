@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toSnapshot } from './questions-stream';
+import { cleanOptions, toSnapshot } from './questions-stream';
 
 const question = (id: string) => ({ id, text: `Q ${id}?`, why: 'Changes the steps.', options: ['A', 'B'] });
 
@@ -26,5 +26,17 @@ describe('questions snapshot', () => {
     const snapshot = toSnapshot({ risk: 'urgent', questions: [question('a')] }, 1, 'tyre', true);
     expect(snapshot?.risk).toBeUndefined();
     expect(snapshot?.intent).toBeUndefined();
+  });
+});
+
+describe('cleanOptions', () => {
+  it('drops options the model botched while streaming', () => {
+    expect(
+      cleanOptions(['Опыта нет', 'Шил�ю простые вещи', 'Шил(а) простые вещи — убрал: см. ниже', 'Умею шить']),
+    ).toEqual(['Опыта нет', 'Умею шить']);
+  });
+  it('keeps ordinary options, and keeps all when every one looks broken', () => {
+    expect(cleanOptions(['1-2 hours', 'A/B test', 'Lisbon'])).toEqual(['1-2 hours', 'A/B test', 'Lisbon']);
+    expect(cleanOptions(['Готов(а)'])).toEqual(['Готов(а)']);
   });
 });

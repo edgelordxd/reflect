@@ -2,6 +2,14 @@ import { QuestionSchema, type Questions } from './schema';
 import { readRisk } from './risk';
 import { readIntent } from './route';
 import { MAX_TOPIC } from './constants';
+import { BROKEN_OPTION } from './constants/questions-stream';
+
+/** Drops botched options, unless that would leave none: a question with one odd option beats one with no options. */
+export function cleanOptions(options: string[]): string[] {
+  const clean = options.filter((option) => !BROKEN_OPTION.test(option));
+  if (clean.length < options.length) console.warn('[questions] dropped options', options.length - clean.length);
+  return clean.length ? clean : options;
+}
 
 /**
  * One snapshot of the questions while the model is still writing them: the first `upTo` questions, each checked on
@@ -18,7 +26,7 @@ export function toSnapshot(
   const valid = firstQuestions
     .map((question) => QuestionSchema.safeParse(question))
     .filter((parsed) => parsed.success)
-    .map((parsed) => parsed.data);
+    .map((parsed) => ({ ...parsed.data, options: cleanOptions(parsed.data.options) }));
 
   if (valid.length < upTo) return null;
   return {
