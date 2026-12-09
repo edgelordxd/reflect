@@ -10,8 +10,8 @@ export const PROFILE_LABELS: Record<ProfileKey, string> = {
   learn: 'Likes to learn',
   age: 'Age',
   work: 'Does',
-  budget: 'Usual budget',
-  time: 'Time usually available',
+  budget: 'Usual budget for something new',
+  time: 'Time a week for learning',
   limits: 'Keep in mind',
 };
 

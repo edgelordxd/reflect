@@ -1,8 +1,9 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { setTint, shuffleTints } from '@/lib/tint';
-import { useStrings } from '@/lib/i18n';
-import { loadProfile, saveProfile } from '@/lib/profile';
+import { useLang, useStrings } from '@/lib/i18n';
+import { browserDevice } from '@/lib/device';
+import { loadProfile, localProfileQuestions, saveProfile } from '@/lib/profile';
 import type { Profile } from '@/types/profile';
 import type { ProfileScreenProps } from './types';
 import { BEAT_MS } from './constants';
@@ -10,7 +11,8 @@ import { BEAT_MS } from './constants';
 /** One "About you" question at a time: the answers so far, the typed answer, moving on and saving at the end. */
 export function useLogic({ start = 0, single = false, onBack, onDone }: ProfileScreenProps) {
   const strings = useStrings();
-  const questions = strings.profileQs;
+  const lang = useLang();
+  const questions = useMemo(() => localProfileQuestions(strings, lang, browserDevice().timeZone), [strings, lang]);
 
   const [questionIndex, setQuestionIndex] = useState(start);
   const [profile, setProfile] = useState<Profile>({});
