@@ -1,6 +1,7 @@
 import type { Questions } from './schema';
 import { getStrings } from '@/lib/i18n';
 import { loadProfile } from '@/lib/profile';
+import { browserDevice } from '@/lib/device';
 import type { Answer, GuideEvent, GuideMode, QuestionsEvent, Source } from '@/types/guide';
 import { OFFLINE_EVENT, OFFLINE_MESSAGE } from './constants/client';
 import { LOG_PREVIEW } from './constants';
@@ -69,7 +70,7 @@ export async function fetchQuestions(
   const response = await send('/api/questions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ request, deeper, answers, profile: loadProfile() }),
+    body: JSON.stringify({ request, deeper, answers, profile: loadProfile(), device: browserDevice() }),
     signal,
   });
   if (!response.ok) {
@@ -104,7 +105,7 @@ export async function streamGuide(
   const response = await send('/api/guide', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ request, answers, ...mode, profile: loadProfile() }),
+    body: JSON.stringify({ request, answers, ...mode, profile: loadProfile(), device: browserDevice() }),
     signal,
   });
   if (!response.ok) {
@@ -136,8 +137,8 @@ export async function fetchSources(
     const response = await fetch('/api/sources', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      // Answers and profile carry the country, so the search finds that country's official pages.
-      body: JSON.stringify({ request, title, answers, profile: loadProfile() }),
+      // Answers, profile and device carry the country, so the search finds that country's official pages.
+      body: JSON.stringify({ request, title, answers, profile: loadProfile(), device: browserDevice() }),
       signal,
     });
     if (!response.ok) return [];

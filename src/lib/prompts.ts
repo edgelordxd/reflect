@@ -1,5 +1,7 @@
+import { devicePrompt } from './device';
 import { profilePrompt } from './profile';
 import type { Answer, GuideMode, RoadmapStep } from '@/types/guide';
+import type { Device } from '@/types/device';
 import type { Profile } from '@/types/profile';
 
 /* Shared by every prompt: the person can be of any gender. */
@@ -17,6 +19,10 @@ Rules:
 - Every question must change the guide: its steps, safety advice, numbers, tools or depth. Never ask about learning style, preferred format or "anything else".
 - If their profile (below the request) already answers something, such as where they live, their budget or their time, do not ask it again: ask what is specific to this topic.
 - Cover, in order of impact: the situation and constraints (what they have, where they are, how much time or money), the reason or goal, their current level.
+- Place: do not ask where they live when the profile, the request or the device line below says it. Ask it only if none of them does and the guide depends on the country (money, taxes, law, documents, prices, shops, services).
+- Time: when scope is "project" (or the topic takes practice over weeks) and the profile does not give their time, one question asks how much time a week they can give, with options like "1-2 hours", "3-5 hours", "a weekend day".
+- Money: when they will buy tools, materials, gear or services, or the topic is about money, and the profile does not give a budget, one question asks the budget, with options as amounts in the currency of their country (from the device line or the profile), never another country's currency. Skip it when nothing needs buying (e.g. a grammar rule, changing a tyre with the spare they have).
+- Time and money may share one question when only 3 are allowed; they must never push out the question that changes the guide most.
 - Each question has 2-4 short tap-to-pick options that cover the common cases. The person can always type their own answer, so do not add "Other".
 - "why" says in plain words what the answer changes ("Tools decide whether you need a jack and which steps you skip").
 - Write the questions, options and "why" in the same language as the request.
@@ -40,8 +46,8 @@ Rules:
   - "refuse": not about learning (do my homework, write my essay, chat) or harmful (hurting someone, breaking into accounts, weapons, drugs). Ask no questions (count 0); give up to 3 "suggestions": related things they could learn instead, written as requests (e.g. "write my essay" -> "How to structure an essay"); [] if nothing related is safe.
   - Otherwise "suggestions" is [].`;
 
-export function questionsPrompt(request: string, profile: Profile = {}) {
-  return `Request: ${JSON.stringify(request)}${profilePrompt(profile)}`;
+export function questionsPrompt(request: string, profile: Profile = {}, device: Device = {}) {
+  return `Request: ${JSON.stringify(request)}${profilePrompt(profile)}${devicePrompt(device, profile)}`;
 }
 
 export const FOLLOWUPS_SYSTEM = `You are the same friend. The person has read a first guide written from their answers and wants a more detailed one.
@@ -54,10 +60,10 @@ Rules:
 - ${NEUTRAL}
 - "safety": null unless the answers suggest the person is in danger right now.`;
 
-export function followUpsPrompt(request: string, answers: Answer[], profile: Profile = {}) {
+export function followUpsPrompt(request: string, answers: Answer[], profile: Profile = {}, device: Device = {}) {
   const lines = answers.filter((item) => item.answer.trim()).map((item) => `- ${item.question} → ${item.answer}`);
   return `Request: ${JSON.stringify(request)}
-${lines.length ? `Answers so far:\n${lines.join('\n')}` : 'They skipped the first questions.'}${profilePrompt(profile)}`;
+${lines.length ? `Answers so far:\n${lines.join('\n')}` : 'They skipped the first questions.'}${profilePrompt(profile)}${devicePrompt(device, profile)}`;
 }
 
 export const GUIDE_SYSTEM = `You write a short illustrated guide for one specific person, like a friend who knows the subject and has just heard their situation.
@@ -94,6 +100,7 @@ MAKE IT THEIRS:
 - Before writing, go through every fact they gave (place and country, time available, tools, level, goal, limits, worries) and make each one change something visible: a step, a number, a choice, a warning. If they have little time, plan around it (e.g. weekends only means a weekend plan); if they named a place, write for that place; if they named a country, use its institutions, prices, laws and services by name (still in the request's language).
 - If they are a beginner, explain every technical term the first time, in a few plain words, or use an everyday word instead. If experienced, skip basics.
 - Use concrete numbers, names and times. No filler, no "in this guide we will".
+- Prices and amounts are in the currency of their country (from their answers, profile or the device line), with typical local prices and shops; never another country's currency. If the country is unknown, say which one you assumed.
 - Work out numbers before you write them: the text shows only the final, checked answer, never a draft, a question to yourself or a correction ("about X? No: ...").
 
 SAFETY:
@@ -156,6 +163,7 @@ export function guidePrompt(
   mode: GuideMode = {},
   profile: Profile = {},
   facts = '',
+  device: Device = {},
 ) {
   const { detailed = false, simpler = false, urgent = false, expert = false, step } = mode;
   // An emergency or a stage guide is never a map; a map is never "simpler" (it is short already).
@@ -166,5 +174,5 @@ ${lines.length ? `Their answers:\n${lines.join('\n')}` : 'They skipped the quest
     detailed
       ? '\nThis is the detailed version they asked for after reading a first guide and answering follow-up questions: go deeper, with more exact steps, numbers and edge cases, about one and a half times longer.'
       : ''
-  }${simpler && !urgent && !roadmap ? SIMPLER : ''}${urgent ? URGENT : ''}${roadmap ? ROADMAP : ''}${step && !urgent ? stagePrompt(step) : ''}${expert ? EXPERT : ''}${profilePrompt(profile)}${factsPrompt(facts)}`;
+  }${simpler && !urgent && !roadmap ? SIMPLER : ''}${urgent ? URGENT : ''}${roadmap ? ROADMAP : ''}${step && !urgent ? stagePrompt(step) : ''}${expert ? EXPERT : ''}${profilePrompt(profile)}${devicePrompt(device, profile)}${factsPrompt(facts)}`;
 }
