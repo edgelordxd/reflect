@@ -56,3 +56,28 @@ test('switch shape: a roadmap can become one short guide', async ({ app, page })
   await page.getByRole('button', { name: 'One short guide' }).click();
   await rewrite;
 });
+
+test('stage buttons are in place while the map is written: nothing jumps when it is done', async ({ app, page }) => {
+  // Stop the guide before it is done: the stream arrives without its closing 'done' event.
+  await page.route('**/api/guide', async (route) => {
+    const response = await route.fetch();
+    const lines = (await response.text()).split('\n').filter((line) => !line.includes('"done"'));
+    await route.fulfill({ response, body: lines.join('\n') });
+  });
+  await app.open();
+  await app.ask('learn to sew my own shirts');
+  for (const option of ['Never', 'Not yet', 'Weekends', 'Casual cotton shirt']) await app.answer(option);
+
+  // Not done: the first stage already has its (disabled) button, so its height is final.
+  const firstStage = page.locator('.roadmap .step').first();
+  const firstButton = firstStage.getByRole('button', { name: 'Open stage guide' });
+  await expect(firstButton).toBeDisabled();
+  const heightWhileWriting = (await firstStage.boundingBox())?.height;
+
+  // Written again, this time to the end.
+  await page.unroute('**/api/guide');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await app.guideDone();
+  await expect(firstButton).toBeEnabled();
+  expect((await firstStage.boundingBox())?.height).toBe(heightWhileWriting);
+});
