@@ -11,8 +11,19 @@ import { useLogic } from './useLogic';
 /** Home: what do you want to learn? */
 export function AskScreen(props: AskScreenProps) {
   const { busy = false, saved, onLibrary, onProfile } = props;
-  const { strings, text, setText, header, introPlaying, onIntroDone, showOffer, offerLeaving, closeOffer, submit } =
-    useLogic(props);
+  const {
+    strings,
+    text,
+    setText,
+    header,
+    introPlaying,
+    onIntroDone,
+    showOffer,
+    offerLeaving,
+    closeOffer,
+    placeholder,
+    submit,
+  } = useLogic(props);
 
   return (
     <main className="wrap ask">
@@ -49,7 +60,7 @@ export function AskScreen(props: AskScreenProps) {
         onChange={setText}
         onSubmit={submit}
         labelledBy="ask-title"
-        placeholder={strings.askPlaceholder}
+        placeholder={placeholder}
         sendLabel={strings.continue}
         busy={busy}
         above={showOffer && <MotionOffer leaving={offerLeaving} onClose={closeOffer} />}

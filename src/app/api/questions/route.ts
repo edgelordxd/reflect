@@ -8,6 +8,7 @@ import { limited, readAnswers } from '@/lib/limit';
 import { MAX_REQUEST, MAX_TOPIC } from '@/lib/constants';
 import { mockFollowUps, mockQuestions } from '@/lib/mock';
 import { cleanProfile } from '@/lib/profile';
+import { readDevice } from '@/lib/device';
 import { isModelRefusal, readSuggestions, refusal } from '@/lib/route';
 import {
   FALLBACK_FOLLOW_UPS,
@@ -17,6 +18,7 @@ import {
   QUESTIONS_PER_HOUR,
 } from './constants';
 import type { QuestionsEvent } from '@/types/guide';
+import type { Device } from '@/types/device';
 import type { Profile } from '@/types/profile';
 
 /* If the model is slow or returns something odd, the person still gets useful generic questions instead of an
@@ -55,6 +57,7 @@ export async function POST(httpRequest: Request) {
   const deeper = body?.deeper === true;
   const answers = readAnswers(body?.answers);
   const profile = cleanProfile(body?.profile);
+  const device = readDevice(body?.device, httpRequest.headers);
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
@@ -71,7 +74,7 @@ export async function POST(httpRequest: Request) {
         controller.close();
         return;
       }
-      await streamQuestions(httpRequest, request, deeper, answers, profile, send);
+      await streamQuestions(httpRequest, request, deeper, answers, profile, device, send);
       controller.close();
     },
   });
@@ -88,6 +91,7 @@ async function streamQuestions(
   deeper: boolean,
   answers: ReturnType<typeof readAnswers>,
   profile: Profile,
+  device: Device,
   send: (data: Questions, done: boolean) => void,
 ) {
   const schema = deeper ? FollowUpsSchema : QuestionsSchema;
@@ -101,7 +105,7 @@ async function streamQuestions(
     const result = streamText({
       model: questionModel(),
       system: deeper ? FOLLOWUPS_SYSTEM : QUESTIONS_SYSTEM,
-      prompt: deeper ? followUpsPrompt(request, answers, profile) : questionsPrompt(request, profile),
+      prompt: deeper ? followUpsPrompt(request, answers, profile, device) : questionsPrompt(request, profile, device),
       output: Output.object({ schema }),
       abortSignal: httpRequest.signal,
       timeout: { firstChunkMs: 15_000, totalMs: 30_000 }, // Sonnet: slower than Haiku was

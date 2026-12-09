@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useStrings } from '@/lib/i18n';
 import { dismissOffer, offerSeen, setBgAnimated, useBgAnimated } from '@/lib/prefs';
 import type { AskScreenProps } from './types';
-import { OFFER_TIMEOUT_MS, OFFER_LEAVE_MS } from './constants';
+import { EXAMPLE_INTERVAL_MS, OFFER_TIMEOUT_MS, OFFER_LEAVE_MS } from './constants';
 import { INTRO_KEY } from '@/lib/constants/prefs';
 
 /** The first-visit intro, the motion offer and the typed request. */
@@ -64,6 +64,16 @@ export function useLogic({ onAsk, busy = false }: AskScreenProps) {
     }
   }, []);
 
+  // The empty input shows example requests one after another, so a new visitor sees what reflect is for.
+  const [exampleIndex, setExampleIndex] = useState(0);
+  const rotating = !text && !busy;
+  useEffect(() => {
+    if (!rotating) return;
+    const timer = setInterval(() => setExampleIndex((index) => index + 1), EXAMPLE_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [rotating]);
+  const placeholder = strings.askExamples[exampleIndex % strings.askExamples.length] ?? '';
+
   const submit = () => !busy && text.trim() && onAsk(text.trim());
 
   return {
@@ -77,6 +87,7 @@ export function useLogic({ onAsk, busy = false }: AskScreenProps) {
     showOffer: offerActive && !offerSeen(),
     offerLeaving,
     closeOffer,
+    placeholder,
     submit,
   };
 }

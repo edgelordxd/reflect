@@ -7,6 +7,7 @@ import { limited, readAnswers } from '@/lib/limit';
 import { MAX_REQUEST } from '@/lib/constants';
 import { mockGuideText } from '@/lib/mock';
 import { cleanProfile } from '@/lib/profile';
+import { readDevice } from '@/lib/device';
 import { readStep } from '@/lib/roadmap';
 import { searchFacts } from '@/lib/search';
 import { cleanSources } from '@/lib/sources';
@@ -42,6 +43,7 @@ export async function POST(httpRequest: Request) {
   };
 
   const profile = cleanProfile(body?.profile);
+  const device = readDevice(body?.device, httpRequest.headers);
   // Laws, taxes, money and health: the guide is written from what a web search finds today, not from memory.
   const grounded = !!mode.expert && !mode.urgent;
 
@@ -59,6 +61,7 @@ export async function POST(httpRequest: Request) {
           request,
           answers,
           profile,
+          device,
           signal: AbortSignal.any([httpRequest.signal, AbortSignal.timeout(SEARCH_TIMEOUT_MS)]),
         })
       : { sources: [], facts: '' };
@@ -66,7 +69,7 @@ export async function POST(httpRequest: Request) {
     const result = streamText({
       model: guideModel(),
       system: GUIDE_SYSTEM,
-      prompt: guidePrompt(request, answers, mode, profile, facts),
+      prompt: guidePrompt(request, answers, mode, profile, facts, device),
       abortSignal: httpRequest.signal,
       timeout: { firstChunkMs: 30_000, chunkMs: 20_000, totalMs: 170_000 },
       maxRetries: 1,

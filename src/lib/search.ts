@@ -8,16 +8,27 @@ import { BOT_BLOCK_STATUSES, MAX_FACTS, MAX_QUERY, MAX_SOURCES, SOURCE_CHECK_MS 
 import { cleanSources } from './sources';
 import { SOURCES_PROMPT } from './prompts';
 import type { Answer, Source } from '@/types/guide';
+import type { Device } from '@/types/device';
 import type { Profile } from '@/types/profile';
 
-type Search = { request: string; title?: string; answers: Answer[]; profile: Profile; signal: AbortSignal };
+type Search = {
+  request: string;
+  title?: string;
+  answers: Answer[];
+  profile: Profile;
+  device?: Device;
+  signal: AbortSignal;
+};
 
 /** The search engine reads the message as its query, so it is one short line: the request, what they answered
- *  (their group, income, city), where they live and the current year. "ФОП" alone finds old general guides;
+ *  (their group, income, city), where they live (the profile, else the IP country) and the current year. "ФОП" alone finds old general guides;
  *  "ФОП 3 група IT 2 млн 2026" finds this year's rates. */
-export function searchQuery(request: string, answers: Answer[], profile: Profile, year: number) {
+export function searchQuery(request: string, answers: Answer[], profile: Profile, year: number, device: Device = {}) {
   const said = answers.map((item) => item.answer.trim()).filter(Boolean);
-  return [request, ...said, profile.place, String(year)].filter(Boolean).join('; ').slice(0, MAX_QUERY);
+  return [request, ...said, profile.place ?? device.country, String(year)]
+    .filter(Boolean)
+    .join('; ')
+    .slice(0, MAX_QUERY);
 }
 
 /** Whether a source stays after its check. Only a page that answered "gone" or an error is dropped; a timeout or a
@@ -51,7 +62,7 @@ async function reachable(sources: Source[], signal: AbortSignal) {
 }
 
 /** Pages the search really returned (never links the model writes) and the facts it read on them; empty on failure. */
-export async function searchFacts({ request, title, answers, profile, signal }: Search) {
+export async function searchFacts({ request, title, answers, profile, device, signal }: Search) {
   const empty = { sources: [] as Source[], facts: '' };
   const model = sourcesModel();
   if (!model) return empty;
@@ -62,7 +73,7 @@ export async function searchFacts({ request, title, answers, profile, signal }: 
     const result = await generateText({
       model,
       system: `${SOURCES_PROMPT}\nToday: ${today.toISOString().slice(0, 10)}${title ? `\nGuide title: ${title}` : ''}`,
-      prompt: searchQuery(request, answers, profile, today.getFullYear()),
+      prompt: searchQuery(request, answers, profile, today.getFullYear(), device),
       abortSignal: signal,
       maxRetries: 0,
       maxOutputTokens: SOURCES_MAX_TOKENS,
