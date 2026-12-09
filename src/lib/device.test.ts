@@ -22,6 +22,7 @@ describe('device', () => {
   it('writes a prompt line only when the profile does not name a place', () => {
     const device = { timeZone: 'Europe/Kyiv', country: 'UA' };
     expect(devicePrompt(device)).toContain('browser time zone Europe/Kyiv, IP country UA');
+    expect(devicePrompt(device)).toContain('never changes the language');
     expect(devicePrompt(device, { place: 'Lisbon' })).toBe('');
     expect(devicePrompt({})).toBe('');
   });

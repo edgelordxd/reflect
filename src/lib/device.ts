@@ -43,6 +43,6 @@ export function devicePrompt(device: Device, profile: Profile = {}): string {
     device.country && `IP country ${device.country}`,
   ].filter(Boolean);
   return signals.length
-    ? `\nWhere they probably live (from their device, may be wrong): ${signals.join(', ')}. Use this country for prices, currency, laws, shops and services, unless the request or their answers name another place.`
+    ? `\nWhere they probably live (from their device, may be wrong): ${signals.join(', ')}. Use this country for prices, currency, laws, shops and services, unless the request or their answers name another place. It never changes the language: write in the language the request is written in, even if that country speaks another one.`
     : '';
 }
