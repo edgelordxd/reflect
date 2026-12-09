@@ -38,7 +38,7 @@ export function joinDictation(before: string, said: string): string {
   return before && !/\s$/.test(before) ? `${before} ${spoken}` : `${before}${spoken}`;
 }
 
-export type DictationState = 'idle' | 'listening' | 'blocked';
+type DictationState = 'idle' | 'listening' | 'blocked';
 
 /**
  * `start(before)` listens and calls `onText` with `before` plus everything heard so far (interim words included,

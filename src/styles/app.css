@@ -228,7 +228,7 @@ html[data-tint='magenta'] {
 .ask-field.has-mic textarea {
   padding-right: 4px;
 }
-/* Input focus from the design system (glass.css «кольцо»): border in the accent and a soft 4px ring around it. */
+/* Input focus from the design system (the glass.css "ring"): border in the accent and a soft 4px ring around it. */
 .ask-field:has(textarea:focus-visible) {
   border-color: var(--accent);
   box-shadow:
@@ -343,47 +343,12 @@ html[data-tint='magenta'] {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.chip {
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 1px solid var(--glass-edge);
-  background: var(--glass);
-  box-shadow: var(--glass-hi), var(--glass-shadow);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  font: 500 15px var(--font);
-  color: var(--ink);
-}
-.chip:hover {
-  background: var(--glass-strong);
-}
-.chip.static {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 12px;
-  background: var(--t100);
-  border-color: var(--t200);
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  color: var(--t800);
-  font-size: 14px;
-}
+
 .sec-h {
   margin: 12px 0 0;
   scroll-margin-top: 16px;
 }
-.sec-h.small {
-  font-size: 17px;
-  margin: 4px 0 8px;
-}
+
 .saved-row {
   position: relative;
   display: flex;
@@ -424,27 +389,6 @@ html[data-tint='magenta'] {
   font-size: 13px;
 }
 
-/* "Your guides" in the home header, top right: a Liquid Glass pill. */
-.lib-btn {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 16px 0 12px;
-  border-radius: 999px;
-  border: 1px solid var(--glass-edge);
-  background: var(--glass);
-  box-shadow: var(--glass-hi), var(--glass-shadow);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  font: 600 15px var(--font);
-  color: var(--ink);
-  transition: transform var(--dur-press) var(--ease-out);
-}
-.lib-btn:active {
-  transform: scale(0.96);
-}
 .lib .topbar {
   margin-left: -4px;
 }
@@ -564,13 +508,6 @@ html[data-tint='magenta'] {
   text-decoration-color: var(--t300);
   text-underline-offset: 4px;
 }
-.empty {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  text-align: center;
-  padding: 28px 16px;
-}
 
 /* ---------- Guide header and waiting ---------- */
 .readbar {
@@ -590,25 +527,13 @@ html[data-tint='magenta'] {
   display: grid;
   gap: 10px;
 }
-.for-you {
-  display: grid;
-  gap: 8px;
-}
+
 .g-title {
   font-size: clamp(30px, 6vw, 44px);
   text-wrap: balance;
 }
 .g-head .sub {
   font-size: 17px;
-}
-.g-time .ic {
-  color: var(--t600);
-}
-@keyframes pulse {
-  to {
-    transform: scale(1.35);
-    opacity: 0.6;
-  }
 }
 
 /* ---------- Guide body ---------- */
@@ -1243,7 +1168,6 @@ html[data-intro] .ask > :not(.intro) {
 }
 
 /* Skeletons in the app's own material: frosted glass with a soft white sheen, shaped like what they stand in for. */
-.skel-line,
 .skel-card {
   position: relative;
   overflow: hidden;
@@ -1253,9 +1177,7 @@ html[data-intro] .ask > :not(.intro) {
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
-.skel-line {
-  border-radius: 999px;
-}
+
 /* Questions placeholders: question, its "why" line, and option pills. */
 .q-load .skel-q {
   height: 34px;
@@ -1285,7 +1207,6 @@ html[data-intro] .ask > :not(.intro) {
 .skel-card > i:first-child {
   height: 18px;
 }
-.skel-line::after,
 .skel-card::after {
   content: '';
   position: absolute;
@@ -1295,7 +1216,6 @@ html[data-intro] .ask > :not(.intro) {
   animation: m-sheen 1.6s var(--ease-in-out) infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .skel-line::after,
   .skel-card::after {
     display: none;
   }
@@ -1986,7 +1906,7 @@ button.menu-row:hover {
   margin: 0;
   font-weight: 600;
   text-align: right;
-  overflow-wrap: anywhere; /* "фіксована сума, перевірити на сайті" wraps under itself, never off the screen */
+  overflow-wrap: anywhere; /* a long Ukrainian value wraps under itself, never off the screen */
 }
 .stat-note {
   margin: 0;

@@ -1,11 +1,10 @@
-/* Стекло — общие классы дизайн-системы Aspect (glass.md). Вид — макет «Linear в стекле», правила Apple Liquid Glass поверх.
-   Копируй файл целиком в <style> сразу после tokens.css, ничего в нём не меняя: всё берётся из токенов.
-   Два слоя, как у Apple: .glass — навигация и управление (нижняя панель, боковая панель, док, кнопки, меню, лист),
-   .material — содержимое (карточки, сгруппированные списки). Стекло на стекло не кладём, строки списков без размытия:
-   размытие дорогое для видеокарты, поэтому не больше 6–8 размытых поверхностей на экран. */
+/* Glass: shared classes of the Aspect design system. Look of the "Linear in glass" mockup, Apple Liquid Glass rules on top.
+   Everything comes from tokens.css. Two layers, as at Apple: .glass is navigation and controls (bottom bar, buttons,
+   menus, sheets), cards are content. No glass on glass and no blur on list rows:
+   blur is expensive for the GPU, so at most 6–8 blurred surfaces per screen. */
 
-/* 1. Фон страницы: стекло видно только поверх цвета, на белом оно превращается в серые карточки.
-   Пятна — отдельный слой position: fixed: при прокрутке он не перерисовывается. */
+/* 1. Page background: glass is only visible over colour; on white it turns into grey cards.
+   The blobs are a separate position: fixed layer, so scrolling does not repaint them. */
 body {
   background: var(--page);
 }
@@ -23,8 +22,8 @@ body::before {
     radial-gradient(30% 24% at 60% 50%, var(--blob-5), transparent 70%),
     radial-gradient(28% 24% at 12% 50%, var(--blob-6), transparent 70%);
 }
-/* Жидкий фон «Шёлк» (liquid-bg.js, выбор пользователя 04.12.2026): те же пятна плывут и перетекают.
-   Пока он работает, неподвижные пятна прячутся; без WebGL и в запасных режимах остаются они. */
+/* Liquid background (src/lib/liquid-bg.ts): the same blobs drift and flow into each other.
+   While it runs, the still blobs are hidden; without WebGL and in the fallback modes they stay. */
 .liquid-bg {
   position: fixed;
   inset: 0;
@@ -39,8 +38,7 @@ body::before {
   display: none;
 }
 
-/* 2. Поверхности. Слой управления — стекло: блик по кромке, мягкая тень, размытие. */
-.glass,
+/* 2. Surfaces. The control layer is glass: edge highlight, soft shadow, blur. */
 .glass-strong {
   background: var(--glass);
   border: 1px solid var(--glass-edge);
@@ -51,32 +49,12 @@ body::before {
 .glass-strong {
   background: var(--glass-strong);
 }
-/* Слой содержимого — материал. В макете он выглядит как стекло (блик и тень), но другое стекло в него не кладут. */
-.material {
-  background: var(--material);
-  border: 1px solid var(--material-edge);
-  box-shadow: var(--glass-hi), var(--glass-shadow);
-  -webkit-backdrop-filter: var(--material-blur);
-  backdrop-filter: var(--material-blur);
-}
-/* Нажимаемое стекло светлеет под пальцем (у Apple стекло «загорается» при касании). */
-button.glass:not(:disabled):active,
-a.glass:active,
-.glass[role='button']:active {
-  background: var(--glass-strong);
-}
-/* Плотная поверхность без размытия: строки, длинные списки, всё, что повторяется. */
-.glass-dense {
-  background: var(--glass-dense);
-  border: 1px solid var(--glass-edge);
-  box-shadow: var(--glass-hi);
-}
 
-/* 3. Запасные варианты (у Apple стекло тоже меняется от «Уменьшить прозрачность» и «Увеличить контраст»):
-   без размытия поверхности становятся почти белыми, чтобы текст читался.
-   а) браузер не умеет backdrop-filter; б) системная настройка «уменьшить прозрачность» (macOS, iOS, Windows
-   «Эффекты прозрачности» — где браузер её передаёт); в) data-glass="off" на <html> — настройка в самом приложении
-   (например, для слабого телефона). */
+/* 3. Fallbacks (Apple glass also reacts to "Reduce transparency" and "Increase contrast"):
+   without blur, surfaces turn almost white so text stays readable.
+   a) the browser has no backdrop-filter; b) the system "reduce transparency" setting (macOS, iOS, Windows
+   "Transparency effects", where the browser passes it on); c) data-glass="off" on <html>, the in-app setting
+   (e.g. for a weak phone). */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
     --glass: var(--glass-solid);
@@ -104,7 +82,7 @@ a.glass:active,
   --material-blur: none;
 }
 
-/* «Увеличить контраст» (prefers-contrast: more): поверхности плотные, рамки и подписи темнее. */
+/* "Increase contrast" (prefers-contrast: more): dense surfaces, darker borders and captions. */
 @media (prefers-contrast: more) {
   :root {
     --glass: var(--glass-solid);
@@ -123,16 +101,13 @@ a.glass:active,
   }
 }
 
-/* 4. Высокая контрастность Windows (forced-colors): стекло и пятна убираются, рамки становятся системными. */
+/* 4. Windows high contrast (forced-colors): glass and blobs are removed, borders use system colours. */
 @media (forced-colors: active) {
   body::before,
   .liquid-bg {
     display: none;
   }
-  .glass,
-  .glass-strong,
-  .glass-dense,
-  .material {
+  .glass-strong {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     box-shadow: none;
@@ -140,8 +115,8 @@ a.glass:active,
   }
 }
 
-/* 5. Полосы прокрутки: на Windows они не прячутся, как на телефоне и Mac, поэтому тонкие и в цвет проекта.
-   scrollbar-gutter держит место под полосу: содержимое не прыгает, когда страница становится длиннее экрана. */
+/* 5. Scrollbars: on Windows they do not hide as on phones and Mac, so they are thin and in the project colour.
+   scrollbar-gutter reserves room for the bar: content does not jump when the page grows longer than the screen. */
 html {
   scrollbar-gutter: stable;
   scrollbar-color: color-mix(in srgb, var(--accent) 35%, transparent) transparent;
@@ -149,7 +124,7 @@ html {
 * {
   scrollbar-width: thin;
 }
-/* Safari и старые Chromium не знают scrollbar-color: там тонкая полоса через ::-webkit-scrollbar. */
+/* Safari and older Chromium do not know scrollbar-color: a thin bar via ::-webkit-scrollbar there. */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -164,13 +139,12 @@ html {
   background-clip: padding-box;
 }
 
-/* 6. Кнопки и поля в карточке. Карточка (.panel, .material, список) на светлом фоне почти белая, и стеклянная
-   кнопка на ней сливается: стекло на стекло. Поэтому внутри содержимого вторичные кнопки не стеклянные,
-   а с лёгкой заливкой цветом проекта и рамкой (--ctl, --ctl-edge), поля — белые с нейтральной рамкой (--field-edge).
-   Основная кнопка (.btn без .sec) не меняется. Селекторы с контейнером сильнее правил компонентов,
-   поэтому порядок подключения файлов неважен. */
-:is(.panel, .material, .glist, .list, .glass-dense, .sheet)
-  :is(.mini, .btn.sec, .navbtn, .ibtn, .dd-btn, .stepper button) {
+/* 6. Buttons and fields in a card. A card (.panel, a list) is almost white on the light background, and a glass
+   button on it disappears: glass on glass. So inside content, secondary buttons are not glass
+   but get a light accent fill and border (--ctl, --ctl-edge); fields are white with a neutral border (--field-edge).
+   The primary button (.btn without .sec) does not change. Container selectors beat component rules,
+   so the order the files load in does not matter. */
+:is(.panel, .glist) :is(.btn.sec, .navbtn, .ibtn, .stepper button) {
   background: var(--ctl);
   border-color: var(--ctl-edge);
   box-shadow: var(--glass-hi);
@@ -178,14 +152,11 @@ html {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-:is(.panel, .material, .glist, .list, .glass-dense, .sheet)
-  :is(.mini, .btn.sec, .navbtn, .ibtn, .dd-btn, .stepper button):not(:disabled):is(:hover, :active) {
+:is(.panel, .glist) :is(.btn.sec, .navbtn, .ibtn, .stepper button):not(:disabled):is(:hover, :active) {
   background: var(--ctl-hover);
 }
-:is(.panel, .material, .glist, .list, .glass-dense, .sheet)
+:is(.panel, .glist)
   :is(
-    .inp,
-    .a-in,
     input:not([type]),
     input[type='text'],
     input[type='number'],
@@ -204,11 +175,9 @@ html {
     border-color var(--dur-quick) var(--ease-out),
     box-shadow var(--dur-base) var(--ease-out);
 }
-/* Фокус поля — «кольцо» (выбор пользователя 03.12.2026): рамка цветом проекта, вокруг мягко раскрывается кольцо 4px. */
-:is(.panel, .material, .glist, .list, .glass-dense, .sheet)
+/* Field focus is a "ring": an accent border with a soft 4px ring opening around it. */
+:is(.panel, .glist)
   :is(
-    .inp,
-    .a-in,
     input:not([type]),
     input[type='text'],
     input[type='number'],
@@ -225,12 +194,7 @@ html {
     0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
 }
 @media (forced-colors: active) {
-  :is(.panel, .material, .glist, .list, .glass-dense, .sheet)
-    :is(.mini, .btn.sec, .navbtn, .ibtn, .dd-btn, .stepper button, .inp, .a-in, input, textarea, select) {
+  :is(.panel, .glist) :is(.btn.sec, .navbtn, .ibtn, .stepper button, input, textarea, select) {
     border-color: ButtonText;
   }
-}
-/* Состояния поверх: «Точно?», открытое меню, ошибка в поле — рамкой цвета проекта. */
-:is(.panel, .material, .glist, .list, .glass-dense, .sheet) :is(.mini.sure, .dd-btn[aria-expanded='true'], .inp.err) {
-  border-color: var(--accent);
 }

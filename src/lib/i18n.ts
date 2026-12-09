@@ -462,7 +462,7 @@ function initial(): Lang {
   return navigator.language?.toLowerCase().startsWith('uk') ? 'uk' : 'en';
 }
 
-export function getLang(): Lang {
+function getLang(): Lang {
   if (typeof window === 'undefined') return 'en';
   if (!current) {
     current = initial();

@@ -1,6 +1,5 @@
-/* Дополнение к tokens.css (копия скилла один в один, не править): выбор цвета проекта атрибутом
-   data-accent на <html> вместо правки строки --accent. --on-accent задан в tokens.css (белый),
-   для yellow — --t800 (правило палитры). */
+/* Addition to tokens.css: picks the project colour with a data-accent attribute on <html> instead of editing
+   the --accent line. --on-accent is set in tokens.css (white); for yellow it is --t800 (palette rule). */
 :root[data-accent='red'] {
   --accent: var(--p-red);
 }
