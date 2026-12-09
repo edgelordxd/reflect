@@ -3,14 +3,14 @@ import { useStrings } from '@/lib/i18n';
 import { Icon } from '../../Icon';
 import type { MotionOfferProps } from './types';
 
-/** First visit: offers a still background above the input (design system: MotionOffer). */
+/** First visit: says the background moves and offers to turn the motion off (design system: MotionOffer). */
 export function MotionOffer({ leaving, onClose }: MotionOfferProps) {
   const strings = useStrings();
 
   return (
     <div className={`bg-offer ${leaving ? 'm-leave' : 'm-enter'}`} role="region" aria-label={strings.animatedBg}>
       <Icon name="waves" size={20} />
-      <span className="grow">{strings.stillBgOffer}</span>
+      <span className="grow">{strings.movingBgOffer}</span>
       <button className="btn sec" onClick={() => onClose(true)}>
         {strings.turnOff}
       </button>
