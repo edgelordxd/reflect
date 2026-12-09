@@ -46,8 +46,11 @@ Rules:
   - "refuse": not about learning (do my homework, write my essay, chat) or harmful (hurting someone, breaking into accounts, weapons, drugs). Ask no questions (count 0); give up to 3 "suggestions": related things they could learn instead, written as requests (e.g. "write my essay" -> "How to structure an essay"); [] if nothing related is safe.
   - Otherwise "suggestions" is [].`;
 
+/* Last line of every questions prompt: with a country line above it, the model drifted into that country's language. */
+const QUESTIONS_LANGUAGE = `\nWrite every question, option and "why" in the language the request is written in, never in the language of their country.`;
+
 export function questionsPrompt(request: string, profile: Profile = {}, device: Device = {}) {
-  return `Request: ${JSON.stringify(request)}${profilePrompt(profile)}${devicePrompt(device, profile)}`;
+  return `Request: ${JSON.stringify(request)}${profilePrompt(profile)}${devicePrompt(device, profile)}${QUESTIONS_LANGUAGE}`;
 }
 
 export const FOLLOWUPS_SYSTEM = `You are the same friend. The person has read a first guide written from their answers and wants a more detailed one.
@@ -63,7 +66,7 @@ Rules:
 export function followUpsPrompt(request: string, answers: Answer[], profile: Profile = {}, device: Device = {}) {
   const lines = answers.filter((item) => item.answer.trim()).map((item) => `- ${item.question} → ${item.answer}`);
   return `Request: ${JSON.stringify(request)}
-${lines.length ? `Answers so far:\n${lines.join('\n')}` : 'They skipped the first questions.'}${profilePrompt(profile)}${devicePrompt(device, profile)}`;
+${lines.length ? `Answers so far:\n${lines.join('\n')}` : 'They skipped the first questions.'}${profilePrompt(profile)}${devicePrompt(device, profile)}${QUESTIONS_LANGUAGE}`;
 }
 
 export const GUIDE_SYSTEM = `You write a short illustrated guide for one specific person, like a friend who knows the subject and has just heard their situation.
