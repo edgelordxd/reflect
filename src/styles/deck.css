@@ -1,0 +1,529 @@
+/* The presentation at /deck (src/components/DeckScreen). One slide fills the screen: a phone in the hand
+   and a shared laptop screen on a call read the same slides, the type scales with the viewport.
+   Few elements per slide: eyebrow, title, a short body. Content sits on the page background, cards are material. */
+
+.deck {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+  touch-action: pan-y; /* sideways swipes change slides; a tall slide still scrolls up and down */
+}
+
+/* Thin progress line at the top: how far into the talk we are. */
+.dk-progress {
+  height: 3px;
+  background: var(--t600);
+  transform-origin: left;
+  transform: scaleX(var(--p));
+  transition: transform var(--dur-screen) var(--ease-in-out);
+}
+
+.dk-stage {
+  overflow-y: auto;
+  display: grid;
+  padding: clamp(24px, 5vh, 64px) clamp(20px, 6vw, 96px);
+}
+
+.dk-slide {
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 1040px;
+  display: grid;
+  gap: clamp(14px, 2.4vh, 28px);
+}
+.dk-slide > * {
+  animation: m-rise var(--dur-screen) var(--ease-out) both;
+}
+.dk-slide > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.dk-slide > :nth-child(n + 3) {
+  animation-delay: 120ms;
+}
+
+.dk-slide h1,
+.dk-slide h2,
+.dk-slide h3 {
+  margin: 0;
+  color: var(--ink);
+  letter-spacing: -0.025em;
+}
+.dk-slide h2 {
+  font-size: clamp(30px, 5.2vw, 64px);
+  line-height: 1.06;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.dk-eyebrow {
+  font-size: clamp(14px, 1.4vw, 18px);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.dk-text {
+  max-width: 34em;
+  font-size: clamp(18px, 2vw, 26px);
+  line-height: 1.45;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.dk-text.small {
+  font-size: clamp(16px, 1.6vw, 20px);
+}
+
+/* Title slide: logo, name, tagline. */
+.dk-title {
+  justify-items: center;
+  text-align: center;
+  gap: clamp(10px, 2vh, 20px);
+}
+.dk-title h1 {
+  font-size: clamp(64px, 13vw, 160px);
+  line-height: 0.95;
+  font-weight: 700;
+}
+.dk-tagline {
+  font-size: clamp(22px, 3vw, 36px);
+  font-weight: 500;
+  color: var(--ink);
+}
+.dk-byline {
+  margin-top: clamp(12px, 3vh, 36px);
+  font-size: clamp(14px, 1.4vw, 18px);
+  color: var(--muted);
+}
+
+/* Flow: three steps in a row on a wide screen, a column on a phone. */
+.dk-flow {
+  list-style: none;
+  margin: clamp(8px, 2vh, 24px) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  counter-reset: step;
+}
+.dk-flow li,
+.dk-col {
+  padding: clamp(18px, 2.4vw, 28px);
+  border-radius: var(--r-card);
+  background: var(--material);
+  border: 1px solid var(--material-edge);
+  box-shadow: var(--glass-hi), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--material-blur);
+  backdrop-filter: var(--material-blur);
+  animation: m-rise var(--dur-screen) var(--ease-out) both;
+  animation-delay: calc(140ms + var(--i) * 80ms);
+}
+.dk-flow li {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.dk-flow .ic {
+  color: var(--t600);
+}
+.dk-flow b {
+  font-size: clamp(20px, 2.2vw, 28px);
+}
+.dk-flow .dk-sub {
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* Points: bold head, one muted line under it; numbered for the roadmap. */
+.dk-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(12px, 2.2vh, 24px);
+  counter-reset: point;
+}
+.dk-points li {
+  display: grid;
+  gap: 2px;
+  padding-left: 18px;
+  border-left: 3px solid var(--t300);
+  animation: m-rise var(--dur-screen) var(--ease-out) both;
+  animation-delay: calc(120ms + var(--i) * 70ms);
+}
+.dk-points b {
+  font-size: clamp(20px, 2.3vw, 30px);
+  font-weight: 600;
+  color: var(--ink);
+}
+.dk-points span {
+  font-size: clamp(16px, 1.6vw, 21px);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.dk-points.numbered li {
+  counter-increment: point;
+  grid-template-columns: auto 1fr;
+  column-gap: 16px;
+  align-items: baseline;
+  padding-left: 0;
+  border-left: 0;
+}
+.dk-points.numbered li::before {
+  content: counter(point, decimal-leading-zero);
+  font-size: clamp(16px, 1.6vw, 20px);
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Columns: compare (win / even / lose) and model vs code. */
+.dk-columns {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.dk-columns.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+.dk-col h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(18px, 1.8vw, 22px);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.dk-col.win h3::before,
+.dk-col.even h3::before,
+.dk-col.lose h3::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex: none;
+}
+.dk-col.win h3::before {
+  background: var(--p-green);
+}
+.dk-col.even h3::before {
+  background: var(--p-gray);
+}
+.dk-col.lose h3::before {
+  background: var(--p-red);
+}
+.dk-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.dk-col li {
+  font-size: clamp(16px, 1.6vw, 20px);
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+/* Evals: three run results, then judge scores as bars out of 5. */
+.dk-runs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(20px, 4vw, 56px);
+}
+.dk-runs div {
+  display: grid;
+}
+.dk-runs b {
+  font-size: clamp(32px, 4.4vw, 56px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.dk-runs div:last-child b {
+  color: var(--p-green);
+}
+.dk-runs span {
+  font-size: clamp(14px, 1.4vw, 17px);
+  color: var(--muted);
+}
+.dk-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  max-width: 760px;
+}
+.dk-bars li {
+  display: grid;
+  grid-template-columns: minmax(120px, 15em) 1fr 3em;
+  align-items: center;
+  gap: 14px;
+  font-size: clamp(15px, 1.5vw, 19px);
+}
+.dk-bars i {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--sunk);
+  overflow: hidden;
+  position: relative;
+}
+.dk-bars i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--t600);
+  transform-origin: left;
+  transform: scaleX(var(--p));
+  animation: dk-grow var(--dur-reward) var(--ease-out) both;
+  animation-delay: calc(200ms + var(--i) * 70ms);
+}
+.dk-bars b {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+@keyframes dk-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Statement: one big line; links: buttons to the app, the code and the report. */
+.dk-statement h2 {
+  font-size: clamp(32px, 5.6vw, 72px);
+}
+.dk-source {
+  font-size: clamp(14px, 1.3vw, 16px);
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dk-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.dk-links .btn {
+  height: 52px;
+  padding: 0 22px;
+  font-size: 17px;
+  text-decoration: none;
+}
+
+/* Controls: back, counter, next, centred at the bottom; a clicker or the arrow keys do the same. */
+.dk-nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px 16px;
+}
+.dk-count {
+  min-width: 4.5em;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Phone: stack the columns, the slide scrolls if it is taller than the screen. */
+@media (max-width: 760px) {
+  .dk-flow,
+  .dk-columns,
+  .dk-columns.three {
+    grid-template-columns: 1fr;
+  }
+  .dk-slide {
+    align-self: start;
+  }
+  .dk-title {
+    align-self: center;
+  }
+  .dk-runs {
+    gap: 20px;
+  }
+  .dk-runs b {
+    font-size: 28px;
+  }
+  .dk-bars li {
+    grid-template-columns: 1fr 2.6em;
+  }
+  .dk-bars i {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-progress {
+    transition: none;
+  }
+  .dk-bars i::after {
+    animation: none;
+  }
+}
+
+/* Desktop first for the call: a shared laptop or monitor screen. Sizes follow one unit, --u, the smaller of
+   1% of the width and 1.6% of the height, so the slide fills 1366×768 and 1920×1080 alike without scrolling. */
+@media (min-width: 1024px) {
+  .deck {
+    --u: min(1vw, 1.6vh);
+  }
+  .dk-stage {
+    padding: calc(var(--u) * 5) calc(var(--u) * 8);
+  }
+  .dk-slide {
+    max-width: calc(var(--u) * 120);
+    gap: calc(var(--u) * 2.4);
+  }
+  .dk-eyebrow {
+    font-size: calc(var(--u) * 1.4);
+  }
+  .dk-slide h2 {
+    font-size: calc(var(--u) * 5.2);
+  }
+  .dk-statement h2 {
+    font-size: calc(var(--u) * 6.2);
+  }
+  .dk-text {
+    font-size: calc(var(--u) * 2);
+  }
+  .dk-text.small {
+    font-size: calc(var(--u) * 1.6);
+  }
+  .dk-source {
+    font-size: calc(var(--u) * 1.25);
+  }
+
+  .dk-title h1 {
+    font-size: calc(var(--u) * 12);
+  }
+  .dk-title .logo {
+    --s: calc(var(--u) * 11) !important; /* the logo's inline --s is its phone size */
+  }
+  .dk-tagline {
+    font-size: calc(var(--u) * 3);
+  }
+  .dk-byline {
+    font-size: calc(var(--u) * 1.4);
+  }
+
+  /* Points: the title on the left, the list on the right, so a wide screen has no empty half. */
+  .dk-slide.side {
+    grid-template-columns: 1fr 1.25fr;
+    column-gap: calc(var(--u) * 7);
+    align-items: center;
+  }
+  .dk-slide.side > .dk-eyebrow,
+  .dk-slide.side > h2 {
+    grid-column: 1;
+    align-self: end;
+  }
+  .dk-slide.side > h2 {
+    align-self: start;
+  }
+  .dk-slide.side > :is(ul, ol) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .dk-points {
+    gap: calc(var(--u) * 2.6);
+  }
+  .dk-points li {
+    padding-left: calc(var(--u) * 1.6);
+  }
+  .dk-points b {
+    font-size: calc(var(--u) * 2.3);
+  }
+  .dk-points span,
+  .dk-points.numbered li::before {
+    font-size: calc(var(--u) * 1.6);
+  }
+
+  /* Cards: flow steps and columns. */
+  .dk-flow,
+  .dk-columns {
+    gap: calc(var(--u) * 1.8);
+  }
+  .dk-flow {
+    margin-top: calc(var(--u) * 1.6);
+  }
+  .dk-flow li,
+  .dk-col {
+    padding: calc(var(--u) * 2.6);
+  }
+  .dk-flow .ic {
+    --ic: calc(var(--u) * 3.4) !important; /* the inline --ic is the phone size */
+  }
+  .dk-flow b {
+    font-size: calc(var(--u) * 2.4);
+  }
+  .dk-flow .dk-sub,
+  .dk-col li {
+    font-size: calc(var(--u) * 1.7);
+  }
+  .dk-col h3 {
+    font-size: calc(var(--u) * 2);
+    margin-bottom: calc(var(--u) * 1.4);
+  }
+  .dk-col ul {
+    gap: calc(var(--u) * 1.1);
+  }
+
+  /* Evals: runs and bars side by side. */
+  .dk-runs b {
+    font-size: calc(var(--u) * 4.6);
+  }
+  .dk-runs span {
+    font-size: calc(var(--u) * 1.4);
+  }
+  .dk-bars {
+    max-width: none;
+    gap: calc(var(--u) * 1.1);
+  }
+  .dk-bars li {
+    grid-template-columns: calc(var(--u) * 22) 1fr calc(var(--u) * 4.5);
+    font-size: calc(var(--u) * 1.6);
+  }
+  .dk-bars i {
+    height: calc(var(--u) * 1);
+  }
+
+  /* Evals: the title across, then run results (stacked) beside the judge scores. */
+  .dk-scores {
+    grid-template-columns: auto 1fr;
+    column-gap: calc(var(--u) * 8);
+  }
+  .dk-scores > .dk-eyebrow,
+  .dk-scores > h2,
+  .dk-scores > .dk-text {
+    grid-column: 1 / -1;
+  }
+  .dk-scores .dk-runs {
+    flex-direction: column;
+    gap: calc(var(--u) * 0.8);
+  }
+  .dk-scores .dk-runs div {
+    display: flex;
+    align-items: baseline;
+    gap: calc(var(--u) * 1.2);
+  }
+  .dk-scores .dk-runs b {
+    font-size: calc(var(--u) * 3.6);
+  }
+  .dk-scores .dk-bars {
+    align-self: center;
+  }
+
+  .dk-links .btn {
+    height: calc(var(--u) * 5.6);
+    padding: 0 calc(var(--u) * 2.4);
+    font-size: calc(var(--u) * 1.8);
+  }
+}
