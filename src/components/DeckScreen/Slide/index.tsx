@@ -50,7 +50,7 @@ export function Slide({ slide }: { slide: DeckSlide }) {
     case 'points': {
       const List = slide.numbered ? 'ol' : 'ul';
       return (
-        <div className="dk-slide">
+        <div className="dk-slide side">
           <p className="dk-eyebrow">{slide.eyebrow}</p>
           <h2>{slide.title}</h2>
           <List className={`dk-points${slide.numbered ? ' numbered' : ''}`}>
@@ -111,7 +111,7 @@ export function Slide({ slide }: { slide: DeckSlide }) {
 
     case 'scores':
       return (
-        <div className="dk-slide">
+        <div className="dk-slide dk-scores">
           <p className="dk-eyebrow">{slide.eyebrow}</p>
           <h2>{slide.title}</h2>
           <div className="dk-runs">
