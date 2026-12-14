@@ -1,6 +1,8 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { setTint } from '@/lib/tint';
 import { NEXT_KEYS, PREV_KEYS, SLIDES, SWIPE_MIN, SWIPE_SLOPE } from './constants';
+import { slideTint } from './slideTint';
 
 /** Slide number from the address (#3 = third slide), so a reload or a shared link opens the same slide. */
 function slideFromHash() {
@@ -32,6 +34,10 @@ export function useLogic() {
 
     return () => window.removeEventListener('hashchange', syncFromHash);
   }, []);
+
+  // Each slide floods the background with its colour; leaving the deck brings back the mixed one.
+  useEffect(() => setTint(slideTint(index)), [index]);
+  useEffect(() => () => setTint(null), []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
