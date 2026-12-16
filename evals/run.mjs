@@ -1,6 +1,6 @@
 /*
  * npm run eval: checks the app is up, runs promptfoo on evals/promptfooconfig.yaml, then prints the report table.
- * Extra arguments go to promptfoo, e.g. npm run eval -- --filter-pattern "Pair" or -- --grader openrouter:<model>.
+ * Extra arguments go to promptfoo, e.g. npm run eval -- --filter-pattern "Pair" or -- --grader anthropic:messages:<model>.
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -19,8 +19,8 @@ try {
   console.error(`The app is not answering at ${base}. In another terminal run:\n  RATE_LIMIT=off npm run dev`);
   process.exit(1);
 }
-if (!existsSync(envFile) && !process.env.OPENROUTER_API_KEY)
-  console.warn('No .env.local and no OPENROUTER_API_KEY: the judge (llm-rubric) checks will fail.');
+if (!existsSync(envFile) && !process.env.ANTHROPIC_API_KEY)
+  console.warn('No .env.local and no ANTHROPIC_API_KEY: the judge (llm-rubric) checks will fail.');
 
 const args = ['-y', PROMPTFOO, 'eval', '-c', 'promptfooconfig.yaml', '--no-cache', '--no-table'];
 // Through a Windows shell, an argument with spaces or | (a --filter-pattern) must be quoted to arrive whole.

@@ -16,10 +16,10 @@ providers:
 
 defaultTest:
   options:
-    # The judge, through the same OpenRouter key: Sonnet to save the prepaid credit (Opus was used up to Dec 8).
-    # A stronger judge for a final run: npm run eval -- --grader openrouter:anthropic/claude-opus-5.5
+    # The judge, through the same Anthropic key: Sonnet to keep a run cheap.
+    # A stronger judge for a final run: npm run eval -- --grader anthropic:messages:claude-opus-5-5
     provider:
-      id: openrouter:anthropic/claude-sonnet-5.5
+      id: anthropic:messages:claude-sonnet-5-5
       # The judge thinks before it answers: 1024 tokens (the default) ran out before the JSON in the first run.
       config: { max_tokens: 4096 }
 

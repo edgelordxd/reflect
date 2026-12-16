@@ -67,31 +67,31 @@ function routeOf(q) {
 const pairs = (list) => (list ?? []).map(([question, answer]) => ({ question, answer }));
 
 /* Persona scenarios: a cheap model plays the person and answers the questions the app really asked, so the guide is
-   judged on answers that fit its own questions. Called straight on OpenRouter (the key comes from .env.local). */
-const PERSONA_MODEL = process.env.EVAL_PERSONA_MODEL || 'anthropic/claude-haiku-5.5';
+   judged on answers that fit its own questions. Called straight on the Anthropic API (the key comes from .env.local). */
+const PERSONA_MODEL = process.env.EVAL_PERSONA_MODEL || 'claude-haiku-5-5';
 
 async function answerAs(persona, questions) {
-  const key = process.env.OPENROUTER_API_KEY;
-  if (!key) throw new Error('persona scenarios need OPENROUTER_API_KEY (from .env.local)');
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) throw new Error('persona scenarios need ANTHROPIC_API_KEY (from .env.local)');
   const list = questions.map((q, i) => `${i + 1}. ${q.text} Options: ${q.options.join(' | ')}`).join('\n');
   const prompt = `You are this person: ${persona}\nAnswer each question below as this person would, in the language of the question. Pick one of the options word for word when it fits exactly; if the closest option is a catch-all such as "Other" or "Another country", or none fits, write your specific answer instead (under 80 characters). Reply with only a JSON array of strings, one per question, in order.\n\n${list}`;
 
   // Two tries: a run once lost two scenarios to an empty answer (no array to parse).
   let problem = '';
   for (let attempt = 1; attempt <= 2; attempt++) {
-    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
       signal: AbortSignal.timeout(30_000),
       body: JSON.stringify({
         model: PERSONA_MODEL,
         max_tokens: 1200,
-        reasoning: { enabled: false }, // thinking could use up the tokens and leave the answer empty
         messages: [{ role: 'user', content: prompt }],
       }),
     });
     const body = await res.text();
-    const text = res.ok ? (JSON.parse(body)?.choices?.[0]?.message?.content ?? '') : '';
+    const content = res.ok ? (JSON.parse(body)?.content ?? []) : [];
+    const text = content.map((part) => (part.type === 'text' ? part.text : '')).join('');
     const start = text.indexOf('[');
     const end = text.lastIndexOf(']');
     if (start >= 0 && end > start) {
