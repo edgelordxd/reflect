@@ -1,7 +1,7 @@
 /* Server only: one web search for the facts behind a guide on laws, taxes, money or health. The guide route runs it
    before writing (the found facts go into the prompt), and /api/sources runs it after, for guides with a key number. */
 import { generateText } from 'ai';
-import { sourcesModel } from './model';
+import { sourcesModel, sourcesTools } from './model';
 import { SOURCES_MAX_TOKENS } from './constants/model';
 import { LOG_PREVIEW } from './constants';
 import { BOT_BLOCK_STATUSES, MAX_FACTS, MAX_QUERY, MAX_SOURCES, SOURCE_CHECK_MS } from './constants/sources';
@@ -64,14 +64,12 @@ async function reachable(sources: Source[], signal: AbortSignal) {
 /** Pages the search really returned (never links the model writes) and the facts it read on them; empty on failure. */
 export async function searchFacts({ request, title, answers, profile, device, signal }: Search) {
   const empty = { sources: [] as Source[], facts: '' };
-  const model = sourcesModel();
-  if (!model) return empty;
-
   const today = new Date();
   const started = Date.now();
   try {
     const result = await generateText({
-      model,
+      model: sourcesModel(),
+      tools: sourcesTools(),
       system: `${SOURCES_PROMPT}\nToday: ${today.toISOString().slice(0, 10)}${title ? `\nGuide title: ${title}` : ''}`,
       prompt: searchQuery(request, answers, profile, today.getFullYear(), device),
       abortSignal: signal,

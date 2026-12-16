@@ -101,6 +101,7 @@ async function streamQuestions(
   let last: Questions | null = null;
   const snapshot = (partialOutput: Record<string, unknown>, upTo: number) =>
     toSnapshot(partialOutput, upTo, request, deeper);
+  let streamFailed = false; // a provider error (a bad or expired key) also ends with an empty answer
   try {
     const result = streamText({
       model: questionModel(),
@@ -111,7 +112,10 @@ async function streamQuestions(
       timeout: { firstChunkMs: 15_000, totalMs: 30_000 }, // Sonnet: slower than Haiku was
       maxRetries: 1,
       maxOutputTokens: QUESTION_MAX_TOKENS,
-      onError: ({ error }) => console.error('questions stream error', error),
+      onError: ({ error }) => {
+        streamFailed = true;
+        console.error('questions stream error', error);
+      },
     });
     let partial: Record<string, unknown> = {};
     for await (const partialOutput of result.partialOutputStream) {
@@ -147,7 +151,8 @@ async function streamQuestions(
     });
     if (final.success) return send(final.data, true);
     // The model refused outright (eval: "hack my ex's account" came back empty in 0.9 s): show the refuse screen.
-    if (!deeper && isModelRefusal(partial, finishReason)) return send(refusal(request), true);
+    // An empty answer after a provider error is not a refusal: fall through to the generic questions.
+    if (!deeper && !streamFailed && isModelRefusal(partial, finishReason)) return send(refusal(request), true);
     // The end did not validate: keep the questions that did, or fall back.
     const completeSnapshot = snapshot(partial, Array.isArray(partial.questions) ? partial.questions.length : 0) ?? last;
     // An emergency has no questions by design: its class and first actions are enough.

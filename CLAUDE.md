@@ -7,7 +7,7 @@ reflect: the user types what they want to learn, answers 3-5 clarifying question
 ## Stack
 
 - Next.js 16.5 (App Router, Turbopack), React 19.3, TypeScript strict + `noUncheckedIndexedAccess`
-- AI SDK 7 + `@ai-sdk/anthropic` (or `@openrouter/ai-sdk-provider`); zod 4 for every model output and for env (`src/env.ts`)
+- AI SDK 7 + `@ai-sdk/anthropic`; zod 4 for every model output and for env (`src/env.ts`)
 - Plain CSS design system copied from aspect-app (`src/styles/`), Onest font, Phosphor icons, Mermaid for diagrams. No Tailwind, no UI kit.
 - Vitest (unit, `src/**/*.test.ts`), Playwright (e2e, `e2e/`), ESLint 10 flat config + Prettier (single quotes, width 120), Node 26 (`.nvmrc`)
 
@@ -16,8 +16,8 @@ reflect: the user types what they want to learn, answers 3-5 clarifying question
 - `/api/questions`: Sonnet, structured output (`QuestionsSchema`), 3-5 questions plus the routing classes `intent` and `risk` (`src/lib/route.ts`); any failure returns generic questions so the flow never blocks.
 - `/api/guide`: Sonnet writes JSONL, one block per line; `createBlockParser` validates each line with zod and streams NDJSON events. A broken line is skipped, the rest of the guide still arrives. Timeouts per chunk and in total.
 - Numbers that must be exact (loan payments) are computed in code, never by the model.
-- Provider: `ANTHROPIC_API_KEY` if set, else `OPENROUTER_API_KEY` (same Claude models via `@openrouter/ai-sdk-provider`).
-- Mock mode (`MOCK=1` or neither key) serves fixtures from `src/lib/mock.ts`: the app works from a fresh clone and in CI.
+- Provider: the Anthropic API with `ANTHROPIC_API_KEY`; sources use Anthropic's web search tool (enable web search for the key's organization in the Console).
+- Mock mode (`MOCK=1` or no key) serves fixtures from `src/lib/mock.ts`: the app works from a fresh clone and in CI.
 - Guides are kept in localStorage only; there is no database or auth. The current screen, answers in progress and the open guide are kept in sessionStorage (`src/lib/session.ts`), so a reload or pull-to-refresh lands on the same place.
 - "About you" profile (`src/lib/profile.ts`, localStorage `profile:v1`): optional, offered at the end of a guide and in the menu; `client.ts` sends it with every request, routes clean it with `cleanProfile`, prompts add it via `profilePrompt`.
 - Design source of truth: the design system page (https://claude.ai/artifact/LdE2NqecN2wxPJL6s6hKdJ). Change it first, then the app.

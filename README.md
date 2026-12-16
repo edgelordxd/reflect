@@ -12,7 +12,7 @@ npm ci
 npm run dev        # http://localhost:3000
 ```
 
-With no API key the app runs in **mock mode** on fixed sample questions and guides, so a fresh clone works with no setup. For real answers copy `.env.example` to `.env.local` and set `ANTHROPIC_API_KEY` (or `OPENROUTER_API_KEY`).
+With no API key the app runs in **mock mode** on fixed sample questions and guides, so a fresh clone works with no setup. For real answers copy `.env.example` to `.env.local` and set `ANTHROPIC_API_KEY`.
 
 ```bash
 npm run check      # lint, format, typecheck, tests, build (what CI runs)
